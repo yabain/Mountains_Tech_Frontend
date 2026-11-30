@@ -6,6 +6,7 @@ import { finalize } from 'rxjs';
 
 import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem } from '../../../core/models/event.interface';
 
@@ -26,6 +27,14 @@ export class EventDetailComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly request = inject(REQUEST, { optional: true });
+
+  get coverImageUrl(): string {
+    return resolveMediaUrl(this.event?.coverUrl);
+  }
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -141,7 +150,7 @@ export class EventDetailComponent implements OnInit, OnDestroy {
       .trim()
       .slice(0, 200);
     const pageTitle = `${event.title} | MountainsTech`;
-    const imageUrl = new URL(event.coverUrl || '/heroBg.jpg', this.pageUrl).href;
+    const imageUrl = this.coverImageUrl || new URL('/heroBg.jpg', this.pageUrl).href;
 
     this.title.setTitle(pageTitle);
     this.meta.updateTag({ name: 'description', content: description });

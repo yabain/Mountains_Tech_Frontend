@@ -69,7 +69,6 @@
           <thead>
             <tr>
               <th>Titre</th>
-              <th>Statut</th>
               <th>Date</th>
               <th>Landing</th>
               <th class="res-th-actions">Actions</th>
@@ -88,7 +87,6 @@
                   </span>
                   <strong>{{ row['title'] || 'Sans titre' }}</strong>
                 </td>
-                <td><span [class]="newsStatusClass(row)">{{ statusLabel(row) }}</span></td>
                 <td class="news-date">{{ dateLabel(row) }}</td>
                 <td>
                   <button class="news-toggle news-toggle--row" type="button" role="switch" [attr.aria-checked]="isLandingVisible(row)" [attr.aria-label]="'Afficher ' + (row['title'] || 'cette actualité') + ' sur la landing'" (click)="toggleLanding(row)">
@@ -109,7 +107,7 @@
                 </td>
               </tr>
             } @empty {
-              <tr><td class="news-empty" colspan="5">Aucune actualité ne correspond à ces critères.</td></tr>
+              <tr><td class="news-empty" colspan="4">Aucune actualité ne correspond à ces critères.</td></tr>
             }
           </tbody>
         </table>

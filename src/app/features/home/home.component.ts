@@ -23,6 +23,7 @@ import { BehaviorSubject, finalize } from 'rxjs';
 
 import { API_ROUTES } from '../../core/constants/api-routes';
 import { ApiService } from '../../core/http/api.service';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ApiResponse } from '../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../core/models/event.interface';
 import { SiteData } from '../../core/models/site.model';
@@ -68,6 +69,21 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly loading = new BehaviorSubject(true);
   readonly revealedSections: Record<string, boolean> = {};
   readonly logoTrackCopies = [0, 1];
+  readonly activityImages = [
+    '/activictyImage/4A47B955802C4CBF91351C27774EEB99.jpg',
+    '/activictyImage/B367EC4ACEF20DB6D26EC8BDCDA9A0A0.jpg',
+    '/activictyImage/IMG_3846.jpg'
+  ];
+  readonly projectImages = [
+    '/projetImage/IMG_3822.jpg',
+    '/projetImage/IMG_3824.jpg',
+    '/projetImage/IMG_3843.jpg'
+  ];
+  readonly hackathonImages = [
+    '/hackatonImage/IMG_3816.jpg',
+    '/hackatonImage/IMG_3821.jpg',
+    '/hackatonImage/IMG_3823.jpg'
+  ];
   readonly partnerLogoColumns: PartnerLogo[][] = [
     [
       { name: 'Clemios', src: '/logopartenaires/clemios_logo.jpg' },
@@ -136,6 +152,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   isNavbarLogo(source: string | undefined): boolean {
     return !!source && /(?:^|\/)logoNavBar\.png(?:[?#].*)?$/i.test(source);
+  }
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
   }
 
   ngOnInit(): void {

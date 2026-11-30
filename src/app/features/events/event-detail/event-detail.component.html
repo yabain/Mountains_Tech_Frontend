@@ -1,5 +1,5 @@
 <section class="detail-page" *ngIf="!isLoading && !hasError; else loadingOrError">
-  <header class="detail-hero" [style.background-image]="event?.coverUrl ? 'url(' + event!.coverUrl + ')' : ''">
+  <header class="detail-hero" [style.background-image]="coverImageUrl ? 'url(' + coverImageUrl + ')' : ''">
     <div class="detail-hero__overlay">
       <div class="container">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">
@@ -53,7 +53,7 @@
         <section class="detail-section" *ngIf="event?.partner">
           <h2>Partenaire</h2>
           <div class="partner-info">
-            <img *ngIf="event!.partner?.logoUrl" [src]="event!.partner!.logoUrl" [alt]="event!.partner!.name" class="partner-logo" />
+            <img *ngIf="event!.partner?.logoUrl" [src]="mediaUrl(event!.partner!.logoUrl)" [alt]="event!.partner!.name" class="partner-logo" />
             <div>
               <h3>{{ event!.partner?.name }}</h3>
               <a *ngIf="event!.partner?.website" [href]="event!.partner!.website" target="_blank" rel="noopener">{{ event!.partner!.website }}</a>

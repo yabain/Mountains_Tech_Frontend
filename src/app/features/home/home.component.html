@@ -138,8 +138,8 @@
           <dd>2023</dd>
         </div>
         <div class="key-figure">
-          <dt>Membres fondateurs</dt>
-          <dd>3</dd>
+          <dt>Entreprises membres</dt>
+          <dd>6</dd>
         </div>
         <div class="key-figure">
           <dt>Responsables au Bureau Exécutif</dt>
@@ -153,42 +153,6 @@
     </div>
   </section>
 
-  <section class="showcase section-shell" id="members" [@scrollReveal]="revealedSections['members'] ? 'visible' : 'hidden'">
-    <div class="section-heading">
-      <span class="section-eyebrow">Membres</span>
-      <h2>Les entreprises qui composent l'alliance</h2>
-    </div>
-
-    <div class="member-grid">
-      <article class="member-card" *ngFor="let member of data.members.slice(0, 4)">
-        <img [src]="member.image" [alt]="member.name" loading="lazy" width="640" height="420" />
-        <div class="member-card__body">
-          <p class="member-card__city">{{ member.city }}</p>
-          <h3>{{ member.name }}</h3>
-          <p class="role">{{ member.role }}</p>
-          <p class="member-card__description">{{ member.description }}</p>
-          <a
-            class="member-card__link"
-            [href]="'/membres/' + member.name.toLowerCase().replace('é', 'e').replace(' ', '-')"
-          >
-            Découvrir le membre <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </article>
-    </div>
-
-    <div class="section-actions section-actions--center">
-      <a class="home-action" href="/membres">
-        <span class="home-action__text">Voir plus</span>
-        <span class="home-action__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M16.172 11 10.808 5.636l1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor" />
-          </svg>
-        </span>
-      </a>
-    </div>
-  </section>
-
   <section class="membership-cta section-shell" id="member-cta" [@scrollReveal]="revealedSections['member-cta'] ? 'visible' : 'hidden'">
     <div class="membership-cta__copy">
       <span class="section-eyebrow">Rejoindre l’alliance</span>
@@ -197,14 +161,24 @@
         Entreprises, startups et acteurs du numérique : prenez part à une communauté qui coopère
         pour faire avancer les technologies au Cameroun.
       </p>
-      <a class="home-action home-action--filled" href="/devenir-membre">
-        <span class="home-action__text">Devenir membre</span>
-        <span class="home-action__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M16.172 11 10.808 5.636l1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor" />
-          </svg>
-        </span>
-      </a>
+      <div class="membership-cta__actions">
+        <a class="home-action home-action--filled" href="/devenir-membre">
+          <span class="home-action__text">Devenir membre</span>
+          <span class="home-action__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M16.172 11 10.808 5.636l1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor" />
+            </svg>
+          </span>
+        </a>
+        <a class="home-action home-action--secondary" href="/membres">
+          <span class="home-action__text">Voir plus</span>
+          <span class="home-action__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M16.172 11 10.808 5.636l1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor" />
+            </svg>
+          </span>
+        </a>
+      </div>
     </div>
     <div class="membership-cta__logos" role="group" aria-label="Partenaires de Mountains Tech">
       <div class="membership-cta__logo-column" *ngFor="let column of partnerLogoColumns">
@@ -231,11 +205,10 @@
 
     <ng-container *ngIf="data.activities; else emptyActivities">
       <div class="activity-grid">
-        <article class="activity-card" *ngFor="let activity of data.activities">
+        <article class="activity-card" *ngFor="let activity of data.activities; let i = index">
           <span class="activity-card__category">{{ activity.category || 'Communauté' }}</span>
-          <picture class="activity-card__image" [class.activity-card__image--logo]="isNavbarLogo(activity.image)">
-            <source *ngIf="isNavbarLogo(activity.image)" media="(max-width: 768px)" srcset="/logoMountainsTech/Logo.png" />
-            <img [src]="activity.image" [alt]="activity.title" loading="lazy" width="640" height="400" />
+          <picture class="activity-card__image">
+            <img [src]="activityImages[i % activityImages.length]" [alt]="activity.title" loading="lazy" width="640" height="400" />
           </picture>
           <div class="activity-card__body">
             <h3>{{ activity.title }}</h3>
@@ -295,10 +268,9 @@
     </div>
 
     <div class="project-grid">
-      <article class="project-card" *ngFor="let project of data.projects">
-        <picture class="project-card__image" [class.project-card__image--logo]="isNavbarLogo(project.image)">
-          <source *ngIf="isNavbarLogo(project.image)" media="(max-width: 768px)" srcset="/logoMountainsTech/Logo.png" />
-          <img [src]="project.image" [alt]="project.title" loading="lazy" width="320" height="220" />
+      <article class="project-card" *ngFor="let project of data.projects; let i = index">
+        <picture class="project-card__image">
+          <img [src]="projectImages[i % projectImages.length]" [alt]="project.title" loading="lazy" width="320" height="220" />
         </picture>
         <div class="project-card__content">
           <span class="project-tag">{{ project.tag }}</span>
@@ -327,10 +299,9 @@
     </div>
 
     <div class="card-grid">
-      <article class="info-card" *ngFor="let hackathon of data.hackathons">
-        <picture class="info-card__image" [class.info-card__image--logo]="isNavbarLogo(hackathon.image)">
-          <source *ngIf="isNavbarLogo(hackathon.image)" media="(max-width: 768px)" srcset="/logoMountainsTech/Logo.png" />
-          <img [src]="hackathon.image" [alt]="hackathon.title" loading="lazy" width="320" height="220" />
+      <article class="info-card" *ngFor="let hackathon of data.hackathons; let i = index">
+        <picture class="info-card__image">
+          <img [src]="hackathonImages[i % hackathonImages.length]" [alt]="hackathon.title" loading="lazy" width="320" height="220" />
         </picture>
         <div class="info-card__body">
           <small>{{ hackathon.date }}</small>
@@ -383,7 +354,7 @@
         </time>
 
         <div class="event-card__image">
-          <img [src]="event.coverUrl || '/evenImage/event2.jpg'" [alt]="event.title" loading="lazy" />
+          <img [src]="mediaUrl(event.coverUrl) || '/evenImage/event2.jpg'" [alt]="event.title" loading="lazy" />
         </div>
 
         <div class="event-card__body">

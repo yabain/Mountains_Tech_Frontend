@@ -6,6 +6,7 @@ import { finalize } from 'rxjs';
 import { ApiService } from '../../../core/http/api.service';
 import { adminDynamicRoutes } from '../../../core/constants/api-routes';
 import { NotificationService } from '../../../core/services/notification.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 
 interface EventData {
   id: string;
@@ -31,6 +32,10 @@ export class EventRegistrationComponent implements OnInit {
   loadingEvent = true;
   eventLoadError = '';
   submitting = false;
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
+  }
 
   currentStep = 1;
   steps = [
@@ -111,6 +116,12 @@ export class EventRegistrationComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.submitting) return;
+    if (!this.consent) {
+      this.notification.error('Le consentement est obligatoire');
+      return;
+    }
+
     this.submitting = true;
     const payload = {
       firstName: this.firstName,

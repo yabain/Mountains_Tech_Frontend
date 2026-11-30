@@ -31,8 +31,8 @@
         <div class="member-card-surface">
           <div class="member-card-front">
             <div class="member-avatar">
-              <img *ngIf="member.logoUrl || member.avatarUrl" [src]="member.logoUrl || member.avatarUrl" [alt]="'Logo de ' + memberName(member)" loading="lazy">
-              <span *ngIf="!member.logoUrl && !member.avatarUrl" aria-hidden="true">{{ memberName(member).charAt(0).toUpperCase() }}</span>
+              <img *ngIf="memberLogoUrl(member)" [src]="memberLogoUrl(member)" [alt]="'Logo de ' + memberName(member)" loading="lazy">
+              <span *ngIf="!memberLogoUrl(member)" aria-hidden="true">{{ memberName(member).charAt(0).toUpperCase() }}</span>
             </div>
             <div class="member-info">
               <h3>{{ memberName(member) }}</h3>

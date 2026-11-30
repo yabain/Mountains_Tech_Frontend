@@ -8,6 +8,7 @@ import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { environment } from '../../../../../environments/environment';
+import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
 
 interface ActivityForm {
   title: string;
@@ -22,7 +23,7 @@ interface ActivityForm {
 @Component({
   selector: 'app-admin-activity-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent],
   templateUrl: './admin-activity-editor.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +39,7 @@ export class AdminActivityEditorComponent {
   readonly saving = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
+  readonly draftConfirmation = signal(false);
   readonly activityId = this.route.snapshot.paramMap.get('id') ?? '';
   coverSource: 'url' | 'upload' = 'url';
   readonly form: ActivityForm = {
@@ -49,8 +51,10 @@ export class AdminActivityEditorComponent {
     coverUrl: '',
     status: 'DRAFT'
   };
+  private initialSnapshot = '';
 
   constructor() {
+    this.initialSnapshot = JSON.stringify(this.form);
     if (this.activityId) {
       this.loading.set(true);
       this.api.get<unknown>(`${API_ROUTES.admin.activities}/${encodeURIComponent(this.activityId)}`)
@@ -68,6 +72,7 @@ export class AdminActivityEditorComponent {
               this.form.contentHtml = String(item['contentHtml'] ?? '');
               this.form.coverUrl = String(item['coverUrl'] ?? item['imageUrl'] ?? '');
               this.form.status = String(item['status'] ?? 'DRAFT').toUpperCase();
+              this.initialSnapshot = JSON.stringify(this.form);
             }
             this.loading.set(false);
           },
@@ -79,7 +84,7 @@ export class AdminActivityEditorComponent {
     }
   }
 
-  submit(): void {
+  submit(targetStatus: 'DRAFT' | 'PUBLISHED' = this.saveTargetStatus()): void {
     if (this.saving() || this.loading()) return;
     if (!this.form.title.trim() || !this.form.contentHtml.trim()) {
       this.error.set('Le titre et le contenu sont obligatoires.');
@@ -95,7 +100,7 @@ export class AdminActivityEditorComponent {
       ...(this.form.excerpt.trim() ? { excerpt: this.form.excerpt.trim() } : {}),
       contentHtml: this.form.contentHtml,
       ...(coverUrl ? { coverUrl: this.mediaUrl(coverUrl) } : {}),
-      status: this.form.status
+      status: targetStatus
     };
     const request = this.activityId
       ? this.api.patch<unknown>(`${API_ROUTES.admin.activities}/${encodeURIComponent(this.activityId)}`, payload)
@@ -103,7 +108,10 @@ export class AdminActivityEditorComponent {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
-        this.notification.success(this.activityId ? 'L’actualité a été mise à jour.' : 'L’actualité a été créée.');
+        this.draftConfirmation.set(false);
+        this.notification.success(targetStatus === 'DRAFT'
+          ? 'L’actualité a été enregistrée comme brouillon.'
+          : this.activityId ? 'L’actualité a été mise à jour.' : 'L’actualité a été publiée.');
         void this.router.navigate(['/dashboard/activities']);
       },
       error: (error: { error?: { message?: string | string[] } }) => {
@@ -153,7 +161,47 @@ export class AdminActivityEditorComponent {
   }
 
   cancel(): void {
+    if (this.hasUnsavedChanges()) {
+      this.draftConfirmation.set(true);
+      return;
+    }
     void this.router.navigate(['/dashboard/activities']);
+  }
+
+  continueEditing(): void {
+    this.draftConfirmation.set(false);
+  }
+
+  saveFromConfirmation(): void {
+    this.submit(this.confirmationTargetStatus());
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.initialSnapshot !== JSON.stringify(this.form);
+  }
+
+  publicPath(): string {
+    const slug = this.form.slug.trim();
+    return this.activityId && slug ? `/activites/${encodeURIComponent(slug)}` : '';
+  }
+
+  primaryActionLabel(): string {
+    if (this.form.status === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.form.status === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Publier';
+  }
+
+  confirmationActionLabel(): string {
+    if (this.form.status === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.form.status === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Enregistrer comme brouillon';
+  }
+
+  confirmationTargetStatus(): 'DRAFT' | 'PUBLISHED' {
+    if (this.form.status === 'ARCHIVED') return 'DRAFT';
+    return this.form.status === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
+  }
+
+  private saveTargetStatus(): 'DRAFT' | 'PUBLISHED' {
+    return this.form.status === 'ARCHIVED' ? 'DRAFT' : 'PUBLISHED';
   }
 
   setCoverSource(source: 'url' | 'upload'): void {

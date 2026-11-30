@@ -8,6 +8,7 @@ import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { environment } from '../../../../../environments/environment';
+import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
 
 interface EventForm {
   title: string;
@@ -26,7 +27,7 @@ interface EventForm {
 @Component({
   selector: 'app-admin-event-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent],
   templateUrl: './admin-event-editor.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -42,6 +43,7 @@ export class AdminEventEditorComponent {
   readonly saving = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
+  readonly draftConfirmation = signal(false);
   readonly eventId = this.route.snapshot.paramMap.get('id') ?? '';
   readonly panelists = signal<{ name: string; role: string; photoUrl?: string }[]>([]);
   coverSource: 'url' | 'upload' = 'url';
@@ -58,8 +60,10 @@ export class AdminEventEditorComponent {
     capacity: '',
     status: 'DRAFT'
   };
+  private initialSnapshot = '';
 
   constructor() {
+    this.initialSnapshot = JSON.stringify(this.form);
     if (this.eventId) {
       this.loading.set(true);
       this.api.get<unknown>(`${API_ROUTES.admin.events}/${encodeURIComponent(this.eventId)}`)
@@ -81,6 +85,7 @@ export class AdminEventEditorComponent {
               this.form.registrationRequired = event['registrationRequired'] === true;
               this.form.capacity = event['capacity'] == null ? '' : String(event['capacity']);
               this.form.status = String(event['status'] ?? 'DRAFT').toUpperCase();
+              this.initialSnapshot = JSON.stringify(this.form);
             }
             this.loading.set(false);
           },
@@ -92,7 +97,7 @@ export class AdminEventEditorComponent {
     }
   }
 
-  submit(): void {
+  submit(targetStatus: 'DRAFT' | 'PUBLISHED' = this.saveTargetStatus()): void {
     if (this.saving() || this.loading()) return;
     if (!this.form.title.trim() || !this.form.startAt || !this.form.location.trim()) {
       this.error.set('Le titre, le lieu et la date de début sont obligatoires.');
@@ -112,7 +117,7 @@ export class AdminEventEditorComponent {
       ...(coverUrl ? { coverUrl: this.mediaUrl(coverUrl) } : {}),
       registrationRequired: this.form.registrationRequired,
       capacity: this.form.capacity ? Number(this.form.capacity) : undefined,
-      status: this.form.status
+      status: targetStatus
     };
     const request = this.eventId
       ? this.api.patch<unknown>(`${API_ROUTES.admin.events}/${encodeURIComponent(this.eventId)}`, payload)
@@ -120,7 +125,10 @@ export class AdminEventEditorComponent {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
-        this.notification.success(this.eventId ? 'L’événement a été mis à jour.' : 'L’événement a été créé.');
+        this.draftConfirmation.set(false);
+        this.notification.success(targetStatus === 'DRAFT'
+          ? 'L’événement a été enregistré comme brouillon.'
+          : this.eventId ? 'L’événement a été mis à jour.' : 'L’événement a été publié.');
         void this.router.navigate(['/dashboard/events']);
       },
       error: (error: { error?: { message?: string | string[] } }) => {
@@ -195,7 +203,47 @@ export class AdminEventEditorComponent {
   }
 
   cancel(): void {
+    if (this.hasUnsavedChanges()) {
+      this.draftConfirmation.set(true);
+      return;
+    }
     void this.router.navigate(['/dashboard/events']);
+  }
+
+  continueEditing(): void {
+    this.draftConfirmation.set(false);
+  }
+
+  saveFromConfirmation(): void {
+    this.submit(this.confirmationTargetStatus());
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.initialSnapshot !== JSON.stringify(this.form);
+  }
+
+  publicPath(): string {
+    const slug = this.form.slug.trim();
+    return this.eventId && slug ? `/evenements/${encodeURIComponent(slug)}` : '';
+  }
+
+  primaryActionLabel(): string {
+    if (this.form.status === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.form.status === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Publier';
+  }
+
+  confirmationActionLabel(): string {
+    if (this.form.status === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.form.status === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Enregistrer comme brouillon';
+  }
+
+  confirmationTargetStatus(): 'DRAFT' | 'PUBLISHED' {
+    if (this.form.status === 'ARCHIVED') return 'DRAFT';
+    return this.form.status === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
+  }
+
+  private saveTargetStatus(): 'DRAFT' | 'PUBLISHED' {
+    return this.form.status === 'ARCHIVED' ? 'DRAFT' : 'PUBLISHED';
   }
 
   setCoverSource(source: 'url' | 'upload'): void {

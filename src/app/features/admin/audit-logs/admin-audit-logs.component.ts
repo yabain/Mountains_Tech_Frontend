@@ -13,13 +13,13 @@ const config: AdminResourceConfig = {
   endpoint: API_ROUTES.admin.auditLogs,
   shape: 'items',
   columns: [
-    { key: 'createdAt', label: 'Date', type: 'date' },
+    { key: 'createdAt', label: 'Date et heure', type: 'datetime' },
     { key: 'category', label: 'Catégorie' },
     { key: 'action', label: 'Action' },
-    { key: 'userId', label: 'Acteur' },
+    { key: 'userId', label: 'E-mail de l’acteur' },
     { key: 'method', label: 'Méthode' },
     { key: 'resource', label: 'Ressource' },
-    { key: 'status', label: 'Statut' },
+    { key: 'statusCode', label: 'Statut requête' },
     { key: 'ip', label: 'IP' }
   ],
   fields: []
@@ -36,7 +36,7 @@ const config: AdminResourceConfig = {
 })
 export class AdminAuditLogsComponent extends AdminResourceBase {
   private readonly userApi = inject(ApiService);
-  readonly userNames = signal<Record<string, string>>({});
+  readonly userEmails = signal<Record<string, string>>({});
 
   constructor() {
     super();
@@ -44,26 +44,95 @@ export class AdminAuditLogsComponent extends AdminResourceBase {
   }
 
   private loadUsers(): void {
-    this.userApi.get(API_ROUTES.admin.users).pipe(takeUntilDestroyed()).subscribe({
-      next: (res: any) => {
-        const list = res?.items ?? res?.data ?? res ?? [];
-        const names: Record<string, string> = {};
-        for (const u of Array.isArray(list) ? list : []) {
-          const id = u?.id ?? u?._id ?? u?.userId ?? '';
-          if (!id) continue;
-          const first = String(u?.firstName ?? '').trim();
-          const last = String(u?.lastName ?? '').trim();
-          const full = first || last ? `${first} ${last}`.trim() : (String(u?.email ?? '') || id);
-          names[String(id)] = full;
+    this.userApi.get(API_ROUTES.admin.users, { page: 1, limit: 100 }).pipe(takeUntilDestroyed()).subscribe({
+      next: (response: unknown) => {
+        const users = this.userItems(response);
+        const emails: Record<string, string> = {};
+        for (const user of users) {
+          const id = user['id'] ?? user['_id'] ?? user['userId'];
+          const email = user['email'];
+          if (id !== null && id !== undefined && typeof email === 'string' && email.trim()) {
+            emails[String(id)] = email.trim();
+          }
         }
-        this.userNames.set(names);
+        this.userEmails.set(emails);
       },
-      error: () => this.userNames.set({})
+      error: () => this.userEmails.set({})
     });
   }
 
-  actorName(userId: string): string {
-    if (!userId || userId === 'null' || userId === 'undefined') return '—';
-    return this.userNames()[userId] ?? userId;
+  actorEmail(actor: unknown, directEmail?: unknown): string {
+    if (typeof directEmail === 'string' && directEmail.includes('@')) {
+      return directEmail;
+    }
+
+    if (typeof actor === 'object' && actor !== null) {
+      const actorRecord = actor as Record<string, unknown>;
+      const email = actorRecord['email'];
+      if (typeof email === 'string' && email.includes('@')) {
+        return email;
+      }
+      actor = actorRecord['id'] ?? actorRecord['_id'] ?? actorRecord['userId'];
+    }
+
+    if (typeof actor !== 'string' && typeof actor !== 'number') {
+      return 'E-mail indisponible';
+    }
+    const key = String(actor);
+    if (!key || key === 'null' || key === 'undefined') {
+      return 'E-mail indisponible';
+    }
+    if (key.includes('@')) {
+      return key;
+    }
+    return this.userEmails()[key] ?? 'E-mail indisponible';
+  }
+
+  requestStatus(row: Record<string, unknown>): string {
+    const metadata = row['metadata'];
+    const metadataRecord = typeof metadata === 'object' && metadata !== null
+      ? metadata as Record<string, unknown>
+      : {};
+    const code = row['statusCode']
+      ?? row['responseStatus']
+      ?? row['status']
+      ?? metadataRecord['statusCode']
+      ?? metadataRecord['responseStatus']
+      ?? metadataRecord['status'];
+    return code === null || code === undefined || code === '' ? '—' : String(code);
+  }
+
+  requestStatusClass(row: Record<string, unknown>): string {
+    const code = Number(this.requestStatus(row));
+    if (!Number.isFinite(code)) {
+      return 'res-status res-status--neutral';
+    }
+    return code >= 200 && code < 400
+      ? 'res-status res-status--success'
+      : 'res-status res-status--danger';
+  }
+
+  private userItems(response: unknown): Record<string, unknown>[] {
+    if (Array.isArray(response)) {
+      return response.filter((item): item is Record<string, unknown> =>
+        typeof item === 'object' && item !== null
+      );
+    }
+    if (typeof response !== 'object' || response === null) {
+      return [];
+    }
+
+    const record = response as Record<string, unknown>;
+    const data = record['data'];
+    const items = Array.isArray(record['items'])
+      ? record['items']
+      : Array.isArray(data)
+        ? data
+        : typeof data === 'object' && data !== null && Array.isArray((data as Record<string, unknown>)['items'])
+          ? (data as Record<string, unknown>)['items'] as unknown[]
+          : [];
+    return items.filter((item): item is Record<string, unknown> =>
+      typeof item === 'object' && item !== null
+    );
   }
 }

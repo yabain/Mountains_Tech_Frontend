@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
@@ -35,19 +36,7 @@ const config: AdminResourceConfig = {
     { key: 'status', label: 'Statut', type: 'status' },
     { key: 'createdAt', label: 'Créé le', type: 'date' }
   ],
-  fields: [
-    { key: 'companyName', label: 'Entreprise', type: 'text', required: true },
-    { key: 'legalForm', label: 'Forme juridique', type: 'text' },
-    { key: 'representativeName', label: 'Représentant', type: 'text', required: true },
-    { key: 'representativeEmail', label: 'E-mail du représentant', type: 'email', required: true },
-    { key: 'email', label: 'E-mail de l’entreprise', type: 'email' },
-    { key: 'phone', label: 'Téléphone', type: 'text' },
-    { key: 'website', label: 'Site web', type: 'url' },
-    { key: 'address', label: 'Adresse', type: 'text' },
-    { key: 'description', label: 'Description', type: 'textarea' },
-    { key: 'sectors', label: 'Secteurs', type: 'tags' },
-    { key: 'employees', label: 'Effectif', type: 'number' }
-  ]
+  fields: []
 };
 
 @Component({
@@ -59,4 +48,13 @@ const config: AdminResourceConfig = {
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AdminMembersComponent extends AdminResourceBase {}
+export class AdminMembersComponent extends AdminResourceBase {
+  constructor(private readonly membersRouter: Router) {
+    super();
+  }
+
+  override openEdit(row: Record<string, any>): void {
+    const id = this.rowId(row);
+    if (id) void this.membersRouter.navigate(['/dashboard/members', id]);
+  }
+}

@@ -35,7 +35,7 @@
     <div class="event-grid" *ngIf="!isLoading && !hasError && filteredEvents.length">
       <article class="event-card" *ngFor="let event of filteredEvents">
         <div class="event-cover">
-          <img *ngIf="event.coverUrl" [src]="event.coverUrl" [alt]="event.title">
+          <img *ngIf="event.coverUrl" [src]="mediaUrl(event.coverUrl)" [alt]="event.title">
           <div class="event-cover__fallback" *ngIf="!event.coverUrl" aria-hidden="true">MT</div>
           <span class="status-badge">{{ statusLabel(event.status) }}</span>
           <span class="date-badge">{{ formatDate(event.startAt) }}</span>
@@ -51,12 +51,12 @@
           <div class="event-partner" *ngIf="event.partner">
             <span>Partenaire</span>
             <a *ngIf="event.partner.website; else partnerName" [href]="event.partner.website" target="_blank" rel="noopener noreferrer">
-              <img *ngIf="event.partner.logoUrl" [src]="event.partner.logoUrl" [alt]="event.partner.name">
+              <img *ngIf="event.partner.logoUrl" [src]="mediaUrl(event.partner.logoUrl)" [alt]="event.partner.name">
               <strong>{{ event.partner.name }}</strong>
             </a>
             <ng-template #partnerName>
               <span class="partner-name">
-                <img *ngIf="event.partner.logoUrl" [src]="event.partner.logoUrl" [alt]="event.partner.name">
+                <img *ngIf="event.partner.logoUrl" [src]="mediaUrl(event.partner.logoUrl)" [alt]="event.partner.name">
                 <strong>{{ event.partner.name }}</strong>
               </span>
             </ng-template>

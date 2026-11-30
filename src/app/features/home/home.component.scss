@@ -592,15 +592,6 @@ h2 {
   }
 }
 
-@media (max-width: 768px) {
-  .activity-card__image--logo img,
-  .project-card__image--logo img,
-  .info-card__image--logo img {
-    object-fit: contain;
-    background: #fff;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero {
     transition: none;
@@ -1117,6 +1108,25 @@ h2 {
   margin: 0 0 1.5rem;
   color: var(--home-muted);
   line-height: 1.7;
+}
+
+.membership-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.membership-cta__actions .home-action.home-action--secondary {
+  border: 1px solid var(--home-primary);
+  background: transparent;
+  color: var(--home-primary);
+}
+
+.membership-cta__actions .home-action.home-action--secondary:hover,
+.membership-cta__actions .home-action.home-action--secondary:focus-visible {
+  background: #edf4f8;
+  color: var(--home-primary);
 }
 
 .membership-cta__logos {
@@ -1967,6 +1977,19 @@ h2 {
 .partner-item,
 .newsletter__content {
   transition: box-shadow 220ms ease, transform 250ms ease, background-color 250ms ease;
+}
+
+.activity-card,
+.project-card,
+#hackathons .info-card {
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.event-card {
+  overflow: hidden;
+  border: 1px solid #111;
+  border-radius: 1rem;
 }
 
 .highlight:hover,

@@ -208,18 +208,22 @@
   }
 }
 
-.res-media-preview,
-.res-logo-preview {
+.res-media-preview {
   display: block;
-  width: 56px;
-  height: 56px;
+  width: 112px;
+  height: 76px;
   border-radius: 6px;
   background: var(--adm-muted, #f1f3f5);
   object-fit: contain;
 }
 
+.res-logo-preview {
+  width: 56px;
+  height: 56px;
+}
+
 video.res-media-preview {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .res-logo-placeholder {

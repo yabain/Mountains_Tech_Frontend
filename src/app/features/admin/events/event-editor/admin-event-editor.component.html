@@ -74,14 +74,6 @@
             <label for="event-capacity">Capacité</label>
             <input id="event-capacity" name="capacity" type="number" min="1" [(ngModel)]="form.capacity" />
           </div>
-          <div class="editor-field">
-            <label for="event-status">Statut</label>
-            <select id="event-status" name="status" [(ngModel)]="form.status">
-              <option value="DRAFT">Brouillon</option>
-              <option value="PUBLISHED">Publié</option>
-              <option value="ARCHIVED">Archivé</option>
-            </select>
-          </div>
           <label class="editor-check">
             <input name="registrationRequired" type="checkbox" [(ngModel)]="form.registrationRequired" />
             Inscription requise
@@ -111,14 +103,34 @@
         </div>
       </section>
 
+      @if (eventId) {
+        <app-admin-resource-views [path]="publicPath()" />
+      }
+
       <footer class="editor-actions">
         <button class="editor-btn" type="button" (click)="cancel()">Annuler</button>
         <button class="editor-btn editor-btn--primary" type="submit" [disabled]="saving() || uploading()">
           <i class="bi bi-check2" aria-hidden="true"></i>
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          {{ saving() ? 'Enregistrement…' : primaryActionLabel() }}
         </button>
       </footer>
     </form>
+
+    @if (draftConfirmation()) {
+      <div class="editor-confirm-overlay">
+        <section class="editor-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="event-draft-title">
+          <h2 id="event-draft-title">Quitter la modification ?</h2>
+          <p>Les changements ne sont pas encore enregistrés.</p>
+          @if (error()) { <p class="editor-error" role="alert">{{ error() }}</p> }
+          <div class="editor-confirm-actions">
+            <button class="editor-btn editor-btn--primary" type="button" (click)="saveFromConfirmation()" [disabled]="saving() || uploading()">
+              {{ saving() ? 'Enregistrement…' : confirmationActionLabel() }}
+            </button>
+            <button class="editor-btn" type="button" (click)="continueEditing()">Continuer la modification</button>
+          </div>
+        </section>
+      </div>
+    }
   }
   <footer class="admin-page-footer">
     <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>

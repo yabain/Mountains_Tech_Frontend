@@ -4,6 +4,7 @@ export interface Member {
   firstName?: string;
   lastName?: string;
   name?: string;
+  companyName?: string;
   email: string;
   role?: string;
   status: 'active' | 'pending' | 'inactive' | 'ACTIVE' | 'PENDING' | 'INACTIVE' | string;

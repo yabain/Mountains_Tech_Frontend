@@ -28,6 +28,7 @@ const config: AdminResourceConfig = {
       showWhenValue: true
     },
     { kind: 'edit', label: 'Modifier', icon: 'bi-pencil' },
+    { kind: 'status', label: 'Publier', icon: 'bi-globe2', status: 'PUBLISHED', hideForStatuses: ['PUBLISHED', 'ARCHIVED'] },
     {
       kind: 'status',
       label: 'Archiver',
@@ -35,14 +36,14 @@ const config: AdminResourceConfig = {
       status: 'ARCHIVED',
       hideForStatuses: ['ARCHIVED']
     },
+    { kind: 'status', label: 'Restaurer en brouillon', icon: 'bi-arrow-counterclockwise', status: 'DRAFT', showWhenField: 'status', showWhenValue: 'ARCHIVED' },
     { kind: 'delete', label: 'Supprimer', icon: 'bi-trash', tone: 'danger' }
   ],
   columns: [
     { key: 'title', label: 'Titre' },
     { key: 'category', label: 'Categorie' },
     { key: 'location', label: 'Lieu' },
-    { key: 'startAt', label: 'Debut', type: 'date' },
-    { key: 'status', label: 'Statut', type: 'status' }
+    { key: 'startAt', label: 'Debut', type: 'date' }
   ],
   fields: [
     { key: 'title', label: 'Titre', type: 'text', required: true },
@@ -55,8 +56,7 @@ const config: AdminResourceConfig = {
     { key: 'startAt', label: 'Debut', type: 'datetime', required: true },
     { key: 'endAt', label: 'Fin', type: 'datetime' },
     { key: 'registrationRequired', label: 'Inscription requise', type: 'select', options: ['true', 'false'] },
-    { key: 'capacity', label: 'Capacite', type: 'number' },
-    { key: 'status', label: 'Statut', type: 'select', options: ['DRAFT', 'PUBLISHED', 'ARCHIVED'] }
+    { key: 'capacity', label: 'Capacite', type: 'number' }
   ]
 };
 

@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../../core/models/event.interface';
 
@@ -21,6 +22,10 @@ export class EventListComponent implements OnInit {
   searchTerm = '';
   isLoading = true;
   hasError = false;
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
+  }
 
   constructor(
     private api: ApiService,

@@ -66,15 +66,35 @@
         </div>
       </section>
 
+      @if (isPublicationWorkflow() && recordId) {
+        <app-admin-resource-views [path]="publicPath()" />
+      }
+
       @if (error()) { <p class="editor-error" role="alert">{{ error() }}</p> }
       <footer class="editor-actions">
         <button class="editor-btn" type="button" (click)="cancel()">Annuler</button>
         <button class="editor-btn editor-btn--primary" type="submit" [disabled]="saving() || uploadingField() !== ''">
           <i class="bi bi-check2" aria-hidden="true"></i>
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          {{ saving() ? 'Enregistrement…' : isPublicationWorkflow() ? primaryActionLabel() : 'Enregistrer' }}
         </button>
       </footer>
     </form>
+
+    @if (draftConfirmation()) {
+      <div class="editor-confirm-overlay">
+        <section class="editor-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="resource-draft-title">
+          <h2 id="resource-draft-title">Quitter la modification ?</h2>
+          <p>Les changements ne sont pas encore enregistrés.</p>
+          @if (error()) { <p class="editor-error" role="alert">{{ error() }}</p> }
+          <div class="editor-confirm-actions">
+            <button class="editor-btn editor-btn--primary" type="button" (click)="saveFromConfirmation()" [disabled]="saving() || uploadingField() !== ''">
+              {{ saving() ? 'Enregistrement…' : confirmationActionLabel() }}
+            </button>
+            <button class="editor-btn" type="button" (click)="continueEditing()">Continuer la modification</button>
+          </div>
+        </section>
+      </div>
+    }
   }
   <footer class="admin-page-footer">
     <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>

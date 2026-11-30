@@ -5,3 +5,13 @@ section {
 h2 {
   margin-top: 0;
 }
+
+.mv-newsletter__error {
+  margin: 12px 0;
+  color: #a5271b;
+}
+
+.mv-newsletter button:disabled {
+  cursor: wait;
+  opacity: .65;
+}

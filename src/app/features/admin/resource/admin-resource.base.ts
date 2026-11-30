@@ -230,18 +230,28 @@ export abstract class AdminResourceBase {
   }
 
   mediaUrl(value: unknown): string {
-    const path = String(value ?? '').trim();
+    const media = typeof value === 'object' && value !== null
+      ? value as Record<string, unknown>
+      : null;
+    const path = String(media?.['url'] ?? media?.['path'] ?? media?.['src'] ?? value ?? '').trim();
     if (!path) return '';
     if (/^https?:\/\//i.test(path)) return path;
+    if (path.startsWith('//')) return new URL(path, environment.apiUrl).toString();
     return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
   }
 
   isImageMedia(row: Row): boolean {
-    return String(row['mimeType'] ?? '').toLowerCase().startsWith('image/');
+    const type = String(row['mimeType'] ?? row['type'] ?? '').toLowerCase();
+    if (type.startsWith('image') || type.startsWith('image/')) return true;
+    if (type) return false;
+    return /\.(?:jpe?g|png|gif|webp|avif|bmp|svg)(?:[?#].*)?$/i.test(this.mediaUrl(row['url']));
   }
 
   isVideoMedia(row: Row): boolean {
-    return String(row['mimeType'] ?? '').toLowerCase().startsWith('video/');
+    const type = String(row['mimeType'] ?? row['type'] ?? '').toLowerCase();
+    if (type.startsWith('video') || type.startsWith('video/')) return true;
+    if (type) return false;
+    return /\.(?:mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(this.mediaUrl(row['url']));
   }
 
   cellValue(row: Row, column: ResourceListColumn): string {
@@ -627,6 +637,8 @@ export abstract class AdminResourceBase {
     switch (type) {
       case 'date':
         return this.formatDate(value);
+      case 'datetime':
+        return this.formatDateTime(value);
       case 'boolean':
         return value ? 'Oui' : 'Non';
       case 'tags':
@@ -642,6 +654,23 @@ export abstract class AdminResourceBase {
     }
     const date = new Date(String(value));
     return isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('fr-FR');
+  }
+
+  private formatDateTime(value: unknown): string {
+    if (!value) {
+      return '-';
+    }
+    const date = new Date(String(value));
+    return Number.isNaN(date.getTime())
+      ? String(value)
+      : date.toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
   }
 
   private displayText(value: unknown): string {

@@ -1,0 +1,73 @@
+<main class="admin-editor member-detail">
+  <header class="editor-heading">
+    <button class="editor-back" type="button" (click)="goBack()" aria-label="Retour aux membres">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Retour
+    </button>
+    <div>
+      <h1>{{ member()?.['companyName'] || 'Détail du membre' }}</h1>
+      <p>Consultez le profil et gérez son accès à la plateforme.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="editor-loading" role="status">Chargement du membre…</div>
+  } @else if (error() && !member()) {
+    <div class="editor-error" role="alert">{{ error() }}</div>
+  } @else if (member()) {
+    @if (error()) {
+      <div class="editor-error" role="alert">{{ error() }}</div>
+    }
+
+    <section class="editor-card member-detail__overview">
+      @if (logoUrl()) {
+        <img class="member-detail__logo" [src]="logoUrl()" [alt]="'Logo de ' + value('companyName')" />
+      } @else {
+        <span class="member-detail__logo-placeholder" aria-hidden="true">{{ value('companyName').charAt(0) }}</span>
+      }
+      <div class="member-detail__identity">
+        <h2>{{ value('companyName') }}</h2>
+        <p>{{ value('legalForm') }}</p>
+      </div>
+      <span class="member-detail__status">{{ statusLabel() }}</span>
+    </section>
+
+    <section class="editor-card">
+      <h2>Informations du membre</h2>
+      <dl class="member-detail__fields">
+        <div><dt>Représentant</dt><dd>{{ value('representativeName') }}</dd></div>
+        <div><dt>E-mail du représentant</dt><dd>{{ value('representativeEmail') }}</dd></div>
+        <div><dt>E-mail de l’entreprise</dt><dd>{{ value('email') }}</dd></div>
+        <div><dt>Téléphone</dt><dd>{{ value('phone') }}</dd></div>
+        <div><dt>Site web</dt><dd>{{ value('website') }}</dd></div>
+        <div><dt>Adresse</dt><dd>{{ value('address') }}</dd></div>
+        <div><dt>Secteurs</dt><dd>{{ value('sectors') }}</dd></div>
+        <div><dt>Effectif</dt><dd>{{ value('employees') }}</dd></div>
+        <div class="member-detail__description"><dt>Description</dt><dd>{{ value('description') }}</dd></div>
+      </dl>
+      <p class="member-detail__note">Les coordonnées sont consultables ici; seule la gestion du statut est disponible avec l’API actuelle.</p>
+    </section>
+
+    <section class="editor-card member-detail__actions" aria-labelledby="member-status-title">
+      <div>
+        <h2 id="member-status-title">Accès du membre</h2>
+        <p>Le statut est modifié uniquement après confirmation par le serveur.</p>
+      </div>
+      <div class="editor-actions">
+        @if (currentStatus() === 'PENDING') {
+          <button class="editor-btn editor-btn--danger" type="button" (click)="changeStatus('REJECTED')" [disabled]="savingStatus()">Refuser</button>
+          <button class="editor-btn editor-btn--primary" type="button" (click)="changeStatus('APPROVED')" [disabled]="savingStatus()">Valider le membre</button>
+        } @else if (currentStatus() === 'SUSPENDED') {
+          <button class="editor-btn editor-btn--primary" type="button" (click)="changeStatus('APPROVED')" [disabled]="savingStatus()">Réactiver le membre</button>
+        } @else if (currentStatus() === 'APPROVED' || currentStatus() === 'ACTIVE') {
+          <button class="editor-btn editor-btn--danger" type="button" (click)="changeStatus('SUSPENDED')" [disabled]="savingStatus()">Suspendre l’accès</button>
+        }
+      </div>
+    </section>
+  }
+
+  <footer class="admin-page-footer">
+    <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>
+    <p>Développé par <a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></p>
+  </footer>
+</main>
