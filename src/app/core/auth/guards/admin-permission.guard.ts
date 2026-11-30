@@ -4,6 +4,11 @@ import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { AdminPermission, permissionsForUser } from '../../../features/admin/admin-navigation';
 
+/**
+ * Guard qui vérifie qu'un utilisateur possède la permission spécifique
+ * définie dans route.data['permission'] avant d'accéder à une page admin.
+ * Redirige vers /dashboard si la permission est absente.
+ */
 @Injectable({ providedIn: 'root' })
 export class AdminPermissionGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}

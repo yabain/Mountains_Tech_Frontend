@@ -56,8 +56,28 @@
                   @case ('tags') {
                     <input [id]="'resource-' + field.key" class="editor-field-input" type="text" [(ngModel)]="form()[field.key]" [name]="field.key" [placeholder]="field.placeholder ?? 'Séparez les valeurs par des virgules'" />
                   }
+                  @case ('date') {
+                    <app-admin-date-time-picker
+                      [inputId]="'resource-' + field.key"
+                      [panelId]="'resource-date-' + field.key"
+                      mode="date"
+                      [(ngModel)]="form()[field.key]"
+                      [name]="field.key"
+                      [required]="field.required || false"
+                    />
+                  }
+                  @case ('datetime') {
+                    <app-admin-date-time-picker
+                      [inputId]="'resource-' + field.key"
+                      [panelId]="'resource-datetime-' + field.key"
+                      mode="datetime"
+                      [(ngModel)]="form()[field.key]"
+                      [name]="field.key"
+                      [required]="field.required || false"
+                    />
+                  }
                   @default {
-                    <input [id]="'resource-' + field.key" class="editor-field-input" [type]="field.type === 'datetime' ? 'datetime-local' : field.type" [(ngModel)]="form()[field.key]" [name]="field.key" [required]="field.required || false" [placeholder]="field.placeholder ?? ''" />
+                    <input [id]="'resource-' + field.key" class="editor-field-input" [type]="field.type" [(ngModel)]="form()[field.key]" [name]="field.key" [required]="field.required || false" [placeholder]="field.placeholder ?? ''" />
                   }
                 }
               }
@@ -97,7 +117,7 @@
     }
   }
   <footer class="admin-page-footer">
-    <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>
+    <p>Copyright © 2026 Mountains Tech · Bangangté, Cameroun</p>
     <p>Développé par <a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></p>
   </footer>
 </main>

@@ -9,6 +9,18 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+/**
+ * Footer du site public.
+ * Déclenche une animation d'apparition (stagger) quand il entre dans le viewport,
+ * via un IntersectionObserver. L'animation est désactivée si l'utilisateur
+ * préfère les mouvements réduits (prefers-reduced-motion).
+ */
+/**
+ * Footer du site public.
+ * Déclenche une animation d'apparition (stagger) quand il entre dans le viewport,
+ * via un IntersectionObserver. L'animation est désactivée si l'utilisateur
+ * préfère les mouvements réduits (prefers-reduced-motion).
+ */
 @Component({
   selector: 'app-footer',
   standalone: true,
@@ -43,6 +55,7 @@ export class FooterComponent implements OnDestroy {
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private footerObserver?: IntersectionObserver;
 
+  /** Observe l'élément footer pour déclencher l'animation au scroll. Se déconnecte après la première intersection. */
   @ViewChild('footerElement')
   set footerElement(element: ElementRef<HTMLElement> | undefined) {
     this.footerObserver?.disconnect();

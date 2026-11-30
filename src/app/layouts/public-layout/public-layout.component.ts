@@ -4,6 +4,16 @@ import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 
+/**
+ * Layout public de l'application.
+ * Enveloppe toutes les pages publiques avec le header et le footer.
+ * Déclenche une animation de transition (fondu + glissement) à chaque changement de page.
+ */
+/**
+ * Layout public de l'application.
+ * Enveloppe toutes les pages publiques avec le header et le footer.
+ * Déclenche une animation de transition (fondu + glissement) à chaque changement de page.
+ */
 @Component({
   selector: 'app-public-layout',
   standalone: true,

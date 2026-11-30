@@ -35,6 +35,13 @@ interface PartnerLogo {
   src: string;
 }
 
+/**
+ * Page d'accueil du site public.
+ * Charge les données statiques (site.json) et les 3 prochains événements depuis l'API.
+ * Gère les animations de révélation au scroll via IntersectionObserver,
+ * la barre de progression de scroll, le bouton retour en haut et le formulaire newsletter.
+ * Compatible SSR : les accès à window sont protégés.
+ */
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -114,6 +121,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   newsletterError = '';
   private sectionObserver?: IntersectionObserver;
 
+  /** Observe les sections pour déclencher les animations au scroll. Se déconnecte après chaque intersection. */
   @ViewChild('homeContent')
   set homeContent(element: ElementRef<HTMLElement> | undefined) {
     this.sectionObserver?.disconnect();
@@ -178,6 +186,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.updateScrollState();
   }
 
+  /** Met à jour la progression de scroll et la visibilité du bouton retour en haut. */
   private updateScrollState(): void {
     const hero = document.querySelector<HTMLElement>('.page-home .hero');
     const scrollY = window.scrollY || document.documentElement.scrollTop;
@@ -258,6 +267,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       : 'À confirmer';
   }
 
+  /** Charge les 3 prochains événements depuis l'API pour la section home. */
   private loadEvents(): void {
     this.api.get<ApiResponse<EventListData>>(API_ROUTES.public.events)
       .pipe(finalize(() => {
@@ -276,6 +286,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Parse une date ISO et retourne null si invalide. */
   private parseEventDate(value: string): Date | null {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;

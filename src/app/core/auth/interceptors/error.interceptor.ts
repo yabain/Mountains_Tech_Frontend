@@ -5,6 +5,11 @@ import { isPlatformBrowser } from '@angular/common';
 import { catchError, throwError } from 'rxjs';
 import { Observable } from 'rxjs';
 
+/**
+ * Intercepteur HTTP qui gère les erreurs globales.
+ * Sur une erreur 401 (hors login), vide la session et redirige vers /login.
+ * Toutes les erreurs sont relancées pour que chaque composant puisse les gérer localement.
+ */
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
   private readonly platformId = inject(PLATFORM_ID);

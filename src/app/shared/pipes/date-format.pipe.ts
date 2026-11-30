@@ -1,5 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+/**
+ * Pipe de formatage de date en français (fr-FR par défaut).
+ * Accepte une chaîne ISO, un objet Date ou null/undefined.
+ * Retourne une chaîne vide si la valeur est absente.
+ */
 @Pipe({
   name: 'dateFormat'
 })

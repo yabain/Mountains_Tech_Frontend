@@ -7,6 +7,8 @@ import { API_ROUTES, adminDynamicRoutes } from '../../../../core/constants/api-r
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DashboardDataService } from '../../dashboard/dashboard-data.service';
+import { apiErrorMessage } from '../../../../core/utils/api-error';
+import { shouldMoveContactToInProgress } from '../contact-status';
 
 type ContactRecord = Record<string, unknown>;
 
@@ -31,6 +33,7 @@ export class AdminContactDetailComponent {
   readonly error = signal('');
   readonly contact = signal<ContactRecord | null>(null);
   readonly contactId = this.route.snapshot.paramMap.get('id') ?? '';
+  private transitionAttempted = false;
 
   constructor() {
     if (!this.contactId) {
@@ -47,9 +50,10 @@ export class AdminContactDetailComponent {
 
   get isUnread(): boolean {
     const isRead = this.contact()?.['isRead'];
-    return typeof isRead === 'boolean'
-      ? !isRead
-      : this.status === 'NEW' || this.status === 'IN_PROGRESS';
+    if (typeof isRead === 'boolean') return !isRead;
+    if (isRead === 'true') return false;
+    if (isRead === 'false') return true;
+    return this.status === 'NEW' || this.status === 'IN_PROGRESS';
   }
 
   get canToggleRead(): boolean {
@@ -89,9 +93,9 @@ export class AdminContactDetailComponent {
           this.busy.set(false);
           this.notification.success(nextIsRead ? 'Message marqué comme lu.' : 'Message marqué comme non lu.');
         },
-        error: () => {
+        error: (error: unknown) => {
           this.busy.set(false);
-          this.notification.error('Impossible de modifier le statut de lecture du message.');
+          this.notification.error(apiErrorMessage(error, 'Impossible de modifier le statut de lecture du message.'));
         }
       });
   }
@@ -141,6 +145,7 @@ export class AdminContactDetailComponent {
           } else {
             this.contact.set(record);
             this.dashboardData.markResourceSeen('contacts', this.contactId);
+            this.moveExpiredContactToInProgress(record);
           }
           this.loading.set(false);
         },
@@ -148,6 +153,29 @@ export class AdminContactDetailComponent {
           this.error.set('Impossible de charger ce message.');
           this.loading.set(false);
         }
+      });
+  }
+
+  private moveExpiredContactToInProgress(contact: ContactRecord): void {
+    if (this.transitionAttempted || !shouldMoveContactToInProgress(contact)) return;
+    this.transitionAttempted = true;
+    this.api.patch<unknown>(
+      adminDynamicRoutes.contactStatus(encodeURIComponent(this.contactId)),
+      { status: 'IN_PROGRESS' }
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const updated = this.unwrap(response);
+          this.contact.update((current) => ({
+            ...(current ?? {}),
+            ...(updated ?? {}),
+            status: 'IN_PROGRESS'
+          }));
+        },
+        error: (error: unknown) => this.notification.error(
+          apiErrorMessage(error, 'Impossible de passer ce contact en cours après 12 heures.')
+        )
       });
   }
 

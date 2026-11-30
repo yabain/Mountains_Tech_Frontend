@@ -9,13 +9,16 @@ import { API_ROUTES } from '../../../core/constants/api-routes';
 import { environment } from '../../../../environments/environment';
 import { ADMIN_RESOURCE_CONFIG, AdminResourceConfig, ResourceField } from './admin-resource.config';
 import { AdminResourceViewsComponent } from './admin-resource-views.component';
+import { AdminDateTimePickerComponent } from './admin-date-time-picker.component';
+import { extractUploadedMediaUrl } from '../../../core/utils/media-url';
+import { apiErrorMessage } from '../../../core/utils/api-error';
 
 type FormValue = Record<string, unknown>;
 
 @Component({
   selector: 'app-admin-resource-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminResourceViewsComponent],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent],
   templateUrl: './admin-resource-editor.component.html',
   styleUrl: './admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -161,17 +164,16 @@ export class AdminResourceEditorComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          const item = this.unwrapRecord(response);
-          const url = item?.['url'];
-          if (typeof url !== 'string' || !url) {
+          const url = extractUploadedMediaUrl(response);
+          if (!url) {
             this.error.set('Le téléversement n’a pas renvoyé d’adresse de média.');
           } else {
             this.form.update((current) => ({ ...current, [fieldKey]: this.previewUrl(url) }));
           }
           this.uploadingField.set('');
         },
-        error: () => {
-          this.error.set('Impossible de téléverser cette image.');
+        error: (error: unknown) => {
+          this.error.set(apiErrorMessage(error, 'Impossible de téléverser cette image.'));
           this.uploadingField.set('');
         }
       });
@@ -231,8 +233,7 @@ export class AdminResourceEditorComponent {
       },
       error: (error: { error?: { message?: string | string[] } }) => {
         this.saving.set(false);
-        const message = error.error?.message;
-        this.error.set(Array.isArray(message) ? message.join(' · ') : message ?? 'Impossible d’enregistrer ces informations.');
+        this.error.set(apiErrorMessage(error, 'Impossible d’enregistrer ces informations.'));
       }
     });
   }

@@ -31,7 +31,7 @@
 }
 
 .tracking-heading h1 i {
-  color: #1769cc;
+  color: #00447e;
   font-size: 20px;
 }
 
@@ -63,7 +63,7 @@
 
 .tracking-refresh:focus-visible,
 .tracking-ranges button:focus-visible {
-  outline: 2px solid #1769cc;
+  outline: 2px solid #00447e;
   outline-offset: 2px;
 }
 
@@ -187,7 +187,7 @@
 }
 
 .tracking-ranges button.is-active {
-  background: #1769cc;
+  background: #00447e;
   color: #fff;
 }
 
@@ -216,7 +216,7 @@
 
 .tracking-chart-line {
   fill: none;
-  stroke: #189b2c;
+  stroke: #005ca8;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
@@ -224,7 +224,7 @@
 }
 
 .tracking-chart-point {
-  fill: #168d27;
+  fill: #005ca8;
   stroke: #fff;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;

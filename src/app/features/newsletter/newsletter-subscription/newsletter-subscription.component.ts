@@ -5,6 +5,11 @@ import { ApiService } from '../../../core/http/api.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { inject } from '@angular/core';
 
+/**
+ * Page d'abonnement à la newsletter.
+ * Utilise des signals Angular pour gérer l'état (soumission, chargement, erreur).
+ * Valide l'email et le consentement avant d'envoyer la requête.
+ */
 @Component({
   selector: 'app-newsletter-subscription',
   standalone: true,

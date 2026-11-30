@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
+/**
+ * Composant bouton réutilisable.
+ * Peut se rendre comme un <button> ou un <a> selon buttonAs.
+ * Supporte trois variantes visuelles : primary, secondary, outline.
+ */
 @Component({
   selector: 'app-button',
   standalone: true,

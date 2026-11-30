@@ -10,6 +10,11 @@ import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Member, MemberListData } from '../../../core/models/member.interface';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 
+/**
+ * Page listant tous les membres publics de l'association.
+ * Propose une recherche locale sur le nom, email, rôle et secteurs.
+ * Supporte deux formats de réponse API : tableau direct ou objet avec .items.
+ */
 @Component({
   selector: 'app-member-list',
   standalone: true,

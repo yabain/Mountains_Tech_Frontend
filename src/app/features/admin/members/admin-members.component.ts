@@ -18,6 +18,12 @@ const config: AdminResourceConfig = {
   statusEndpoint: '/status',
   rowActions: [
     {
+      kind: 'view',
+      label: 'Consulter',
+      icon: 'bi-eye',
+      route: '/dashboard/members/:id'
+    },
+    {
       kind: 'status',
       label: 'Désactiver',
       icon: 'bi-person-slash',

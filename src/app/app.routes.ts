@@ -6,6 +6,17 @@ import { AdminPermissionGuard } from './core/auth/guards/admin-permission.guard'
 import { PublicLayoutComponent } from './layouts/public-layout/public-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 
+/**
+ * Définition de toutes les routes de l'application.
+ *
+ * Structure :
+ * - Routes hors layout (inscription événement/hackathon, devenir-membre) : rendues sans header/footer
+ * - Routes publiques : enveloppées dans PublicLayoutComponent (header + footer + animation)
+ * - /login : page de connexion standalone
+ * - /dashboard : espace admin protégé par AuthGuard + AdminGuard, chaque sous-route protégée par AdminPermissionGuard
+ * - Toutes les routes utilisent le lazy loading (loadComponent) pour réduire le bundle initial
+ * - Les anciennes URLs (anglais/anciens formats) sont redirigées vers les nouvelles
+ */
 export const routes: Routes = [
   { path: 'devenir-membre', loadComponent: () => import('./features/members/member-application/member-application.component').then((m) => m.MemberApplicationComponent) },
   { path: 'members/apply', redirectTo: 'devenir-membre' },

@@ -1,5 +1,10 @@
 import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter } from '@angular/core';
 
+/**
+ * Composant de pagination réutilisable.
+ * Reçoit la page courante, le nombre total de pages et les options de taille de page.
+ * Émet des événements vers le composant parent pour changer de page ou de taille.
+ */
 @Component({
   selector: 'app-pagination',
   standalone: true,

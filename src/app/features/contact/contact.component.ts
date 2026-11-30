@@ -8,6 +8,11 @@ import { ContactSubmission } from '../../core/models/contact.interface';
 import { ApiResponse } from '../../core/models/api-response.interface';
 import { NotificationService } from '../../core/services/notification.service';
 
+/**
+ * Page de contact public.
+ * Envoie un message à l'association via l'API. Affiche une confirmation ou une erreur.
+ * Le champ consent est forcé à true car l'utilisateur soumet volontairement le formulaire.
+ */
 @Component({
   selector: 'app-contact',
   standalone: true,

@@ -31,11 +31,11 @@
           </div>
           <div class="editor-field">
             <label for="event-start">Date et heure de début *</label>
-            <input id="event-start" name="startAt" type="datetime-local" [(ngModel)]="form.startAt" required />
+            <app-admin-date-time-picker inputId="event-start" panelId="event-start-picker" name="startAt" mode="datetime" [(ngModel)]="form.startAt" required />
           </div>
           <div class="editor-field">
             <label for="event-end">Date et heure de fin</label>
-            <input id="event-end" name="endAt" type="datetime-local" [(ngModel)]="form.endAt" />
+            <app-admin-date-time-picker inputId="event-end" panelId="event-end-picker" name="endAt" mode="datetime" [(ngModel)]="form.endAt" />
           </div>
           <div class="editor-field editor-field--full">
             <label for="event-excerpt">Description courte</label>
@@ -133,7 +133,7 @@
     }
   }
   <footer class="admin-page-footer">
-    <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>
+    <p>Copyright © 2026 Mountains Tech · Bangangté, Cameroun</p>
     <p>Développé par <a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></p>
   </footer>
 </main>

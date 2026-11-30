@@ -4,6 +4,11 @@ import { ChangeDetectionStrategy, Component, effect, input, output } from '@angu
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 export type AlertSize = 'small' | 'medium' | 'large';
 
+/**
+ * Composant alerte réutilisable (info, success, warning, error).
+ * Supporte la fermeture manuelle (dismissed) et la fermeture automatique après un délai (autoClosed).
+ * Utilise les signals Angular (input/output) et effect pour gérer le timer d'auto-fermeture.
+ */
 @Component({
   selector: 'app-alert',
   standalone: true,

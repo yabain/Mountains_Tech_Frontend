@@ -7,6 +7,12 @@ import { animate, query, stagger, state, style, transition, trigger } from '@ang
 import { OfficeMember, SiteData } from '../../core/models/site.model';
 import { SiteDataService } from '../../core/services/site-data.service';
 
+/**
+ * Page À propos.
+ * Charge les données statiques (site.json) et anime les sections au scroll via IntersectionObserver.
+ * Gère aussi la progression de la timeline historique via requestAnimationFrame.
+ * Compatible SSR : les accès à window sont protégés.
+ */
 @Component({
   selector: 'app-about',
   standalone: true,
@@ -127,6 +133,7 @@ export class AboutComponent implements OnDestroy {
     });
   }
 
+  /** Construit la liste des membres du bureau en mettant le directeur général en premier. Résultat mis en cache. */
   boardMembers(data: SiteData): OfficeMember[] {
     if (this.cachedBoardData === data) {
       return this.cachedBoardMembers;
@@ -150,6 +157,7 @@ export class AboutComponent implements OnDestroy {
     return member.id;
   }
 
+  /** Génère les initiales d'un nom (première lettre du prénom + première lettre du nom). */
   boardInitials(name: string): string {
     const parts = name.trim().split(/\s+/);
     const first = parts[0]?.charAt(0) ?? '';
@@ -157,6 +165,7 @@ export class AboutComponent implements OnDestroy {
     return `${first}${last}`;
   }
 
+  /** Met à jour la variable CSS --timeline-progress et active les jalons visibles. */
   private updateHistoryTimeline(): void {
     const timeline = this.historyTimelineElement;
     if (!timeline || typeof window === 'undefined') {

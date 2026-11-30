@@ -161,14 +161,14 @@ export abstract class AdminResourceBase {
   rowActionLabel(action: ResourceRowAction, row: Row): string {
     if (action.kind === 'read') {
       const field = action.readField ?? 'isRead';
-      return action.labelByReadState?.[row[field] === true ? 'read' : 'unread'] ?? action.label;
+      return action.labelByReadState?.[this.isReadValue(row[field]) ? 'read' : 'unread'] ?? action.label;
     }
     return action.labelByStatus?.[this.rowStatus(row).toUpperCase()] ?? action.label;
   }
 
   rowActionIsSuccess(action: ResourceRowAction, row: Row): boolean {
     if (action.kind === 'read') {
-      return action.tone === 'success' && row[action.readField ?? 'isRead'] === true;
+      return action.tone === 'success' && this.isReadValue(row[action.readField ?? 'isRead']);
     }
     return action.tone === 'success';
   }
@@ -259,7 +259,7 @@ export abstract class AdminResourceBase {
       return '-';
     }
     if (column.type === 'read') {
-      return row[column.key] === true ? 'Lu' : 'Non lu';
+      return this.isReadValue(row[column.key]) ? 'Lu' : 'Non lu';
     }
     if (column.type === 'status') {
       return this.resourceStatusLabel(String(row[column.key] ?? '').toUpperCase());
@@ -296,7 +296,7 @@ export abstract class AdminResourceBase {
   }
 
   readStatusClass(row: Row, field: string): string {
-    return row?.[field] === true
+    return this.isReadValue(row?.[field])
       ? 'res-status res-status--success'
       : 'res-status res-status--pending';
   }
@@ -503,7 +503,7 @@ export abstract class AdminResourceBase {
   private toggleRead(row: Row, action: ResourceRowAction): void {
     const id = this.rowId(row);
     const field = action.readField ?? 'isRead';
-    const nextValue = row[field] !== true;
+    const nextValue = !this.isReadValue(row[field]);
     const readEndpoint = action.readEndpoint;
     if (!readEndpoint) {
       this.notification.error('Action de lecture non configurée.');
@@ -520,12 +520,17 @@ export abstract class AdminResourceBase {
           ));
           this.statusBusyId.set('');
           this.notification.success(nextValue ? 'Message marqué comme lu.' : 'Message marqué comme non lu.');
+          this.load(true);
         },
         error: (error: unknown) => {
           this.statusBusyId.set('');
           this.notification.error(apiErrorMessage(error, 'Impossible de modifier le statut de lecture.'));
         }
       });
+  }
+
+  private isReadValue(value: unknown): boolean {
+    return value === true || value === 'true';
   }
 
   private buildPayload(): Row {

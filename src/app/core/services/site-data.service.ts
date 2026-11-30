@@ -4,6 +4,11 @@ import { Observable } from 'rxjs';
 
 import { SiteData } from '../models/site.model';
 
+/**
+ * Service qui charge les données statiques du site (textes, configuration)
+ * depuis le fichier JSON local /assets/data/site.json.
+ * Utilisé pour les contenus qui ne nécessitent pas d'appel API.
+ */
 @Injectable({
   providedIn: 'root'
 })

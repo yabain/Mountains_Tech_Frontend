@@ -9,6 +9,10 @@ import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Member } from '../../../core/models/member.interface';
 
+/**
+ * Page de détail d'un membre identifié par son slug.
+ * Affiche le profil complet : logo, secteurs, statut, représentant, date d'adhésion.
+ */
 @Component({
   selector: 'app-member-detail',
   standalone: true,

@@ -4,6 +4,11 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
+/**
+ * Service HTTP générique pour communiquer avec l'API backend.
+ * Préfixe automatiquement les URLs relatives avec l'URL de base définie dans environment.apiUrl.
+ * Les URLs absolues (http/https) sont passées telles quelles.
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -31,6 +36,7 @@ export class ApiService {
     return this.http.delete<T>(this.apiUrl(url));
   }
 
+  /** Construit l'URL complète en préfixant avec apiUrl si l'URL est relative. */
   private apiUrl(url: string): string {
     if (/^https?:\/\//.test(url)) {
       return url;

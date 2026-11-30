@@ -99,13 +99,14 @@
 
           @if (scheduleTypeCtrl.value === 'scheduled') {
             <div class="form-field">
-              <label for="scheduledAt">Date et heure d’envoi <span class="required">*</span></label>
-              <input
-                id="scheduledAt"
-                type="datetime-local"
+              <label for="scheduledAt-input">Date et heure d’envoi <span class="required">*</span></label>
+              <app-admin-date-time-picker
+                inputId="scheduledAt-input"
+                panelId="scheduledAt-picker"
+                mode="datetime"
                 [formControl]="scheduledAtCtrl"
-                class="form-input"
                 [min]="nowISO"
+                required
               />
             </div>
           }
@@ -177,7 +178,7 @@
       </aside>
     </div>
     <footer class="admin-page-footer">
-      <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>
+      <p>Copyright © 2026 Mountains Tech · Bangangté, Cameroun</p>
       <p>Développé par <a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></p>
     </footer>
   </div>

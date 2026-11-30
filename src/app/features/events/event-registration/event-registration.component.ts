@@ -20,6 +20,11 @@ interface EventData {
   capacity?: number;
 }
 
+/**
+ * Formulaire d'inscription à un événement en 3 étapes : infos personnelles, confirmation, reçu.
+ * Récupère l'événement via son slug, vérifie qu'il nécessite une inscription,
+ * puis soumet les données à l'API. Redirige si l'événement est introuvable ou sans inscription.
+ */
 @Component({
   selector: 'app-event-registration',
   standalone: true,

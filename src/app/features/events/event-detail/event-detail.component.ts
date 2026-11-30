@@ -10,6 +10,11 @@ import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem } from '../../../core/models/event.interface';
 
+/**
+ * Page de détail d'un événement identifié par son slug dans l'URL.
+ * Met à jour les balises Open Graph et Twitter Card pour le partage sur les réseaux sociaux.
+ * Restaure les métadonnées par défaut à la destruction du composant (ngOnDestroy).
+ */
 @Component({
   selector: 'app-event-detail',
   standalone: true,
@@ -91,6 +96,7 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     }).format(new Date(value));
   }
 
+  /** Retourne true si l'événement nécessite une inscription préalable. */
   needsRegistration(): boolean {
     return this.event?.registrationRequired ?? false;
   }

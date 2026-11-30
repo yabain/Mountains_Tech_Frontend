@@ -1,3 +1,13 @@
+/**
+ * Définit les rôles, permissions et éléments de navigation de l'espace admin.
+ *
+ * - AdminRole : les 4 rôles possibles (SUPER_ADMIN, ADMIN, EDITOR, COMMUNICATION)
+ * - AdminPermission : clés de permission associées à chaque section du dashboard
+ * - ROLE_PERMISSIONS : matrice rôle → liste de permissions autorisées
+ * - ADMIN_NAV_ITEMS : liste des entrées de navigation avec icône, route et groupe
+ * - permissionsForUser : retourne les permissions d'un utilisateur selon son rôle
+ * - navigationForUser : filtre les items de nav accessibles à un utilisateur
+ */
 import { AuthUser } from '../../core/auth/services/auth.service';
 
 export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'EDITOR' | 'COMMUNICATION';
@@ -29,9 +39,13 @@ export interface AdminNavItem {
 }
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
+  // SUPER_ADMIN a accès à tout
   SUPER_ADMIN: ['dashboard', 'users', 'audit-logs', 'member-applications', 'settings', 'media', 'members', 'contacts', 'events', 'activities', 'projects', 'hackathons', 'partners', 'newsletter', 'announcements', 'tracking', 'visibility'],
+  // ADMIN : tout sauf audit-logs et tracking/visibility
   ADMIN: ['dashboard', 'users', 'member-applications', 'settings', 'media', 'members', 'contacts', 'events', 'activities', 'projects', 'hackathons', 'partners', 'newsletter', 'announcements'],
+  // EDITOR : gestion du contenu uniquement
   EDITOR: ['activities', 'events', 'projects', 'hackathons', 'media', 'settings'],
+  // COMMUNICATION : gestion des contacts et des communications
   COMMUNICATION: ['announcements', 'newsletter', 'contacts', 'media', 'settings']
 };
 
@@ -56,16 +70,19 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { permission: 'visibility', label: 'Visibilité du site', route: '/dashboard/visibility', icon: 'bi-eye-fill', group: 'système' }
 ];
 
+/** Normalise un rôle en majuscules et vérifie qu'il est valide. Retourne null si inconnu. */
 export function normalizeRole(role: string): AdminRole | null {
   const normalized = role.toUpperCase() as AdminRole;
   return normalized in ROLE_PERMISSIONS ? normalized : null;
 }
 
+/** Retourne la liste des permissions d'un utilisateur selon son rôle. */
 export function permissionsForUser(user: AuthUser | null): readonly AdminPermission[] {
   const role = user ? normalizeRole(user.role) : null;
   return role ? ROLE_PERMISSIONS[role] : [];
 }
 
+/** Retourne les items de navigation accessibles à un utilisateur. */
 export function navigationForUser(user: AuthUser | null): readonly AdminNavItem[] {
   const permissions = permissionsForUser(user);
   return ADMIN_NAV_ITEMS.filter((item) => permissions.includes(item.permission));

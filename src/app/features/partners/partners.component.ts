@@ -13,6 +13,10 @@ interface PartnerListData {
   items: Partner[];
 }
 
+/**
+ * Page listant les partenaires de l'association.
+ * Charge la liste depuis l'API et propose une recherche locale sur le nom, description et site web.
+ */
 @Component({
   selector: 'app-partners',
   standalone: true,

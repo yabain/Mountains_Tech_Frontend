@@ -9,6 +9,9 @@ import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { environment } from '../../../../../environments/environment';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
+import { AdminDateTimePickerComponent } from '../../resource/admin-date-time-picker.component';
+import { extractUploadedMediaUrl } from '../../../../core/utils/media-url';
+import { apiErrorMessage } from '../../../../core/utils/api-error';
 
 interface EventForm {
   title: string;
@@ -27,7 +30,7 @@ interface EventForm {
 @Component({
   selector: 'app-admin-event-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminResourceViewsComponent],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent],
   templateUrl: './admin-event-editor.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -133,8 +136,7 @@ export class AdminEventEditorComponent {
       },
       error: (error: { error?: { message?: string | string[] } }) => {
         this.saving.set(false);
-        const message = error.error?.message;
-        this.error.set(Array.isArray(message) ? message.join(' · ') : message ?? 'Impossible d’enregistrer cet événement.');
+        this.error.set(apiErrorMessage(error, 'Impossible d’enregistrer cet événement.'));
       }
     });
   }
@@ -186,17 +188,16 @@ export class AdminEventEditorComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          const result = this.unwrap(response);
-          const url = result?.['url'] ?? result?.['imageUrl'] ?? result?.['coverUrl'];
-          if (typeof url !== 'string' || !url) {
+          const url = extractUploadedMediaUrl(response);
+          if (!url) {
             this.error.set('Le téléversement a réussi, mais aucune URL d’image n’a été renvoyée.');
           } else {
             this.form.coverUrl = this.mediaUrl(url);
           }
           this.uploading.set(false);
         },
-        error: () => {
-          this.error.set('Impossible de téléverser l’image.');
+        error: (error: unknown) => {
+          this.error.set(apiErrorMessage(error, 'Impossible de téléverser l’image.'));
           this.uploading.set(false);
         }
       });

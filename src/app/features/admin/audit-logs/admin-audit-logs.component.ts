@@ -6,6 +6,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { AuthService } from '../../../core/auth/services/auth.service';
+import { apiErrorMessage } from '../../../core/utils/api-error';
 
 const config: AdminResourceConfig = {
   title: "Journaux d'audit",
@@ -19,8 +21,7 @@ const config: AdminResourceConfig = {
     { key: 'userId', label: 'E-mail de l’acteur' },
     { key: 'method', label: 'Méthode' },
     { key: 'resource', label: 'Ressource' },
-    { key: 'statusCode', label: 'Statut requête' },
-    { key: 'ip', label: 'IP' }
+    { key: 'statusCode', label: 'Statut requête' }
   ],
   fields: []
 };
@@ -36,10 +37,16 @@ const config: AdminResourceConfig = {
 })
 export class AdminAuditLogsComponent extends AdminResourceBase {
   private readonly userApi = inject(ApiService);
+  private readonly auth = inject(AuthService);
   readonly userEmails = signal<Record<string, string>>({});
 
   constructor() {
     super();
+    this.auth.currentUser$.pipe(takeUntilDestroyed()).subscribe((user) => {
+      if (user?.id && user.email) {
+        this.userEmails.update((emails) => ({ ...emails, [user.id]: user.email }));
+      }
+    });
     this.loadUsers();
   }
 
@@ -55,9 +62,11 @@ export class AdminAuditLogsComponent extends AdminResourceBase {
             emails[String(id)] = email.trim();
           }
         }
-        this.userEmails.set(emails);
+        this.userEmails.update((current) => ({ ...current, ...emails }));
       },
-      error: () => this.userEmails.set({})
+      error: (error: unknown) => this.notification.error(
+        apiErrorMessage(error, 'Impossible de résoudre les e-mails des autres acteurs.')
+      )
     });
   }
 
