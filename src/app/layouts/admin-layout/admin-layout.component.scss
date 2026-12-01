@@ -1,9 +1,9 @@
 ﻿@use '../../../styles/mixins' as mt;
-
 /* ============================================================
-   Admin Layout — Lovable design parity (dashboard-buddy-292)
+   Admin Layout — Structure principale du dashboard
+   Shell flex horizontal : sidebar fixe + zone de contenu scrollable
    ============================================================ */
-
+// Variables CSS locales — thème admin (sidebar sombre, contenu clair)
 .admin-shell {
   --adm-background: #fdfeff;
   --adm-foreground: #172838;
@@ -25,7 +25,7 @@
   --adm-danger: #b42318;
   --adm-success: #247b50;
   --adm-success-light: #e8f5ed;
-
+  // Conteneur principal — pleine hauteur, pas de scroll global
   display: flex;
   width: 100%;
   height: 100dvh;
@@ -37,37 +37,11 @@
   font-size: 15px;
   letter-spacing: 0;
 }
-
-/* ===== Sidebar ===== */
-.admin-sidebar {
-  width: clamp(192px, 17vw, 224px);
-  flex-shrink: 0;
-  background: var(--adm-sidebar);
-  color: var(--adm-sidebar-foreground);
-  position: sticky;
-  top: 8px;
-  height: calc(100dvh - 16px);
-  margin: 8px 0 8px 12px;
-  border-radius: 14px;
-  box-shadow: 0 18px 45px rgb(17 45 72 / 8%);
-  display: flex;
-  flex-direction: column;
-  transition: width 220ms ease;
-  padding: 18px 10px 12px;
-  overflow: hidden;
-  z-index: 45;
-}
-
-/* ===== Brand row ===== */
-.admin-brand-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 20px;
-  padding: 0 4px;
-}
-
+/* ===== Sidebar — panneau de navigation latéral ===== */
+.admin-sidebar { width: clamp(192px, 17vw, 224px); flex-shrink: 0; background: var(--adm-sidebar); color: var(--adm-sidebar-foreground); position: sticky; top: 8px; height: calc(100dvh - 16px); margin: 8px 0 8px 12px; border-radius: 14px; box-shadow: 0 18px 45px rgb(17 45 72 / 8%); display: flex; flex-direction: column; transition: width 220ms ease; padding: 18px 10px 12px; overflow: hidden; z-index: 45; }
+/* ===== Ligne de marque — logo + bouton collapse ===== */
+.admin-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; padding: 0 4px; }
+// Lien logo — fond blanc pour contraste sur sidebar sombre
 .admin-brand-mark {
   width: 160px;
   height: 48px;
@@ -81,26 +55,11 @@
   text-decoration: none;
   flex-shrink: 0;
   overflow: hidden;
-
-  &:hover {
-    color: var(--adm-inverse);
-  }
+&:hover { color: var(--adm-inverse); }
 }
-
-.admin-brand-logo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.admin-brand-mark picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* ===== Collapse toggle ===== */
+.admin-brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.admin-brand-mark picture { display: block; width: 100%; height: 100%; }
+/* ===== Bouton collapse — réduit la sidebar à icônes seules ===== */
 .admin-collapse {
   color: var(--adm-inverse);
   background: color-mix(in oklab, var(--adm-inverse) 8%, transparent);
@@ -113,62 +72,28 @@
   place-items: center;
   cursor: pointer;
   transition: background 150ms;
-
-  &:hover {
-    background: color-mix(in oklab, var(--adm-inverse) 16%, transparent);
-  }
+&:hover { background: color-mix(in oklab, var(--adm-inverse) 16%, transparent); }
 }
-
-/* ===== Navigation ===== */
-.admin-nav-wrap {
-  min-height: 0;
-  flex: 1;
-  position: relative;
-}
-
+/* ===== Zone de navigation scrollable ===== */
+.admin-nav-wrap { min-height: 0; flex: 1; position: relative; }
+// Scroll interne sans scrollbar visible
 .admin-nav {
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding-bottom: 8px;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+&::-webkit-scrollbar { display: none; }
 }
-
-.admin-nav-fade {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 48px;
-  pointer-events: none;
-  background: var(--adm-navigation-fade);
-  opacity: 0;
-  transition: opacity 150ms ease;
-}
-
-.admin-nav-wrap--more .admin-nav-fade {
-  opacity: 1;
-}
-
-.admin-nav-group {
-  margin-bottom: 22px;
-}
-
-.admin-nav-group-label {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--adm-sidebar-foreground);
-  opacity: 0.55;
-  padding: 0 13px;
-  margin-bottom: 10px;
-}
-
+// Dégradé de fondu en bas — indique qu'il y a plus d'items
+.admin-nav-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 48px; pointer-events: none; background: var(--adm-navigation-fade); opacity: 0; transition: opacity 150ms ease; }
+// Visible quand le scroll n'est pas en bas
+.admin-nav-wrap--more .admin-nav-fade { opacity: 1; }
+// Groupe de liens avec label de section
+.admin-nav-group { margin-bottom: 22px; }
+// Label de groupe (ex : "GESTION", "CONTENU")
+.admin-nav-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--adm-sidebar-foreground); opacity: 0.55; padding: 0 13px; margin-bottom: 10px; }
+// Lien de navigation — état normal, hover, actif
 .admin-nav a {
   position: relative;
   display: flex;
@@ -184,90 +109,30 @@
   color: var(--adm-sidebar-foreground);
   text-decoration: none;
   white-space: nowrap;
-
-  i {
-    width: 18px;
-    flex-shrink: 0;
-    text-align: center;
-    font-size: 1rem;
-  }
-
-  .admin-nav-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &:hover {
-    background: var(--adm-sidebar-active);
-    color: var(--adm-inverse);
-    transform: translateX(1px);
-  }
-
+i { width: 18px; flex-shrink: 0; text-align: center; font-size: 1rem; }
+.admin-nav-label { overflow: hidden; text-overflow: ellipsis; }
+&:hover { background: var(--adm-sidebar-active); color: var(--adm-inverse); transform: translateX(1px); }
+  // Route active — fond primaire + accent gauche
   &.is-active {
     background: var(--adm-primary);
     color: var(--adm-inverse);
     font-weight: 600;
     box-shadow: inset 3px 0 0 #76b5df;
-
-    i {
-      color: var(--adm-secondary);
-    }
+i { color: var(--adm-secondary); }
   }
 }
-
-.admin-nav-count {
-  margin-left: auto;
-  font-size: 11px;
-  flex-shrink: 0;
-  background: var(--adm-brand-accent);
-  color: var(--adm-inverse);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
-.admin-nav-count--unavailable {
-  background: var(--adm-danger);
-  color: var(--adm-inverse);
-}
-
-/* ===== Sidebar footer / profile ===== */
-.admin-sidebar-footer {
-  margin-top: auto;
-  padding-top: 20px;
-  border-top: 1px solid color-mix(in oklab, var(--adm-inverse) 10%, transparent);
-}
-
-.admin-brand-footer {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 10px 16px;
-}
-
-.admin-brand-footer-name {
-  display: grid;
-  gap: 1px;
-  color: var(--adm-inverse);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.admin-brand-footer-region {
-  justify-self: end;
-  color: var(--adm-sidebar-muted);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.admin-brand-footer-version {
-  padding-bottom: 1px;
-  color: var(--adm-sidebar-muted);
-  font-size: 10px;
-}
-
+// Badge compteur sur un lien (ex : demandes en attente)
+.admin-nav-count { margin-left: auto; font-size: 11px; flex-shrink: 0; background: var(--adm-brand-accent); color: var(--adm-inverse); padding: 1px 6px; border-radius: 4px; }
+// Compteur en rouge — éléments nécessitant une action urgente
+.admin-nav-count--unavailable { background: var(--adm-danger); color: var(--adm-inverse); }
+/* ===== Pied de sidebar — profil et déconnexion ===== */
+.admin-sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid color-mix(in oklab, var(--adm-inverse) 10%, transparent); }
+.admin-brand-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 0 10px 16px; }
+// Nom et région de l'utilisateur connecté
+.admin-brand-footer-name { display: grid; gap: 1px; color: var(--adm-inverse); font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.admin-brand-footer-region { justify-self: end; color: var(--adm-sidebar-muted); font-size: 10px; font-weight: 500; }
+.admin-brand-footer-version { padding-bottom: 1px; color: var(--adm-sidebar-muted); font-size: 10px; }
+// Bouton de déconnexion
 .admin-logout {
   display: flex;
   align-items: center;
@@ -284,56 +149,28 @@
   cursor: pointer;
   text-align: left;
   transition: background 150ms;
-
-  i {
-    width: 18px;
-    flex-shrink: 0;
-    text-align: center;
-    font-size: 1rem;
-  }
-
-  &:hover {
-    background: color-mix(in oklab, var(--adm-inverse) 8%, transparent);
-  }
+i { width: 18px; flex-shrink: 0; text-align: center; font-size: 1rem; }
+&:hover { background: color-mix(in oklab, var(--adm-inverse) 8%, transparent); }
 }
-
-/* ===== Collapsed sidebar ===== */
+/* ===== Sidebar réduite — icônes seules, labels masqués ===== */
 .admin-sidebar--collapsed {
   width: clamp(56px, 4.5vw, 64px);
   padding: 18px 6px 12px;
-
   .admin-brand-mark,
   .admin-nav-group-label,
   .admin-nav-label,
   .admin-nav-count,
-  .admin-brand-footer-name {
-    display: none;
-  }
-
-  .admin-brand-row {
-    justify-content: center;
-  }
-
+.admin-brand-footer-name { display: none; }
+.admin-brand-row { justify-content: center; }
   .admin-nav a,
-  .admin-logout {
-    justify-content: center;
-    gap: 0;
-    padding: 12px;
-  }
-
+.admin-logout { justify-content: center; gap: 0; padding: 12px; }
   .admin-nav a i,
-  .admin-logout i {
-    width: auto;
-  }
-
-  .admin-brand-footer {
-    justify-content: center;
-    padding: 0 0 14px;
-  }
+.admin-logout i { width: auto; }
+.admin-brand-footer { justify-content: center; padding: 0 0 14px; }
 }
-
-/* ===== Main content ===== */
+/* ===== Zone de contenu principal ===== */
 .admin-main {
+  // Redéfinition locale des tokens pour le contenu clair
   --adm-primary: #00447e;
   --adm-secondary: #e8f1f8;
   --adm-brand-accent: #00447e;
@@ -344,7 +181,6 @@
   --adm-border: #e5eaf0;
   --adm-muted: #f6f8fa;
   --adm-card: #ffffff;
-
   flex: 1;
   height: 100dvh;
   min-width: 0;
@@ -353,32 +189,12 @@
   overflow: hidden;
   background: var(--adm-background);
 }
-
-.admin-page {
-  --admin-page-padding-x: clamp(14px, 1.5vw, 22px);
-
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: 0 var(--admin-page-padding-x);
-  overflow: hidden;
-  background: transparent;
-}
-
-app-top-bar {
-  flex: 0 0 auto;
-  margin-bottom: 14px;
-  outline: none;
-  border-radius: 14px;
-}
-
-.admin-page > app-top-bar {
-  margin-bottom: 16px;
-}
-
+// Page admin — flex colonne avec top-bar + contenu scrollable
+.admin-page { --admin-page-padding-x: clamp(14px, 1.5vw, 22px); display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0 var(--admin-page-padding-x); overflow: hidden; background: transparent; }
+// Top-bar — hauteur fixe, non scrollable
+app-top-bar { flex: 0 0 auto; margin-bottom: 14px; outline: none; border-radius: 14px; }
+.admin-page > app-top-bar { margin-bottom: 16px; }
+// Zone scrollable — contient les pages filles via router-outlet
 .admin-content {
   flex: 1 1 auto;
   min-height: 0;
@@ -393,151 +209,57 @@ app-top-bar {
   background: transparent;
   scrollbar-width: thin;
   scrollbar-color: #9bb2c5 transparent;
-
-  &::-webkit-scrollbar {
-    width: 7px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    border-radius: 8px;
-    background: #9bb2c5;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: #6d8ba4;
-  }
+&::-webkit-scrollbar { width: 7px; }
+&::-webkit-scrollbar-track { background: transparent; }
+&::-webkit-scrollbar-thumb { border-radius: 8px; background: #9bb2c5; }
+&::-webkit-scrollbar-thumb:hover { background: #6d8ba4; }
 }
-
-/* ===== Overlay ===== */
-.admin-overlay {
-  display: none;
-}
-
-/* ===== Responsive ===== */
+/* ===== Overlay mobile — fond semi-transparent derrière la sidebar ===== */
+.admin-overlay { display: none; }
+/* ===== Responsive — écrans courts (laptop) ===== */
 @media (max-height: 900px) and (min-width: 769px) {
-  .admin-sidebar {
-    padding-top: 14px;
-  }
-
-  .admin-brand-row {
-    margin-bottom: 16px;
-  }
-
-  .admin-nav-group {
-    margin-bottom: 16px;
-  }
-
-  .admin-nav a {
-    min-height: 38px;
-    padding-top: 9px;
-    padding-bottom: 9px;
-  }
+.admin-sidebar { padding-top: 14px; }
+.admin-brand-row { margin-bottom: 16px; }
+.admin-nav-group { margin-bottom: 16px; }
+.admin-nav a { min-height: 38px; padding-top: 9px; padding-bottom: 9px; }
 }
-
 @media (max-width: 1100px) {
-  .admin-content {
-    padding-top: 40px;
-  }
+.admin-content { padding-top: 40px; }
 }
-
+/* ===== Responsive — mobile : sidebar en drawer ===== */
 @media (max-width: 768px) {
+  // Sidebar hors écran par défaut, glisse depuis la gauche
   .admin-sidebar,
-  .admin-sidebar--collapsed {
-    position: fixed;
-    left: 0;
-    z-index: 40;
-    width: min(248px, calc(100vw - 56px));
-    visibility: hidden;
-    transform: translateX(calc(-100% - 8px));
-    padding: 24px 16px;
-    transition: transform 200ms, visibility 200ms;
-    margin: 8px 0;
-    height: calc(100dvh - 16px);
-  }
-
+.admin-sidebar--collapsed { position: fixed; left: 0; z-index: 40; width: min(248px, calc(100vw - 56px)); visibility: hidden; transform: translateX(calc(-100% - 8px)); padding: 24px 16px; transition: transform 200ms, visibility 200ms; margin: 8px 0; height: calc(100dvh - 16px); }
+  // Sidebar ouverte — visible et labels restaurés
   .admin-shell--sidebar-open .admin-sidebar {
     transform: translateX(0);
     visibility: visible;
-
     .admin-brand-mark,
     .admin-nav-group-label,
     .admin-nav-label,
     .admin-nav-count,
-    .admin-brand-footer-name {
-      display: block;
-    }
-
-    .admin-brand-row {
-      justify-content: space-between;
-    }
-
+.admin-brand-footer-name { display: block; }
+.admin-brand-row { justify-content: space-between; }
     .admin-nav a,
-    .admin-logout {
-      justify-content: flex-start;
-      gap: 12px;
-      padding: 11px 13px;
-    }
-
+.admin-logout { justify-content: flex-start; gap: 12px; padding: 11px 13px; }
     .admin-nav a i,
-    .admin-logout i {
-      width: 18px;
-    }
-
-    .admin-brand-footer {
-      justify-content: space-between;
-      padding: 0 10px 16px;
-    }
-
-    .admin-brand-footer-name {
-      display: grid;
-    }
+.admin-logout i { width: 18px; }
+.admin-brand-footer { justify-content: space-between; padding: 0 10px 16px; }
+.admin-brand-footer-name { display: grid; }
   }
-
-  .admin-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    background: oklch(0.28 0.052 244 / 0.5);
-    border: 0;
-    border-radius: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .admin-shell--sidebar-open .admin-overlay {
-    display: block;
-  }
-
-  .admin-main {
-    width: 100%;
-    min-width: 0;
-    padding: 8px 12px;
-  }
-
-  .admin-page {
-    --admin-page-padding-x: 16px;
-  }
-
-  .admin-page > app-top-bar {
-    margin-bottom: 12px;
-  }
-
-  .admin-content {
-    padding: 40px var(--admin-page-padding-x) 20px;
-  }
+  // Overlay — fond semi-transparent derrière la sidebar ouverte
+.admin-overlay { display: none; position: fixed; inset: 0; z-index: 30; background: oklch(0.28 0.052 244 / 0.5); border: 0; border-radius: 0; width: 100%; height: 100%; }
+.admin-shell--sidebar-open .admin-overlay { display: block; }
+.admin-main { width: 100%; min-width: 0; padding: 8px 12px; }
+.admin-page { --admin-page-padding-x: 16px; }
+.admin-page > app-top-bar { margin-bottom: 12px; }
+.admin-content { padding: 40px var(--admin-page-padding-x) 20px; }
 }
-
 @media (max-width: 480px) {
-  .admin-page {
-    --admin-page-padding-x: 12px;
-  }
+.admin-page { --admin-page-padding-x: 12px; }
 }
-
+// Correction largeur des barres de recherche sur mobile
 @media (max-width: 768px) {
   :host ::ng-deep .admin-content :is(
     .res-search,
@@ -545,56 +267,19 @@ app-top-bar {
     .prospects-search,
     .registration-search,
     .outgoing-search
-  ) {
-    width: min(100%, 300px);
-    max-width: 300px;
-    flex: 0 1 300px;
-    align-self: flex-start;
-    box-sizing: border-box;
-  }
+) { width: min(100%, 300px); max-width: 300px; flex: 0 1 300px; align-self: flex-start; box-sizing: border-box; }
 }
-
+/* ===== Accessibilité — désactive les transitions ===== */
 @media (prefers-reduced-motion: reduce) {
   .admin-sidebar,
   .admin-nav a,
   .admin-collapse,
   .admin-logout,
-  .admin-util-button {
-    transition: none !important;
-  }
+.admin-util-button { transition: none !important; }
 }
-
-.welcome-alert {
-  position: fixed;
-  right: var(--mt-spacing-lg);
-  bottom: var(--mt-spacing-lg);
-  z-index: 1000;
-  min-width: 280px;
-}
-
-.welcome-alert__content {
-  min-width: 280px;
-  border: 1px solid var(--adm-border);
-  border-radius: var(--mt-radius-md);
-  background: var(--adm-card);
-}
-
-.welcome-alert__icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  color: var(--adm-success);
-  font-size: 1.25rem;
-}
-
-.welcome-alert__title {
-  margin: 0;
-  color: var(--adm-success);
-  font-size: 1rem;
-}
-
-.welcome-alert__message {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--adm-muted-foreground);
-}
+/* ===== Alerte de bienvenue — toast fixe en bas à droite ===== */
+.welcome-alert { position: fixed; right: var(--mt-spacing-lg); bottom: var(--mt-spacing-lg); z-index: 1000; min-width: 280px; }
+.welcome-alert__content { min-width: 280px; border: 1px solid var(--adm-border); border-radius: var(--mt-radius-md); background: var(--adm-card); }
+.welcome-alert__icon { width: 24px; height: 24px; flex-shrink: 0; color: var(--adm-success); font-size: 1.25rem; }
+.welcome-alert__title { margin: 0; color: var(--adm-success); font-size: 1rem; }
+.welcome-alert__message { margin: 0; font-size: 0.875rem; color: var(--adm-muted-foreground); }

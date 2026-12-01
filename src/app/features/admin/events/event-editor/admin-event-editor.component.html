@@ -53,7 +53,9 @@
             <label><input type="radio" name="event-cover-source" [checked]="coverSource === 'upload'" (change)="setCoverSource('upload')" /> Importer un fichier</label>
           </div>
           <div class="editor-image">
-            @if (form.coverUrl) { <img [src]="previewUrl()" alt="Aperçu de la couverture" /> }
+            @if (localCoverPreview() || form.coverUrl) {
+              <img [src]="localCoverPreview() || previewUrl()" alt="Aperçu de l’image de couverture" />
+            }
             <div>
               @if (coverSource === 'url') {
                 <input id="event-cover" name="coverUrl" type="url" [(ngModel)]="form.coverUrl" placeholder="https://exemple.fr/image.webp" />
@@ -61,6 +63,14 @@
               } @else {
                 <input id="event-cover" name="cover" type="file" accept="image/*" (change)="onCoverSelected($event)" [disabled]="uploading()" />
                 <span class="editor-help">JPG, PNG, WebP ou GIF, 10 Mo maximum. {{ uploading() ? 'Téléversement…' : '' }}</span>
+              }
+              @if (localCoverPreview()) {
+                <span class="editor-help" role="status">
+                  {{ uploading() ? 'Aperçu local pendant le téléversement.' : 'Le fichier n’a pas été téléversé. Relancez l’envoi ou retirez-le avant d’enregistrer.' }}
+                </span>
+                @if (!uploading()) {
+                  <button class="editor-btn" type="button" (click)="removeSelectedCover()">Retirer le fichier sélectionné</button>
+                }
               }
             </div>
           </div>
@@ -109,7 +119,7 @@
 
       <footer class="editor-actions">
         <button class="editor-btn" type="button" (click)="cancel()">Annuler</button>
-        <button class="editor-btn editor-btn--primary" type="submit" [disabled]="saving() || uploading()">
+        <button class="editor-btn editor-btn--primary" type="submit" [disabled]="saving() || uploading() || !!localCoverPreview()">
           <i class="bi bi-check2" aria-hidden="true"></i>
           {{ saving() ? 'Enregistrement…' : primaryActionLabel() }}
         </button>
@@ -123,7 +133,7 @@
           <p>Les changements ne sont pas encore enregistrés.</p>
           @if (error()) { <p class="editor-error" role="alert">{{ error() }}</p> }
           <div class="editor-confirm-actions">
-            <button class="editor-btn editor-btn--primary" type="button" (click)="saveFromConfirmation()" [disabled]="saving() || uploading()">
+            <button class="editor-btn editor-btn--primary" type="button" (click)="saveFromConfirmation()" [disabled]="saving() || uploading() || !!localCoverPreview()">
               {{ saving() ? 'Enregistrement…' : confirmationActionLabel() }}
             </button>
             <button class="editor-btn" type="button" (click)="continueEditing()">Continuer la modification</button>

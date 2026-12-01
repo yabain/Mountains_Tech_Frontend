@@ -28,7 +28,6 @@ const config: AdminResourceConfig = {
     { key: 'title', label: 'Titre', type: 'text', required: true },
     { key: 'slug', label: 'Slug', type: 'text', placeholder: 'Généré automatiquement si vide' },
     { key: 'excerpt', label: 'Résumé', type: 'textarea' },
-    { key: 'contentHtml', label: 'Contenu HTML', type: 'textarea' },
     { key: 'coverUrl', label: 'Image de couverture', type: 'url' },
     { key: 'category', label: 'Catégorie', type: 'text' }
   ]

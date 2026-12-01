@@ -3,22 +3,17 @@ import { AsyncPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
+import { HighchartsChartComponent } from 'highcharts-angular';
+import type Highcharts from 'highcharts/esm/highcharts';
 import { AuthService } from '../../../core/auth/services/auth.service';
-import { DashboardActivityPoint, DashboardDataService } from './dashboard-data.service';
+import { DashboardDataService } from './dashboard-data.service';
 
 type ChartPeriod = '24h' | '7d' | '30d' | '12m';
-
-const PERIOD_LABELS: Record<ChartPeriod, string> = {
-  '24h': 'Fréquentation · dernières 24 heures',
-  '7d': 'Activité · 7 derniers jours',
-  '30d': 'Activité · 30 derniers jours',
-  '12m': 'Activité · 12 derniers mois'
-};
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe, RouterLink, HighchartsChartComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -49,17 +44,75 @@ export class AdminDashboardComponent {
   readonly chart = computed(() => {
     const selectedPeriod = this.period();
     const points = this.dataService.activityFor(selectedPeriod);
-    const max = Math.max(...points.map(({ value }) => value), 1);
     const total = points.reduce((sum, point) => sum + point.value, 0);
-    const linePath = this.smoothPath(points);
 
     return {
       points,
-      linePath,
       total,
-      max,
-      rangeLabel: PERIOD_LABELS[selectedPeriod],
       labelEvery: selectedPeriod === '24h' ? 2 : selectedPeriod === '7d' ? 1 : selectedPeriod === '30d' ? 5 : 1
+    };
+  });
+  readonly chartOptions = computed<Highcharts.Options>(() => {
+    const chart = this.chart();
+    const motionEnabled = typeof window !== 'undefined'
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return {
+      chart: {
+        type: 'areaspline',
+        height: null,
+        spacing: [12, 10, 8, 8],
+        animation: motionEnabled ? { duration: 350 } : false
+      },
+      title: { text: '' },
+      xAxis: {
+        categories: chart.points.map((point) => point.label),
+        lineColor: '#d8e1e9',
+        tickLength: 0,
+        labels: {
+          step: chart.labelEvery,
+          style: { color: '#526374', fontSize: '11px' }
+        }
+      },
+      yAxis: {
+        min: 0,
+        allowDecimals: false,
+        title: { text: undefined },
+        gridLineColor: '#dce4eb',
+        gridLineDashStyle: 'Dash',
+        labels: { style: { color: '#526374', fontSize: '11px' } }
+      },
+      tooltip: {
+        headerFormat: '',
+        pointFormat: '<b>{point.y}</b> éléments<br/>{point.category}'
+      },
+      plotOptions: {
+        areaspline: {
+          lineWidth: 3,
+          color: '#005ca8',
+          fillColor: 'rgba(0, 92, 168, 0.10)',
+          marker: {
+            enabled: chart.points.length <= 14,
+            radius: 3,
+            lineWidth: 2,
+            lineColor: '#ffffff',
+            fillColor: '#005ca8'
+          }
+        },
+        series: {
+          animation: motionEnabled ? { duration: 350 } : false,
+          states: { hover: { lineWidthPlus: 0 } }
+        }
+      },
+      series: [{
+        type: 'areaspline',
+        name: 'Activité enregistrée',
+        data: chart.points.map((point) => point.value),
+        color: '#005ca8'
+      }],
+      accessibility: {
+        enabled: true,
+        description: 'Nombre d’activités enregistrées pendant la période sélectionnée.'
+      }
     };
   });
   constructor() {
@@ -103,15 +156,4 @@ export class AdminDashboardComponent {
     URL.revokeObjectURL(url);
   }
 
-  private smoothPath(points: DashboardActivityPoint[]): string {
-    if (!points.length) {
-      return '';
-    }
-    const [first, ...rest] = points;
-    return rest.reduce((path, point, index) => {
-      const previous = points[index];
-      const middleX = (previous.x + point.x) / 2;
-      return `${path} Q ${middleX} ${previous.y + 20}, ${point.x} ${point.y + 20}`;
-    }, `M ${first.x} ${first.y + 20}`);
-  }
 }

@@ -1,8 +1,10 @@
+// Hôte en bloc
 :host {
   display: block;
   color: #122033;
 }
 
+// Page entière — fond blanc avec grille de points subtile
 .activities-page {
   min-height: 100vh;
   background-color: #fff;
@@ -10,6 +12,7 @@
   background-size: 42px 42px;
 }
 
+// Bandeau hero — fond dégradé injecté via [style]
 .activities-hero {
   min-height: 250px;
   padding: 3rem 1.25rem;
@@ -20,6 +23,7 @@
   text-align: center;
 }
 
+// Étiquette de surtitre
 .eyebrow,
 .section-tag {
   margin: 0;
@@ -30,6 +34,7 @@
   text-transform: uppercase;
 }
 
+// Sur fond sombre, l'eyebrow passe en blanc
 .activities-hero .eyebrow {
   color: #fff;
 }
@@ -44,6 +49,7 @@
   font-size: 0.95rem;
 }
 
+// Fil d'Ariane dans le hero
 .about-breadcrumb {
   display: flex;
   align-items: center;
@@ -62,12 +68,14 @@
   text-decoration: underline;
 }
 
+// Conteneur centré avec largeur max
 .activities-shell {
   width: min(100% - 2rem, 1040px);
   margin: 0 auto;
   padding: 2.7rem 0 4rem;
 }
 
+// En-tête de section — titre + compteur alignés
 .section-heading {
   display: flex;
   align-items: end;
@@ -82,12 +90,14 @@
   font-weight: 500;
 }
 
+// Compteur d'activités
 .activity-count {
   color: #607080;
   font-size: 0.8rem;
   white-space: nowrap;
 }
 
+// Barre de recherche locale
 .search-box {
   display: flex;
   align-items: center;
@@ -115,12 +125,14 @@
   font-size: 0.78rem;
 }
 
+// Grille 3 colonnes responsive
 .activity-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.1rem;
 }
 
+// Carte activité — fond blanc, ombre légère
 .activity-card {
   overflow: hidden;
   background: #fff;
@@ -129,6 +141,7 @@
   box-shadow: 0 8px 17px rgba(26, 59, 78, 0.08);
 }
 
+// Visuel de couverture — dégradé de secours si pas d'image
 .activity-cover {
   position: relative;
   height: 9rem;
@@ -152,6 +165,7 @@
   letter-spacing: 0.1em;
 }
 
+// Badges superposés sur la couverture
 .status-badge,
 .date-badge {
   position: absolute;
@@ -162,6 +176,7 @@
   font-weight: 700;
 }
 
+// Statut — coin haut gauche
 .status-badge {
   top: 0.6rem;
   left: 0.6rem;
@@ -169,6 +184,7 @@
   background: #d9f4e4;
 }
 
+// Date — coin bas droit
 .date-badge {
   right: 0.6rem;
   bottom: 0.6rem;
@@ -194,6 +210,7 @@
   line-height: 1.25;
 }
 
+// Description tronquée — hauteur min pour aligner les cartes
 .activity-description {
   margin: 0.3rem 0;
   color: #607080;
@@ -203,6 +220,7 @@
   margin-top: 0.7rem;
 }
 
+// Lien "Voir l'activité" — pied de carte
 .activity-link {
   display: flex;
   justify-content: space-between;
@@ -220,6 +238,7 @@
   line-height: 0.7;
 }
 
+// Message d'état (chargement, vide, erreur)
 .state-message {
   padding: 2rem 0;
   color: #607080;
@@ -230,12 +249,14 @@
   color: #a62f2f;
 }
 
+// Tablette — 2 colonnes
 @media (max-width: 800px) {
   .activity-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+// Mobile — 1 colonne, titre en bloc
 @media (max-width: 560px) {
   .section-heading {
     display: block;

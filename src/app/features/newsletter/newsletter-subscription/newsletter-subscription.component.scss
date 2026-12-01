@@ -1,3 +1,4 @@
+// Largeur max pour ne pas étirer le formulaire sur grands écrans
 section {
   max-width: 700px;
 }
@@ -6,11 +7,13 @@ h2 {
   margin-top: 0;
 }
 
+// Message d'erreur de soumission
 .mv-newsletter__error {
   margin: 12px 0;
   color: #a5271b;
 }
 
+// Bouton désactivé pendant l'envoi — curseur d'attente
 .mv-newsletter button:disabled {
   cursor: wait;
   opacity: .65;

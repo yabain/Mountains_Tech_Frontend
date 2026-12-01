@@ -1,7 +1,9 @@
+// Page légale — fond neutre, padding vertical généreux
 .legal-page {
   min-height: 100vh;
   padding: 4rem 0;
 
+  // Bandeau hero — dégradé primaire clair
   .legal-hero {
     text-align: center;
     padding: 2rem 1rem;
@@ -19,11 +21,13 @@
     }
   }
 
+  // Contenu centré — légèrement plus large que mentions légales (tableau de données)
   .legal-content {
     max-width: 900px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
 
+    // Section légale — séparée par une ligne horizontale
     .legal-section {
       margin-bottom: 3rem;
       padding-bottom: 2rem;
@@ -85,6 +89,7 @@
         }
       }
 
+      // Tableau des données traitées — scroll horizontal sur mobile
       .data-table {
         width: 100%;
         border-collapse: collapse;
@@ -98,17 +103,20 @@
           vertical-align: top;
         }
 
+        // En-têtes — fond gris clair
         th {
           background: var(--color-gray-50);
           font-weight: 600;
           color: var(--color-gray-900);
         }
 
+        // Lignes paires — zébrage léger
         tr:nth-child(even) td {
           background: var(--color-gray-50);
         }
       }
 
+      // Date de dernière mise à jour — pied de section
       .last-update {
         margin-top: 1rem;
         padding-top: 1rem;
@@ -120,6 +128,7 @@
   }
 }
 
+// Mobile — tableau scrollable horizontalement, dl en 1 colonne
 @media (max-width: 768px) {
   .legal-content .legal-section .data-table {
     display: block;

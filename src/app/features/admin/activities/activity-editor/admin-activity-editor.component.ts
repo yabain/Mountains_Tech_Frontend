@@ -17,7 +17,6 @@ interface ActivityForm {
   slug: string;
   category: string;
   excerpt: string;
-  contentHtml: string;
   coverUrl: string;
   status: string;
 }
@@ -49,7 +48,6 @@ export class AdminActivityEditorComponent {
     slug: '',
     category: '',
     excerpt: '',
-    contentHtml: '',
     coverUrl: '',
     status: 'DRAFT'
   };
@@ -71,7 +69,6 @@ export class AdminActivityEditorComponent {
               this.form.slug = String(item['slug'] ?? '');
               this.form.category = String(item['category'] ?? '');
               this.form.excerpt = String(item['excerpt'] ?? item['description'] ?? '');
-              this.form.contentHtml = String(item['contentHtml'] ?? '');
               this.form.coverUrl = String(item['coverUrl'] ?? item['imageUrl'] ?? '');
               this.form.status = String(item['status'] ?? 'DRAFT').toUpperCase();
               this.initialSnapshot = JSON.stringify(this.form);
@@ -88,8 +85,8 @@ export class AdminActivityEditorComponent {
 
   submit(targetStatus: 'DRAFT' | 'PUBLISHED' = this.saveTargetStatus()): void {
     if (this.saving() || this.loading()) return;
-    if (!this.form.title.trim() || !this.form.contentHtml.trim()) {
-      this.error.set('Le titre et le contenu sont obligatoires.');
+    if (!this.form.title.trim()) {
+      this.error.set('Le titre est obligatoire.');
       return;
     }
     this.saving.set(true);
@@ -100,7 +97,6 @@ export class AdminActivityEditorComponent {
       ...(this.form.slug.trim() ? { slug: this.form.slug.trim() } : {}),
       ...(this.form.category.trim() ? { category: this.form.category.trim() } : {}),
       ...(this.form.excerpt.trim() ? { excerpt: this.form.excerpt.trim() } : {}),
-      contentHtml: this.form.contentHtml,
       ...(coverUrl ? { coverUrl: this.mediaUrl(coverUrl) } : {}),
       status: targetStatus
     };

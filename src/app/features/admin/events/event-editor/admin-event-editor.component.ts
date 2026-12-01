@@ -49,7 +49,9 @@ export class AdminEventEditorComponent {
   readonly draftConfirmation = signal(false);
   readonly eventId = this.route.snapshot.paramMap.get('id') ?? '';
   readonly panelists = signal<{ name: string; role: string; photoUrl?: string }[]>([]);
+  readonly localCoverPreview = signal('');
   coverSource: 'url' | 'upload' = 'url';
+  private coverPreviewObjectUrl = '';
   readonly form: EventForm = {
     title: '',
     slug: '',
@@ -66,6 +68,7 @@ export class AdminEventEditorComponent {
   private initialSnapshot = '';
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.clearLocalCoverPreview());
     this.initialSnapshot = JSON.stringify(this.form);
     if (this.eventId) {
       this.loading.set(true);
@@ -101,7 +104,11 @@ export class AdminEventEditorComponent {
   }
 
   submit(targetStatus: 'DRAFT' | 'PUBLISHED' = this.saveTargetStatus()): void {
-    if (this.saving() || this.loading()) return;
+    if (this.saving() || this.loading() || this.uploading()) return;
+    if (this.localCoverPreview()) {
+      this.error.set('L’image sélectionnée n’a pas été téléversée. Réessayez ou retirez-la avant d’enregistrer.');
+      return;
+    }
     if (!this.form.title.trim() || !this.form.startAt || !this.form.location.trim()) {
       this.error.set('Le titre, le lieu et la date de début sont obligatoires.');
       return;
@@ -180,6 +187,9 @@ export class AdminEventEditorComponent {
       input.value = '';
       return;
     }
+    this.clearLocalCoverPreview();
+    this.coverPreviewObjectUrl = URL.createObjectURL(file);
+    this.localCoverPreview.set(this.coverPreviewObjectUrl);
     const body = new FormData();
     body.append('file', file);
     this.uploading.set(true);
@@ -193,14 +203,25 @@ export class AdminEventEditorComponent {
             this.error.set('Le téléversement a réussi, mais aucune URL d’image n’a été renvoyée.');
           } else {
             this.form.coverUrl = this.mediaUrl(url);
+            this.clearLocalCoverPreview();
           }
+          input.value = '';
           this.uploading.set(false);
         },
         error: (error: unknown) => {
-          this.error.set(apiErrorMessage(error, 'Impossible de téléverser l’image.'));
+          this.error.set(apiErrorMessage(error, 'Impossible de téléverser l’image. Utilisez le mode « Adresse URL » pour saisir un lien direct.'));
+          input.value = '';
           this.uploading.set(false);
         }
       });
+  }
+
+  private clearLocalCoverPreview(): void {
+    if (this.coverPreviewObjectUrl) {
+      URL.revokeObjectURL(this.coverPreviewObjectUrl);
+      this.coverPreviewObjectUrl = '';
+    }
+    this.localCoverPreview.set('');
   }
 
   cancel(): void {
@@ -249,6 +270,13 @@ export class AdminEventEditorComponent {
 
   setCoverSource(source: 'url' | 'upload'): void {
     this.coverSource = source;
+    if (source === 'url' && !this.uploading()) {
+      this.clearLocalCoverPreview();
+    }
+  }
+
+  removeSelectedCover(): void {
+    this.clearLocalCoverPreview();
   }
 
   previewUrl(): string {

@@ -1,3 +1,10 @@
+// ============================================================
+// Header — Navigation principale du site public
+// États : défaut (sticky, fond blanc), home-page (fixed, transparent),
+// scrolled (fond blanc opaque après scroll sur la home)
+// ============================================================
+
+// État par défaut : sticky avec fond blanc
 .header {
   position: sticky;
   top: 0;
@@ -12,6 +19,7 @@
   transition: all 0.25s ease;
 }
 
+// Sur la page d'accueil : fixed et transparent pour laisser voir le hero
 .header.home-page {
   position: fixed;
   left: 0;
@@ -22,12 +30,14 @@
   box-shadow: none;
 }
 
+// Après scroll : fond blanc opaque
 .header.scrolled {
   background: rgba(255, 255, 255, 0.98);
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
 }
 
+// Home + scrolled : même rendu que .scrolled
 .header.home-page.scrolled {
   background: rgba(255, 255, 255, 0.98);
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
@@ -61,6 +71,7 @@
   flex-wrap: wrap;
 }
 
+// Bouton hamburger — masqué sur desktop, visible sur mobile
 .menu-toggle {
   display: none;
   width: 46px;
@@ -89,11 +100,13 @@
   transform: translateY(-1px);
 }
 
+// Sur la home non scrollée : hamburger semi-transparent pour contraster avec le hero
 .header.home-page:not(.scrolled) .menu-toggle {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+// Liens de navigation avec soulignement animé au hover/actif
 .nav a {
   position: relative;
   display: inline-block;
@@ -107,14 +120,17 @@
   overflow: hidden;
 }
 
+// Sur la home : liens blancs pour contraster avec le hero sombre
 .header.home-page .nav a {
   color: rgba(255, 255, 255, 0.9);
 }
 
+// Après scroll sur la home : retour aux liens sombres
 .header.home-page.scrolled .nav a {
   color: #334155;
 }
 
+// Trait de soulignement animé (scaleX 0 → 1 au hover)
 .nav a::after {
   content: "";
   position: absolute;
@@ -152,6 +168,7 @@
   transform: scaleX(1);
 }
 
+// Bouton "Se connecter" : style distinct des liens de nav
 .login-link {
   background: rgba(0, 68, 126, 0.08);
   border: 1px solid rgba(15, 23, 42, 0.12);
@@ -175,6 +192,7 @@
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
 
+// Supprime le soulignement animé sur le bouton login
 .login-link::after {
   display: none;
 }
@@ -195,6 +213,10 @@
   outline-offset: 3px;
 }
 
+// ============================================================
+// Responsive — Menu mobile (hamburger + dropdown)
+// En dessous de 1200px : le menu se transforme en dropdown
+// ============================================================
 @media (max-width: 1200px) {
   .header {
     position: fixed;
@@ -215,6 +237,7 @@
     display: inline-flex;
   }
 
+  // Menu dropdown : caché par défaut, animé à l'ouverture
   .nav {
     position: absolute;
     top: calc(100% + 0.65rem);
@@ -242,6 +265,7 @@
     transform: translateY(0) scale(1);
   }
 
+  // Sur mobile : tous les liens sont sombres quelle que soit la page
   .nav a,
   .header.home-page .nav a,
   .header.home-page.scrolled .nav a {
@@ -261,11 +285,13 @@
     background: rgba(0, 68, 126, 0.06);
   }
 
+  // Pas de soulignement animé dans le menu mobile
   .nav a::after,
   .header.home-page .nav a::after {
     display: none;
   }
 
+  // Bouton login plein sur mobile
   .login-link,
   .header.home-page .login-link,
   .header.home-page.scrolled .login-link {

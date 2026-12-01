@@ -1,3 +1,9 @@
+// ============================================================
+// Button — Composant bouton réutilisable
+// Variantes : primary (bleu plein), secondary (transparent), outline (bordé)
+// ============================================================
+
+// Base commune à toutes les variantes
 .btn {
   border: none;
   border-radius: 10px 10px 0 10px;
@@ -13,18 +19,21 @@
   outline-offset: 2px;
 }
 
+// Variante principale : fond bleu avec ombre
 .btn-primary {
   background: var(--primary);
   color: var(--white);
   box-shadow: 0 10px 24px rgba(0, 68, 126, 0.18);
 }
 
+// Variante secondaire : transparent avec bord blanc semi-transparent
 .btn-secondary {
   background: transparent;
   color: var(--blue-1);
   border: 1px solid rgba(255,255,255,.18);
 }
 
+// Variante outline : transparent avec bord bleu
 .btn-outline {
   background: transparent;
   color: var(--primary);
@@ -37,6 +46,7 @@
   background: rgba(0,68,126,.12);
 }
 
+// Taille large : largeur minimale pour les CTA importants
 .btn-large {
   min-width: 180px;
 }

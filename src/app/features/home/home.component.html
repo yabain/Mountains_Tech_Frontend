@@ -348,9 +348,9 @@
           [attr.datetime]="event.startAt"
           [attr.aria-label]="formatEventDate(event.startAt)"
         >
-          <span>{{ formatEventYear(event.startAt) }}</span>
-          <span class="event-card__date-rule" aria-hidden="true"></span>
           <span>{{ formatEventDay(event.startAt) }}</span>
+          <span class="event-card__date-rule" aria-hidden="true"></span>
+          <span>{{ formatEventYear(event.startAt) }}</span>
         </time>
 
         <div class="event-card__image">

@@ -1,7 +1,18 @@
 import { environment } from '../../../environments/environment';
 
-const MEDIA_URL_KEYS = ['url', 'imageUrl', 'coverUrl', 'mediaUrl', 'fileUrl', 'path', 'src'];
-const MEDIA_NESTED_KEYS = ['data', 'file', 'media', 'asset', 'image', 'upload', 'uploadedFile'];
+// Clés directes où l'URL peut se trouver dans la réponse backend
+const MEDIA_URL_KEYS = [
+  'url', 'imageUrl', 'coverUrl', 'mediaUrl', 'fileUrl',
+  'path', 'src', 'location', 'link', 'uri', 'href',
+  'filename', 'fileName', 'file_url', 'image_url',
+  'publicUrl', 'public_url', 'downloadUrl', 'download_url',
+  'secure_url', 'original_url', 'name'
+];
+// Clés d'objets imbriqués à explorer
+const MEDIA_NESTED_KEYS = [
+  'data', 'file', 'media', 'asset', 'image',
+  'upload', 'uploadedFile', 'result', 'payload', 'response'
+];
 
 export function resolveMediaUrl(value: string | null | undefined): string {
   const path = value?.trim() ?? '';
@@ -39,6 +50,15 @@ export function extractUploadedMediaUrl(response: unknown): string | null {
     for (const key of MEDIA_NESTED_KEYS) {
       if (record[key] !== undefined) {
         pending.push(record[key]);
+      }
+    }
+
+    // Fallback : cherche n'importe quelle valeur string ressemblant à une URL ou un chemin d'image
+    for (const val of Object.values(record)) {
+      if (typeof val !== 'string' || !val.trim()) continue;
+      const v = val.trim();
+      if (/^https?:\/\//i.test(v) || /\.(jpg|jpeg|png|gif|webp|svg|pdf)(\?|$)/i.test(v) || v.startsWith('/uploads/') || v.startsWith('/media/')) {
+        return v;
       }
     }
   }

@@ -52,10 +52,6 @@
 
   <section class="charts-card" aria-label="Graphique de l’activité de la plateforme">
     <div class="chart-head">
-      <div>
-        <h2 class="chart-title">Activité de la plateforme</h2>
-        <p class="chart-period">{{ chart().rangeLabel }}</p>
-      </div>
       <div class="segmented" role="group" aria-label="Période du graphique">
         @for (option of [
           { value: '24h', label: '24 h' },
@@ -74,33 +70,9 @@
       <span>éléments enregistrés sur la période</span>
     </div>
     <div class="chart-area">
-      <svg class="activity-chart" viewBox="0 0 1000 250" preserveAspectRatio="none" role="img" [attr.aria-label]="'Activité agrégée : ' + chart().total + ' éléments sur la période sélectionnée'">
-        @for (fraction of [0, 0.25, 0.5, 0.75, 1]; track fraction) {
-          <line x1="0" [attr.y1]="20 + fraction * 190" x2="1000" [attr.y2]="20 + fraction * 190" class="chart-grid-line" />
-          <text x="0" [attr.y]="17 + fraction * 190" class="chart-axis-value">{{ (chart().max * (1 - fraction)).toFixed(0) }}</text>
-        }
-        <path [attr.d]="chart().linePath" class="chart-line" />
-        @for (point of chart().points; track $index) {
-          <g class="chart-point-group">
-            <text [attr.x]="point.x" [attr.y]="point.y - 8" class="chart-value-label" text-anchor="middle">{{ point.value }}</text>
-            <circle [attr.cx]="point.x" [attr.cy]="point.y + 20" r="4.5" class="chart-point">
-              <title>{{ point.label }} : {{ point.value }} élément(s)</title>
-            </circle>
-          </g>
-        }
-      </svg>
-      <div class="chart-labels">
-        @for (point of chart().points; track $index) {
-          @if ($index % chart().labelEvery === 0 || $last) {
-            <span [style.left.%]="point.x / 10">{{ point.label }}</span>
-          }
-        }
-      </div>
+      <highcharts-chart class="activity-chart" [options]="chartOptions()" />
     </div>
     <div class="chart-footer">
-      <div class="chart-legend">
-        <span class="chart-legend-item"><i class="chart-legend-dot chart-legend-dot--current"></i>Activité enregistrée</span>
-      </div>
       <div class="chart-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Événements créés dans la plateforme, actualisés selon les données chargées.</div>
     </div>
   </section>

@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/http/api.service';
+import { HighchartsChartComponent } from 'highcharts-angular';
+import type Highcharts from 'highcharts/esm/highcharts';
 
-type TrackingRange = '7d' | '30d';
+type TrackingRange = '24h' | '7d' | '30d' | '12m';
 
 interface TrackingMetric {
   date: string;
@@ -22,8 +24,6 @@ interface ActivePage {
 }
 
 interface ChartPoint {
-  x: number;
-  y: number;
   value: number;
   label: string;
 }
@@ -40,7 +40,7 @@ interface TrackingPayload {
 @Component({
   selector: 'app-admin-tracking-module',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, HighchartsChartComponent],
   template: `
     <main class="tracking-page">
       <header class="tracking-heading">
@@ -89,9 +89,8 @@ interface TrackingPayload {
         </article>
       </section>
 
-      <section class="tracking-panel tracking-chart-panel" aria-labelledby="tracking-chart-title">
+      <section class="tracking-panel tracking-chart-panel" aria-label="Courbe de fréquentation">
         <div class="tracking-panel-heading">
-          <h2 id="tracking-chart-title">Fréquentation</h2>
           <div class="tracking-ranges" role="group" aria-label="Période du graphique">
             @for (range of ranges; track range.id) {
               <button
@@ -112,23 +111,11 @@ interface TrackingPayload {
           <div class="tracking-chart-empty">Aucune donnée de fréquentation pour cette période.</div>
         } @else {
           <div class="tracking-chart-wrap">
-            <svg class="tracking-chart" viewBox="0 0 1000 220" role="img" aria-label="Évolution du nombre de pages vues">
-              @for (tick of chartTicks; track tick.value) {
-                <line x1="48" [attr.y1]="tick.y" x2="990" [attr.y2]="tick.y" class="tracking-grid-line" />
-                <text x="38" [attr.y]="tick.y + 4" text-anchor="end" class="tracking-axis-label">{{ tick.value }}</text>
-              }
-              @if (chartPoints.length > 1) {
-                <path [attr.d]="chartPath" class="tracking-chart-line" />
-              }
-              @for (point of chartPoints; track point.label) {
-                <circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.5" class="tracking-chart-point">
-                  <title>{{ point.label }} : {{ point.value }} vues</title>
-                </circle>
-              }
-              @for (label of chartLabels; track label.text) {
-                <text [attr.x]="label.x" y="210" text-anchor="middle" class="tracking-axis-label">{{ label.text }}</text>
-              }
-            </svg>
+            <highcharts-chart
+              class="tracking-chart"
+              [options]="chartOptions()"
+              aria-label="Évolution du nombre de pages vues"
+            />
           </div>
         }
       </section>
@@ -187,9 +174,74 @@ export class AdminTrackingModuleComponent {
   readonly pages = signal<TrackedPage[]>([]);
   readonly selectedRange = signal<TrackingRange>('30d');
   readonly ranges: { id: TrackingRange; label: string }[] = [
+    { id: '24h', label: '24 h' },
     { id: '7d', label: '7 jours' },
-    { id: '30d', label: '30 jours' }
+    { id: '30d', label: '30 jours' },
+    { id: '12m', label: '12 mois' }
   ];
+  readonly chartOptions = computed<Highcharts.Options>(() => {
+    const points = this.chartPoints;
+    const motionEnabled = typeof window !== 'undefined'
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return {
+      chart: {
+        type: 'areaspline',
+        height: null,
+        spacing: [12, 12, 8, 8],
+        animation: motionEnabled ? { duration: 350 } : false
+      },
+      title: { text: '' },
+      xAxis: {
+        categories: points.map((point) => point.label),
+        lineColor: '#d8e1e9',
+        tickLength: 0,
+        labels: {
+          step: this.selectedRange() === '30d' ? Math.max(1, Math.ceil(points.length / 5)) : 1,
+          style: { color: '#64748b', fontSize: '11px' }
+        }
+      },
+      yAxis: {
+        min: 0,
+        allowDecimals: false,
+        title: { text: undefined },
+        gridLineColor: '#e8edf0',
+        gridLineDashStyle: 'Dash',
+        labels: { style: { color: '#64748b', fontSize: '11px' } }
+      },
+      tooltip: {
+        headerFormat: '',
+        pointFormat: '<b>{point.y}</b> vues<br/>{point.category}'
+      },
+      plotOptions: {
+        areaspline: {
+          lineWidth: 3,
+          color: '#005ca8',
+          fillColor: 'rgba(0, 92, 168, 0.10)',
+          marker: {
+            enabled: points.length <= 14,
+            radius: 3,
+            lineWidth: 2,
+            lineColor: '#ffffff',
+            fillColor: '#005ca8'
+          }
+        },
+        series: {
+          animation: motionEnabled ? { duration: 350 } : false,
+          states: { hover: { lineWidthPlus: 0 } }
+        }
+      },
+      series: [{
+        type: 'areaspline',
+        name: 'Pages vues',
+        data: points.map((point) => point.value),
+        color: '#005ca8'
+      }],
+      accessibility: {
+        enabled: true,
+        description: 'Évolution quotidienne du nombre de pages vues sur la période choisie.'
+      }
+    };
+  });
   private readonly summary = signal<TrackingPayload['summary']>(null);
 
   constructor() {
@@ -230,42 +282,40 @@ export class AdminTrackingModuleComponent {
 
   get chartPoints(): ChartPoint[] {
     const now = new Date();
-    const windowMs = this.rangeDuration();
     const visible = this.metrics()
       .map((metric) => ({ metric, at: this.metricDate(metric.date) }))
-      .filter((entry) => entry.at && now.getTime() - entry.at.getTime() <= windowMs && entry.at.getTime() <= now.getTime())
+      .filter((entry) => entry.at && entry.at.getTime() <= now.getTime())
       .sort((left, right) => left.at!.getTime() - right.at!.getTime());
-    if (visible.length === 0) return [];
 
-    const max = this.chartAxisMaximum(Math.max(1, ...visible.map(({ metric }) => metric.views)));
-    const chartWidth = 920;
-    return visible.map(({ metric, at }, index) => ({
-      x: visible.length === 1 ? 519 : 54 + (chartWidth * index) / (visible.length - 1),
-      y: 180 - (metric.views / max) * 145,
-      value: metric.views,
-      label: this.formatChartDate(at!)
-    }));
-  }
+    if (this.selectedRange() === '12m') {
+      const start = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+      const monthlyViews = new Map<string, number>();
+      visible.forEach(({ metric, at }) => {
+        if (at! >= start) {
+          const month = `${at!.getFullYear()}-${String(at!.getMonth() + 1).padStart(2, '0')}`;
+          monthlyViews.set(month, (monthlyViews.get(month) ?? 0) + metric.views);
+        }
+      });
+      return [...monthlyViews.entries()].map(([month, value]) => ({
+        value,
+        label: new Date(`${month}-01T00:00:00`).toLocaleDateString('fr-FR', { month: 'short' })
+      }));
+    }
 
-  get chartPath(): string {
-    return this.chartPoints.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
-  }
+    const start = new Date(now);
+    if (this.selectedRange() === '24h') {
+      start.setTime(now.getTime() - 24 * 60 * 60 * 1000);
+    } else {
+      start.setHours(0, 0, 0, 0);
+      start.setDate(start.getDate() - (this.selectedRange() === '7d' ? 6 : 29));
+    }
 
-  get chartTicks(): { value: number; y: number }[] {
-    const max = Math.max(1, ...this.chartPoints.map((point) => point.value));
-    const step = this.niceStep(max);
-    const top = step * 4;
-    return Array.from({ length: 5 }, (_, index) => {
-      const value = top - step * index;
-      return { value, y: 35 + (145 * index) / 4 };
-    });
-  }
-
-  get chartLabels(): { text: string; x: number }[] {
-    const points = this.chartPoints;
-    if (points.length <= 5) return points.map((point) => ({ text: point.label, x: point.x }));
-    return [0, Math.round((points.length - 1) / 4), Math.round((points.length - 1) / 2), Math.round(3 * (points.length - 1) / 4), points.length - 1]
-      .map((index) => ({ text: points[index].label, x: points[index].x }));
+    return visible
+      .filter(({ at }) => at! >= start)
+      .map(({ metric, at }) => ({
+        value: metric.views,
+        label: this.formatChartDate(at!)
+      }));
   }
 
   load(): void {
@@ -319,14 +369,6 @@ export class AdminTrackingModuleComponent {
     return this.metrics().find((metric) => metric.date.slice(0, 10) === key);
   }
 
-  private rangeDuration(): number {
-    const durations: Record<TrackingRange, number> = {
-      '7d': 7 * 24 * 60 * 60 * 1000,
-      '30d': 30 * 24 * 60 * 60 * 1000
-    };
-    return durations[this.selectedRange()];
-  }
-
   private metricDate(value: string): Date | null {
     const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
     return Number.isNaN(date.getTime()) ? null : date;
@@ -334,18 +376,6 @@ export class AdminTrackingModuleComponent {
 
   private formatChartDate(date: Date): string {
     return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-  }
-
-  private niceStep(max: number): number {
-    const roughStep = max / 4;
-    const magnitude = 10 ** Math.floor(Math.log10(roughStep));
-    const normalized = roughStep / magnitude;
-    const nice = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
-    return nice * magnitude;
-  }
-
-  private chartAxisMaximum(max: number): number {
-    return this.niceStep(max) * 4;
   }
 
   private normalizeTracking(response: unknown): TrackingPayload {

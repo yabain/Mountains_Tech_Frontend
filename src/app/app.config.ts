@@ -2,6 +2,7 @@ import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withViewTransitions } from '@angular/router';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideHighcharts } from 'highcharts-angular';
 
 import { routes } from './app.routes';
 import { AuthInterceptor } from './core/auth/interceptors/auth.interceptor';
@@ -23,6 +24,26 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withViewTransitions()),
     provideAnimationsAsync(),
+    provideHighcharts({
+      instance: () => import('highcharts/esm/highcharts').then((module) => module.default),
+      modules: () => [import('highcharts/esm/modules/accessibility')],
+      options: {
+        chart: {
+          backgroundColor: 'transparent',
+          style: { fontFamily: 'Roboto, sans-serif' }
+        },
+        title: { text: '' },
+        credits: { enabled: false },
+        legend: { enabled: false },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          borderColor: '#d8e1e9',
+          borderRadius: 6,
+          shadow: false,
+          style: { color: '#172838', fontSize: '12px' }
+        }
+      }
+    }),
     provideHttpClient(
       withInterceptorsFromDi()
     ),

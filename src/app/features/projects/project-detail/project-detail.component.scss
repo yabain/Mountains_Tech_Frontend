@@ -1,6 +1,8 @@
+// Page de détail projet — structure hero + grille contenu/sidebar
 .detail-page {
   min-height: 100vh;
 
+  // Hero — image de couverture avec overlay dégradé bas
   .detail-hero {
     position: relative;
     min-height: 40vh;
@@ -43,6 +45,7 @@
       margin-bottom: 0.5rem;
     }
 
+    // Statut du projet — pill semi-transparent
     .detail-meta {
       font-size: 1.125rem;
       opacity: 0.9;
@@ -87,6 +90,7 @@
       white-space: pre-wrap;
     }
 
+    // Liste d'infos inline (budget, durée…)
     .info-list.inline {
       display: flex;
       flex-wrap: wrap;
@@ -97,6 +101,7 @@
       dd { margin: 0; color: var(--color-gray-600); }
     }
 
+    // Tags de technologies ou domaines
     .tags {
       display: flex;
       flex-wrap: wrap;
@@ -112,6 +117,7 @@
       }
     }
 
+    // Liste des partenaires du projet
     .partner-list {
       list-style: none;
       padding: 0;
@@ -179,6 +185,7 @@
     &:hover { color: var(--color-primary-800); }
   }
 
+  // Badge de statut du projet
   .status-badge {
     display: inline-block;
     padding: 0.375rem 1rem;
