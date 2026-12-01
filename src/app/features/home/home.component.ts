@@ -1,15 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  animate,
-  query,
-  stagger,
-  state,
-  style,
-  transition,
-  trigger
-} from '@angular/animations';
-import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -29,6 +20,7 @@ import { EventItem, EventListData } from '../../core/models/event.interface';
 import { SiteData } from '../../core/models/site.model';
 import { SiteDataService } from '../../core/services/site-data.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
+import { scrollRevealAnimation } from '../../core/animations/scroll-reveal.animation';
 
 interface PartnerLogo {
   name: string;
@@ -49,26 +41,7 @@ interface PartnerLogo {
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('scrollReveal', [
-      state('hidden, visible', style({})),
-      transition('hidden => visible', [
-        query(
-          'h1, h2, h3, p, .section-eyebrow, img, .hero__actions, .stat, .highlight__icon, .mission-card__mark, .key-figure, .activity-card__category, .project-tag, .partner-action, .partner-item, .newsletter__form, app-button, .home-action, .newsletter__contact',
-          [
-            style({ opacity: 0, transform: 'translateY(18px)' }),
-            stagger('65ms', [
-              animate(
-                '420ms cubic-bezier(0.2, 0.65, 0.3, 1)',
-                style({ opacity: 1, transform: 'translateY(0)' })
-              )
-            ])
-          ],
-          { optional: true }
-        )
-      ])
-    ])
-  ]
+  animations: [scrollRevealAnimation]
 })
 export class HomeComponent implements OnInit, OnDestroy {
   readonly siteData$ = new BehaviorSubject<SiteData | undefined>(undefined);

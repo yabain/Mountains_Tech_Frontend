@@ -1,6 +1,10 @@
 <div
   class="alert-wrapper"
   [ngClass]="{
+    'alert-wrapper--info': variant() === 'info',
+    'alert-wrapper--success': variant() === 'success',
+    'alert-wrapper--warning': variant() === 'warning',
+    'alert-wrapper--error': variant() === 'error',
     'alert-wrapper--dismissible': dismissible(),
     'alert-wrapper--auto-hide': autoHide() !== null
   }"

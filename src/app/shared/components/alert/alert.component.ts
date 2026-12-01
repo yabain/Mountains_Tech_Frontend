@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
+import { animate, style, transition, trigger } from '@angular/animations';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 export type AlertSize = 'small' | 'medium' | 'large';
@@ -15,6 +16,26 @@ export type AlertSize = 'small' | 'medium' | 'large';
   imports: [CommonModule],
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss',
+  animations: [
+    trigger('alertAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateX(32px) scale(0.96)' }),
+        animate('240ms cubic-bezier(0.22, 1, 0.36, 1)', style({ opacity: 1, transform: 'translateX(0) scale(1)' }))
+      ]),
+      transition(':leave', [
+        animate('180ms ease-in', style({
+          opacity: 0,
+          transform: 'translateX(32px) scale(0.96)',
+          height: '0',
+          marginTop: '0',
+          marginBottom: '0'
+        }))
+      ])
+    ])
+  ],
+  host: {
+    '[@alertAnimation]': ''
+  },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AlertComponent {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Host
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { animate, query, stagger, state, style, transition, trigger } from '@angular/animations';
+import { heroRevealAnimation, scrollRevealAnimation } from '../../core/animations/scroll-reveal.animation';
 
 import { OfficeMember, SiteData } from '../../core/models/site.model';
 import { SiteDataService } from '../../core/services/site-data.service';
@@ -20,43 +20,7 @@ import { SiteDataService } from '../../core/services/site-data.service';
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('heroReveal', [
-      transition(':enter', [
-        query(
-          'h1, p, .about-breadcrumb',
-          [
-            style({ opacity: 0, transform: 'translateY(18px)' }),
-            stagger('65ms', [
-              animate(
-                '420ms cubic-bezier(0.2, 0.65, 0.3, 1)',
-                style({ opacity: 1, transform: 'translateY(0)' })
-              )
-            ])
-          ],
-          { optional: true }
-        )
-      ])
-    ]),
-    trigger('scrollReveal', [
-      state('hidden, visible', style({})),
-      transition('hidden => visible', [
-        query(
-          'h2, h3, p, .about-eyebrow, .mission-icon, .engagement-facts span, .engagement-card, .core-value, .governance-card, .board-card, .board-linkedin',
-          [
-            style({ opacity: 0, transform: 'translateY(18px)' }),
-            stagger('65ms', [
-              animate(
-                '420ms cubic-bezier(0.2, 0.65, 0.3, 1)',
-                style({ opacity: 1, transform: 'translateY(0)' })
-              )
-            ])
-          ],
-          { optional: true }
-        )
-      ])
-    ])
-  ]
+  animations: [heroRevealAnimation, scrollRevealAnimation]
 })
 export class AboutComponent implements OnDestroy {
   readonly siteData$: Observable<SiteData>;

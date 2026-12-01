@@ -1,4 +1,6 @@
-﻿/* ============================================================
+﻿@use '../../../styles/mixins' as mt;
+
+/* ============================================================
    Admin Layout — Lovable design parity (dashboard-buddy-292)
    ============================================================ */
 
@@ -560,4 +562,39 @@ app-top-bar {
   .admin-util-button {
     transition: none !important;
   }
+}
+
+.welcome-alert {
+  position: fixed;
+  right: var(--mt-spacing-lg);
+  bottom: var(--mt-spacing-lg);
+  z-index: 1000;
+  min-width: 280px;
+}
+
+.welcome-alert__content {
+  min-width: 280px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--mt-radius-md);
+  background: var(--adm-card);
+}
+
+.welcome-alert__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--adm-success);
+  font-size: 1.25rem;
+}
+
+.welcome-alert__title {
+  margin: 0;
+  color: var(--adm-success);
+  font-size: 1rem;
+}
+
+.welcome-alert__message {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--adm-muted-foreground);
 }
