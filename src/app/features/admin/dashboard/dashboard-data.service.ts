@@ -117,10 +117,8 @@ export class DashboardDataService {
   readonly activityRows = signal<Record<string, unknown>[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
-  readonly hasUnseen = signal(false);
 
   private started = false;
-  private readonly seenStorageKey = 'mountains-tech-admin-seen-notifications';
 
   constructor(private readonly api: ApiService) {}
 
@@ -142,7 +140,6 @@ export class DashboardDataService {
       next: (results) => {
         const sections = CATEGORIES.map((category, index) => this.buildSection(category, results[index].items, results[index].total));
         this.sections.set(sections);
-        this.hasUnseen.set(sections.some((section) => section.entries.length > 0));
         this.activityRows.set(results.flatMap((result) => result.items));
         this.metrics.set({
           unreadMessages: this.countUnreadMessages(results[CATEGORIES.findIndex(({ key }) => key === 'contacts')]),
@@ -168,37 +165,7 @@ export class DashboardDataService {
     return STATUS_TONE[String(status ?? '').toUpperCase()] ?? 'neutral';
   }
 
-  markNotificationsSeen(filterCurrent = true): void {
-    const seen = this.readSeenNotifications();
-    for (const section of this.sections()) {
-      for (const entry of section.entries) {
-        if (entry.id) seen.add(`${section.key}:${entry.id}`);
-      }
-    }
-    this.hasUnseen.set(false);
-    this.persistSeen(seen);
-    this.started = false;
-
-    if (filterCurrent) {
-      this.sections.update((sections) => sections.map((section) => ({
-        ...section,
-        entries: section.entries.filter((entry) => !seen.has(`${section.key}:${entry.id}`))
-      })));
-    }
-  }
-
-  markResourceSeen(resource: string, id: string): void {
-    if (!id) return;
-    const key = `${resource}:${id}`;
-    const seen = this.readSeenNotifications();
-    if (seen.has(key)) return;
-    seen.add(key);
-    this.persistSeen(seen);
-    this.sections.update((sections) => sections.map((section) => section.key === resource
-      ? { ...section, entries: section.entries.filter((entry) => entry.id !== id) }
-      : section
-    ));
-    this.hasUnseen.update((value) => value && this.sections().some((section) => section.entries.length > 0));
+  invalidate(): void {
     this.started = false;
   }
 
@@ -264,7 +231,6 @@ export class DashboardDataService {
   }
 
   private buildSection(category: CategoryDef, rows: Record<string, unknown>[], total: number): ActivitySection {
-    const seen = this.readSeenNotifications();
     const sorted = [...rows]
       .map((row) => ({ row, at: new Date(this.dateOf(row)).getTime() }))
       .sort((a, b) => b.at - a.at)
@@ -279,7 +245,6 @@ export class DashboardDataService {
       icon: category.icon,
       link: category.link,
       entries: relevantRows
-        .filter((row) => !seen.has(`${category.key}:${this.rowId(row)}`))
         .slice(0, 2)
         .map((row) => this.mapEntry(category, row)),
       total
@@ -368,27 +333,6 @@ export class DashboardDataService {
 
   private rowId(row: Record<string, unknown>): string {
     return String(row['id'] ?? row['_id'] ?? '');
-  }
-
-  private persistSeen(seen: Set<string>): void {
-    try {
-      localStorage.setItem(this.seenStorageKey, [...seen].join(','));
-    } catch (error) {
-      this.error.set('Impossible de mémoriser les notifications consultées.');
-      console.error('Échec de mémorisation des notifications consultées', error);
-    }
-  }
-
-  private readSeenNotifications(): Set<string> {
-    if (typeof localStorage === 'undefined') return new Set<string>();
-    try {
-      const values = localStorage.getItem(this.seenStorageKey);
-      return new Set((values ?? '').split(',').filter(Boolean));
-    } catch (error) {
-      this.error.set('Impossible de lire les notifications déjà consultées.');
-      console.error('Échec de lecture des notifications consultées', error);
-      return new Set<string>();
-    }
   }
 
   private dateOf(row: Record<string, unknown>): string {

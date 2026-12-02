@@ -19,6 +19,7 @@ const config: AdminResourceConfig = {
   deletable: true,
   createRoute: '/dashboard/projects/new',
   editorRoute: '/dashboard/projects',
+  detailRoute: '/projets/:slug',
   rowActions: [
     { kind: 'edit', label: 'Modifier', icon: 'bi-pencil' },
     { kind: 'status', label: 'Publier', icon: 'bi-globe2', status: 'PUBLISHED', hideForStatuses: ['PUBLISHED', 'ARCHIVED'] },

@@ -91,28 +91,6 @@
   display: flex;
 }
 
-.admin-util-button--notifications {
-  position: relative;
-}
-
-.admin-notif-dot {
-  position: absolute;
-  top: 7px;
-  right: 8px;
-  width: 7px;
-  height: 7px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #dc3d3d;
-  box-shadow: 0 0 0 3px rgb(220 61 61 / 12%);
-  animation: admin-notif-pulse 2.4s ease-out infinite;
-}
-
-@keyframes admin-notif-pulse {
-  0%, 100% { box-shadow: 0 0 0 2px rgb(220 61 61 / 10%); }
-  50% { box-shadow: 0 0 0 5px rgb(220 61 61 / 0%); }
-}
-
 .admin-breadcrumb {
   display: flex;
   flex-wrap: wrap;

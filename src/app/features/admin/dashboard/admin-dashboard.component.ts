@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { AsyncPipe, isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
@@ -7,8 +7,10 @@ import { HighchartsChartComponent } from 'highcharts-angular';
 import type Highcharts from 'highcharts/esm/highcharts';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { DashboardDataService } from './dashboard-data.service';
+import { cityFromGeocodingResult, isDaylightAtLocation } from './dashboard-location.utils';
 
 type ChartPeriod = '24h' | '7d' | '30d' | '12m';
+type DashboardLocation = { city: string | null; latitude: number; longitude: number };
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -21,6 +23,7 @@ type ChartPeriod = '24h' | '7d' | '30d' | '12m';
 export class AdminDashboardComponent {
   private readonly dataService = inject(DashboardDataService);
   private readonly authService = inject(AuthService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly currentUser$ = this.authService.currentUser$;
   readonly loading = this.dataService.loading;
@@ -30,6 +33,18 @@ export class AdminDashboardComponent {
 
   readonly period = signal<ChartPeriod>('24h');
   readonly currentDateTime = signal(new Date());
+  readonly location = signal<DashboardLocation | null>(null);
+  readonly locationStatus = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly locationError = signal<string | null>(null);
+  readonly cityLabel = computed(() => this.location()?.city
+    ?? (this.locationStatus() === 'loading' ? 'Recherche de votre ville…' : 'Ville indisponible'));
+  readonly isDaytime = computed(() => {
+    const now = this.currentDateTime();
+    const location = this.location();
+    return location
+      ? isDaylightAtLocation(now, location.latitude, location.longitude)
+      : now.getHours() >= 6 && now.getHours() < 18;
+  });
   readonly currentTimeLabel = computed(() => new Intl.DateTimeFormat('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -118,10 +133,65 @@ export class AdminDashboardComponent {
   constructor() {
     this.dataService.load();
     interval(1_000).pipe(takeUntilDestroyed()).subscribe(() => this.currentDateTime.set(new Date()));
-    // Marque les notifications du tableau de bord comme vues après une heure.
-    setTimeout(() => {
-      this.dataService.markNotificationsSeen(false);
-    }, 3_600_000);
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadLocation();
+    }
+  }
+
+  private loadLocation(): void {
+    if (!navigator.geolocation) {
+      this.locationStatus.set('error');
+      this.locationError.set('La géolocalisation n’est pas disponible dans ce navigateur.');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        this.location.set({ city: null, latitude, longitude });
+        void this.resolveCity(latitude, longitude);
+      },
+      (error) => {
+        this.locationStatus.set('error');
+        this.locationError.set(error.code === error.PERMISSION_DENIED
+          ? 'Autorisez la localisation dans votre navigateur pour afficher votre ville.'
+          : error.code === error.TIMEOUT
+            ? 'La recherche de votre position a expiré.'
+            : 'Votre position est momentanément indisponible.');
+      },
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 }
+    );
+  }
+
+  private async resolveCity(latitude: number, longitude: number): Promise<void> {
+    const query = new URLSearchParams({
+      format: 'jsonv2',
+      lat: String(latitude),
+      lon: String(longitude),
+      zoom: '10',
+      addressdetails: '1',
+      'accept-language': 'fr'
+    });
+
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`);
+      if (!response.ok) {
+        throw new Error(`Le service de géocodage a répondu ${response.status}.`);
+      }
+
+      const city = cityFromGeocodingResult(await response.json());
+      if (!city) {
+        throw new Error('Aucune ville n’a été trouvée pour cette position.');
+      }
+
+      this.location.update((current) => current ? { ...current, city } : current);
+      this.locationStatus.set('ready');
+    } catch (error) {
+      this.locationStatus.set('error');
+      this.locationError.set(error instanceof Error
+        ? error.message
+        : 'Impossible de récupérer le nom de la ville.');
+    }
   }
 
   sectionTotal(key: string): number {

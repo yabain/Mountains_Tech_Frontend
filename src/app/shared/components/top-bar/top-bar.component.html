@@ -2,7 +2,7 @@
   <div class="admin-utilities-left">
     <a class="admin-compact-brand" routerLink="/dashboard" aria-label="Mountains Tech — Tableau de bord">
       <picture>
-        <source media="(max-width: 768px)" srcset="/logoMountainsTech/Logo.png" />
+        <source media="(max-width: 768px)" srcset="/logoMountainsTech/logo.png" />
         <img src="/logoMountainsTech/logoNavBar.png" alt="" />
       </picture>
     </a>
@@ -35,20 +35,6 @@
     </a>
     <button class="admin-util-button" type="button" aria-label="Reconstruire le site" title="Reconstruire le site" (click)="rebuildSite()">
       <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-    </button>
-    <button
-      class="admin-util-button admin-util-button--notifications"
-      type="button"
-      aria-label="Notifications"
-      title="Notifications"
-      [attr.aria-expanded]="notificationsOpen()"
-      aria-controls="admin-notification-pane"
-      (click)="toggleNotifications.emit()"
-    >
-      <i class="bi bi-bell" aria-hidden="true"></i>
-      @if (hasUnseenNotifications()) {
-        <span class="admin-notif-dot" aria-hidden="true"></span>
-      }
     </button>
 
     <div class="admin-account">

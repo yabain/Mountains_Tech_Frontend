@@ -71,6 +71,7 @@ export interface AdminResourceConfig {
   createLabel?: string;
   createRoute?: string;
   editorRoute?: string;
+  detailRoute?: string;
   publicationWorkflow?: boolean;
   rowActions?: ResourceRowAction[];
 }

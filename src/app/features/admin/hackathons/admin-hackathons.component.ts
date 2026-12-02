@@ -19,6 +19,7 @@ const config: AdminResourceConfig = {
   deletable: true,
   createRoute: '/dashboard/hackathons/new',
   editorRoute: '/dashboard/hackathons',
+  detailRoute: '/hackathons/:slug',
   rowActions: [
     {
       kind: 'registrations',

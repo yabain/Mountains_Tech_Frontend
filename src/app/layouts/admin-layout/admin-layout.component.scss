@@ -269,6 +269,21 @@ app-top-bar { flex: 0 0 auto; margin-bottom: 14px; outline: none; border-radius:
     .outgoing-search
 ) { width: min(100%, 300px); max-width: 300px; flex: 0 1 300px; align-self: flex-start; box-sizing: border-box; }
 }
+@media (max-width: 560px) {
+  :host ::ng-deep .admin-content :is(
+    .res-search,
+    .announcement-search,
+    .prospects-search,
+    .registration-search,
+    .outgoing-search
+  ) {
+    width: min(100%, clamp(150px, 42vw, 220px));
+    max-width: 220px;
+    height: 16px;
+    flex: 0 1 clamp(150px, 42vw, 220px);
+    padding-inline: 10px;
+  }
+}
 /* ===== Accessibilité — désactive les transitions ===== */
 @media (prefers-reduced-motion: reduce) {
   .admin-sidebar,

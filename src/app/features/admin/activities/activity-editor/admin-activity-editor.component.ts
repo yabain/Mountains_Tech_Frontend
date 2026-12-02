@@ -7,9 +7,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { environment } from '../../../../../environments/environment';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
-import { extractUploadedMediaUrl } from '../../../../core/utils/media-url';
+import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 
 interface ActivityForm {
@@ -84,7 +83,7 @@ export class AdminActivityEditorComponent {
   }
 
   submit(targetStatus: 'DRAFT' | 'PUBLISHED' = this.saveTargetStatus()): void {
-    if (this.saving() || this.loading()) return;
+    if (this.saving() || this.loading() || this.uploading()) return;
     if (!this.form.title.trim()) {
       this.error.set('Le titre est obligatoire.');
       return;
@@ -97,7 +96,7 @@ export class AdminActivityEditorComponent {
       ...(this.form.slug.trim() ? { slug: this.form.slug.trim() } : {}),
       ...(this.form.category.trim() ? { category: this.form.category.trim() } : {}),
       ...(this.form.excerpt.trim() ? { excerpt: this.form.excerpt.trim() } : {}),
-      ...(coverUrl ? { coverUrl: this.mediaUrl(coverUrl) } : {}),
+      ...(coverUrl ? { coverUrl } : {}),
       status: targetStatus
     };
     const request = this.activityId
@@ -145,7 +144,7 @@ export class AdminActivityEditorComponent {
           if (!url) {
             this.error.set('Le téléversement a réussi, mais aucune URL d’image n’a été renvoyée.');
           } else {
-            this.form.coverUrl = this.mediaUrl(url);
+            this.form.coverUrl = url.trim();
           }
           this.uploading.set(false);
         },
@@ -221,9 +220,6 @@ export class AdminActivityEditorComponent {
   }
 
   private mediaUrl(value: unknown): string {
-    const path = String(value ?? '').trim();
-    if (!path) return '';
-    if (/^https?:\/\//i.test(path)) return path;
-    return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    return resolveMediaUrl(String(value ?? ''));
   }
 }

@@ -7,7 +7,7 @@ import { API_ROUTES } from '../../../core/constants/api-routes';
 import { AuthService, AuthUser } from '../../../core/auth/services/auth.service';
 import { ApiService } from '../../../core/http/api.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
-import { environment } from '../../../../environments/environment';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { normalizeRole } from '../admin-navigation';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -147,13 +147,14 @@ export class AdminProfileComponent {
               this.uploading.set(false);
               return;
             }
-            const avatar = this.mediaUrl(rawUrl);
-            this.api.patch<unknown>(`${API_ROUTES.admin.users}/${encodeURIComponent(this.user?.id ?? '')}`, { avatar })
+            const uploadedAvatarUrl = rawUrl.trim();
+            const avatar = this.mediaUrl(uploadedAvatarUrl);
+            this.api.patch<unknown>(`${API_ROUTES.admin.users}/${encodeURIComponent(this.user?.id ?? '')}`, { avatar: uploadedAvatarUrl })
               .pipe(takeUntilDestroyed(this.destroyRef))
               .subscribe({
                 next: () => {
                   this.avatar.set(avatar);
-                  this.auth.updateCurrentUser({ avatar });
+                  this.auth.updateCurrentUser({ avatar: uploadedAvatarUrl });
                   this.uploading.set(false);
                 },
                 error: (error: unknown) => {
@@ -201,8 +202,7 @@ export class AdminProfileComponent {
   }
 
   private mediaUrl(value: string): string {
-    if (/^https?:\/\//i.test(value)) return value;
-    return new URL(value.startsWith('/') ? value : `/${value}`, environment.apiUrl).toString();
+    return resolveMediaUrl(value);
   }
 
   private unwrap(value: unknown): Record<string, unknown> | null {

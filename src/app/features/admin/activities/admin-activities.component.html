@@ -76,7 +76,7 @@
           </thead>
           <tbody>
             @for (row of resourceRows(); track rowId(row)) {
-              <tr>
+              <tr class="admin-row--clickable" tabindex="0" [attr.aria-label]="'Consulter ' + (row['title'] || 'cette actualité')" (click)="openRow(row)" (keydown.enter)="openRow(row)">
                 <td class="news-title-cell">
                   <span class="news-thumbnail">
                     @if (row['coverUrl'] || row['imageUrl']) {
@@ -88,12 +88,12 @@
                   <strong>{{ row['title'] || 'Sans titre' }}</strong>
                 </td>
                 <td class="news-date">{{ dateLabel(row) }}</td>
-                <td>
+                <td (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
                   <button class="news-toggle news-toggle--row" type="button" role="switch" [attr.aria-checked]="isLandingVisible(row)" [attr.aria-label]="'Afficher ' + (row['title'] || 'cette actualité') + ' sur la landing'" (click)="toggleLanding(row)">
                     <span class="news-toggle__track" [class.is-on]="isLandingVisible(row)"><span></span></span>
                   </button>
                 </td>
-                <td class="news-row-actions">
+                <td class="news-row-actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
                   @if (row['status'] === 'PUBLISHED') {
                     <button class="news-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'DRAFT')">Désactiver</button>
                   } @else if (row['status'] === 'ARCHIVED') {

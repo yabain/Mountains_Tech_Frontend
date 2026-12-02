@@ -4,10 +4,25 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { RESOURCE_CONFIG, ResourceField, ResourceListColumn, ResourceRowAction } from './admin-resource.config';
-import { environment } from '../../../../environments/environment';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
 type Row = Record<string, any>;
+const MEDIA_URL_FIELDS = [
+  'url',
+  'path',
+  'src',
+  'imageUrl',
+  'mediaUrl',
+  'fileUrl',
+  'file_url',
+  'publicUrl',
+  'public_url',
+  'downloadUrl',
+  'download_url',
+  'secure_url',
+  'original_url'
+] as const;
 
 @Directive()
 export abstract class AdminResourceBase {
@@ -203,6 +218,22 @@ export abstract class AdminResourceBase {
     }
   }
 
+  openRow(row: Row): void {
+    const detailRoute = this.config.detailRoute;
+    if (!detailRoute) {
+      this.openEdit(row);
+      return;
+    }
+
+    const slug = String(row?.['slug'] || this.rowId(row)).trim();
+    if (!slug) {
+      this.notification.error('Impossible d’ouvrir cette page : identifiant introuvable.');
+      return;
+    }
+
+    void this.router.navigateByUrl(detailRoute.replace(':slug', encodeURIComponent(slug)));
+  }
+
   hasCreate(): boolean {
     return (this.config.creatable ?? false) && (this.config.fields.length > 0 || !!this.config.createRoute);
   }
@@ -230,28 +261,41 @@ export abstract class AdminResourceBase {
   }
 
   mediaUrl(value: unknown): string {
-    const media = typeof value === 'object' && value !== null
-      ? value as Record<string, unknown>
-      : null;
-    const path = String(media?.['url'] ?? media?.['path'] ?? media?.['src'] ?? value ?? '').trim();
-    if (!path) return '';
-    if (/^https?:\/\//i.test(path)) return path;
-    if (path.startsWith('//')) return new URL(path, environment.apiUrl).toString();
-    return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    if (typeof value === 'string') {
+      return resolveMediaUrl(value);
+    }
+    if (typeof value !== 'object' || value === null) {
+      return '';
+    }
+
+    const media = value as Record<string, unknown>;
+    for (const key of MEDIA_URL_FIELDS) {
+      const path = media[key];
+      if (typeof path === 'string' && path.trim()) {
+        return resolveMediaUrl(path);
+      }
+      if (typeof path === 'object' && path !== null) {
+        const nestedPath = this.mediaUrl(path);
+        if (nestedPath) {
+          return nestedPath;
+        }
+      }
+    }
+    return '';
   }
 
   isImageMedia(row: Row): boolean {
     const type = String(row['mimeType'] ?? row['type'] ?? '').toLowerCase();
     if (type.startsWith('image') || type.startsWith('image/')) return true;
     if (type) return false;
-    return /\.(?:jpe?g|png|gif|webp|avif|bmp|svg)(?:[?#].*)?$/i.test(this.mediaUrl(row['url']));
+    return /\.(?:jpe?g|png|gif|webp|avif|bmp|svg)(?:[?#].*)?$/i.test(this.mediaUrl(row));
   }
 
   isVideoMedia(row: Row): boolean {
     const type = String(row['mimeType'] ?? row['type'] ?? '').toLowerCase();
     if (type.startsWith('video') || type.startsWith('video/')) return true;
     if (type) return false;
-    return /\.(?:mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(this.mediaUrl(row['url']));
+    return /\.(?:mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(this.mediaUrl(row));
   }
 
   cellValue(row: Row, column: ResourceListColumn): string {

@@ -144,7 +144,7 @@ export class AdminContactDetailComponent {
             this.error.set('Ce message est introuvable.');
           } else {
             this.contact.set(record);
-            this.dashboardData.markResourceSeen('contacts', this.contactId);
+            this.dashboardData.invalidate();
             this.moveExpiredContactToInProgress(record);
           }
           this.loading.set(false);

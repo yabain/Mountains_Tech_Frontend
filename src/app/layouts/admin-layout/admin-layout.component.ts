@@ -5,22 +5,20 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { AuthService } from '../../core/auth/services/auth.service';
-import { AdminNotificationsComponent } from '../../features/admin/notifications/admin-notifications.component';
 import { ADMIN_NAV_ITEMS, AdminNavItem, AdminRole, ROLE_PERMISSIONS, normalizeRole } from '../../features/admin/admin-navigation';
 import { AdminSidebarCountsService } from '../../features/admin/admin-sidebar-counts.service';
-import { DashboardDataService } from '../../features/admin/dashboard/dashboard-data.service';
 import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
 
 /**
  * Layout principal de l'espace d'administration.
  * Gère la sidebar (ouverture, réduction, scroll), le fil d'Ariane,
- * les notifications, le menu de compte et la prévisualisation des rôles.
+ * le menu de compte et la prévisualisation des rôles.
  * L'état réduit de la sidebar est persisté dans localStorage.
  */
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet, AlertComponent, AdminNotificationsComponent, TopBarComponent],
+  imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet, AlertComponent, TopBarComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,7 +27,6 @@ export class AdminLayoutComponent implements AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly sidebarCounts = inject(AdminSidebarCountsService);
-  readonly dashboardData = inject(DashboardDataService);
 
   @ViewChild('adminNav', { read: ElementRef }) adminNav?: ElementRef<HTMLElement>;
 
@@ -41,7 +38,6 @@ export class AdminLayoutComponent implements AfterViewInit {
   readonly currentUser$ = this.authService.currentUser$;
   readonly navGroups = ['principal', 'contenu', 'communication', 'système'] as const;
   readonly previewRole = signal<AdminRole>(this.initialRole());
-  readonly notificationsOpen = signal(false);
   readonly currentCategory = signal<string | null>(null);
   readonly navHasMore = signal(false);
   readonly welcomeShown = signal(false);
@@ -62,7 +58,6 @@ export class AdminLayoutComponent implements AfterViewInit {
           .filter((item) => url === item.route || url.startsWith(`${item.route}/`))
           .sort((a, b) => b.route.length - a.route.length)[0];
         this.currentCategory.set(url.startsWith('/dashboard/profile') ? 'Mon profil' : match?.label ?? null);
-        this.notificationsOpen.set(false);
         this.refreshCurrentRouteCount();
       });
   }
@@ -142,10 +137,6 @@ export class AdminLayoutComponent implements AfterViewInit {
       localStorage.setItem(AdminLayoutComponent.COLLAPSE_KEY, next ? '1' : '0');
       return next;
     });
-  }
-
-  toggleNotifications(): void {
-    this.notificationsOpen.update((open) => !open);
   }
 
   logout(): void {

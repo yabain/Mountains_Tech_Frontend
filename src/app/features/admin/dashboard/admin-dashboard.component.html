@@ -1,24 +1,44 @@
 <section class="dashboard page-enter">
   <div class="dashboard-heading">
-    <div>
-      <h1 class="page-title"><i class="bi bi-speedometer2" aria-hidden="true"></i>Tableau de bord</h1>
-      <p class="subtitle">Vue d’ensemble de l’activité et du contenu de la plateforme.</p>
+    <div class="dashboard-heading__left">
+      <span class="dashboard-heading__icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+      <div>
+        <h1 class="page-title">Tableau de bord</h1>
+        <p class="subtitle">Vue d’ensemble de l’activité et du contenu de la plateforme.</p>
+      </div>
     </div>
-    <div class="dashboard-heading-actions">
-      <time class="dashboard-clock" [attr.datetime]="currentDateTime().toISOString()">
-        <strong>{{ currentTimeLabel() }}</strong>
-        <span>{{ currentDateLabel() }}</span>
+    <div class="dashboard-clock">
+      <div class="dashboard-clock__location" aria-live="polite" title="Votre position GPS est utilisée par OpenStreetMap pour trouver le nom de la ville.">
+        <span>{{ cityLabel() }}</span>
+        <i class="bi" [class.bi-sun-fill]="isDaytime()" [class.bi-moon-stars-fill]="!isDaytime()" aria-hidden="true"></i>
+        @if (locationStatus() === 'ready') {
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+        }
+      </div>
+      @if (locationError()) {
+        <span class="dashboard-clock__location-error" role="status">{{ locationError() }}</span>
+      }
+      <time [attr.datetime]="currentDateTime().toISOString()">
+        <span class="dashboard-clock__time">
+          <span class="dashboard-clock__hm">{{ currentTimeLabel().slice(0, 5) }}</span>
+          <span class="dashboard-clock__sep">:</span>
+          <span class="dashboard-clock__sec">{{ currentTimeLabel().slice(6) }}</span>
+        </span>
+        <span class="dashboard-clock__date">{{ currentDateLabel() }}</span>
       </time>
-
     </div>
   </div>
 
   <section class="dashboard-welcome" aria-label="Bienvenue">
+    <span class="dashboard-welcome__avatar">{{ firstName(currentUser$ | async).charAt(0).toUpperCase() }}</span>
     <div>
       <h2>Bienvenue {{ firstName(currentUser$ | async) }} !</h2>
       <p>Voici un aperçu de l’activité et du contenu de votre plateforme aujourd’hui.</p>
+      <span class="dashboard-welcome__day-status">
+        <i class="bi" [class.bi-sun-fill]="isDaytime()" [class.bi-moon-stars-fill]="!isDaytime()" aria-hidden="true"></i>
+        {{ isDaytime() ? 'Il fait jour' : 'Il fait nuit' }}
+      </span>
     </div>
-    
   </section>
 
   <section class="dashboard-metrics" aria-label="Statistiques de la plateforme">

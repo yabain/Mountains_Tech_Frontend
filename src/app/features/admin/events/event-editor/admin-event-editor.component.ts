@@ -7,10 +7,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { environment } from '../../../../../environments/environment';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
 import { AdminDateTimePickerComponent } from '../../resource/admin-date-time-picker.component';
-import { extractUploadedMediaUrl } from '../../../../core/utils/media-url';
+import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 
 interface EventForm {
@@ -124,7 +123,7 @@ export class AdminEventEditorComponent {
       startAt: new Date(this.form.startAt).toISOString(),
       endAt: this.form.endAt ? new Date(this.form.endAt).toISOString() : undefined,
       ...(this.form.excerpt.trim() ? { excerpt: this.form.excerpt.trim() } : {}),
-      ...(coverUrl ? { coverUrl: this.mediaUrl(coverUrl) } : {}),
+      ...(coverUrl ? { coverUrl } : {}),
       registrationRequired: this.form.registrationRequired,
       capacity: this.form.capacity ? Number(this.form.capacity) : undefined,
       status: targetStatus
@@ -202,7 +201,7 @@ export class AdminEventEditorComponent {
           if (!url) {
             this.error.set('Le téléversement a réussi, mais aucune URL d’image n’a été renvoyée.');
           } else {
-            this.form.coverUrl = this.mediaUrl(url);
+            this.form.coverUrl = url.trim();
             this.clearLocalCoverPreview();
           }
           input.value = '';
@@ -304,9 +303,6 @@ export class AdminEventEditorComponent {
   }
 
   private mediaUrl(value: unknown): string {
-    const path = String(value ?? '').trim();
-    if (!path) return '';
-    if (/^https?:\/\//i.test(path)) return path;
-    return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    return resolveMediaUrl(String(value ?? ''));
   }
 }

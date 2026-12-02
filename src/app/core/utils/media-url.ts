@@ -20,9 +20,21 @@ export function resolveMediaUrl(value: string | null | undefined): string {
     return '';
   }
   if (/^https?:\/\//i.test(path)) {
+    const url = new URL(path);
+    const apiOrigin = new URL(environment.apiUrl).origin;
+    if (url.origin === apiOrigin) {
+      return `${url.pathname}${url.search}${url.hash}`;
+    }
     return path;
   }
-  return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+  if (path.startsWith('//')) {
+    const url = new URL(path, environment.apiUrl);
+    const apiOrigin = new URL(environment.apiUrl).origin;
+    return url.origin === apiOrigin
+      ? `${url.pathname}${url.search}${url.hash}`
+      : url.toString();
+  }
+  return path.startsWith('/') ? path : `/${path}`;
 }
 
 export function extractUploadedMediaUrl(response: unknown): string | null {

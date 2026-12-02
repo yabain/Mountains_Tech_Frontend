@@ -123,7 +123,7 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
       subject: value.subject.trim(),
       contentHtml: value.contentHtml,
       audience: { groups: ['NEWSLETTER'] },
-      sendMode: 'NOW'
+      sendMode: value.scheduleType === 'scheduled' ? 'SCHEDULED' : 'NOW'
     };
   }
 

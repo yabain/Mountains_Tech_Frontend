@@ -18,6 +18,7 @@ const config: AdminResourceConfig = {
   creatable: true,
   editable: true,
   deletable: true,
+  detailRoute: '/activites/:slug',
   columns: [
     { key: 'title', label: 'Titre' },
     { key: 'category', label: 'Catégorie' },

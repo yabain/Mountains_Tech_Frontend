@@ -6,11 +6,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { API_ROUTES } from '../../../core/constants/api-routes';
-import { environment } from '../../../../environments/environment';
 import { ADMIN_RESOURCE_CONFIG, AdminResourceConfig, ResourceField } from './admin-resource.config';
 import { AdminResourceViewsComponent } from './admin-resource-views.component';
 import { AdminDateTimePickerComponent } from './admin-date-time-picker.component';
-import { extractUploadedMediaUrl } from '../../../core/utils/media-url';
+import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
 type FormValue = Record<string, unknown>;
@@ -135,10 +134,7 @@ export class AdminResourceEditorComponent {
   }
 
   previewUrl(value: unknown): string {
-    const path = String(value ?? '').trim();
-    if (!path) return '';
-    if (/^https?:\/\//i.test(path)) return path;
-    return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    return resolveMediaUrl(String(value ?? ''));
   }
 
   uploadImage(fieldKey: string, event: Event): void {
@@ -168,7 +164,7 @@ export class AdminResourceEditorComponent {
           if (!url) {
             this.error.set('Le téléversement n’a pas renvoyé d’adresse de média.');
           } else {
-            this.form.update((current) => ({ ...current, [fieldKey]: this.previewUrl(url) }));
+            this.form.update((current) => ({ ...current, [fieldKey]: url }));
           }
           this.uploadingField.set('');
         },
@@ -299,8 +295,6 @@ export class AdminResourceEditorComponent {
         value = value === 'true';
       } else if (field.type === 'datetime' && value) {
         value = new Date(String(value)).toISOString();
-      } else if (['coverUrl', 'logoUrl'].includes(field.key) && value) {
-        value = this.previewUrl(value);
       }
       if (value !== undefined && value !== '') payload[field.key] = value;
     }

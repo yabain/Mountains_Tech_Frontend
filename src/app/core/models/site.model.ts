@@ -1,3 +1,5 @@
+import type { PartnerStatus, PartnerType } from './partner.interface';
+
 export interface SiteData {
   hero: HeroSection;
   about: AboutSection;
@@ -116,6 +118,9 @@ export interface PartnerItem {
   name: string;
   logo: string;
   website: string;
+  type?: PartnerType;
+  status?: PartnerStatus;
+  order?: number;
 }
 
 export interface NewsletterSection {

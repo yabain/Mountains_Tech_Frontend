@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { environment } from '../../../../environments/environment';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
 type MemberRecord = Record<string, unknown>;
@@ -71,10 +71,7 @@ export class AdminMemberDetailComponent {
 
   logoUrl(): string {
     const path = String(this.member()?.['logoUrl'] ?? '').trim();
-    if (!path) return '';
-    return /^https?:\/\//i.test(path)
-      ? path
-      : new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    return resolveMediaUrl(path);
   }
 
   currentStatus(): string {

@@ -18,6 +18,7 @@ const config: AdminResourceConfig = {
   creatable: true,
   editable: true,
   deletable: true,
+  detailRoute: '/evenements/:slug',
   rowActions: [
     {
       kind: 'registrations',
