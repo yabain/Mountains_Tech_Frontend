@@ -51,6 +51,7 @@ export class AdminMediaComponent extends AdminResourceBase {
   readonly isDragOver = signal(false);
 
   private readonly allowedExts = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf'];
+  private readonly maxFileSize = 10 * 1024 * 1024;
 
   private sanitizeFileName(name: string): string {
     return name.replace(/[^\w\-.]/g, '').replace(/\.{2,}/g, '.');
@@ -81,46 +82,37 @@ export class AdminMediaComponent extends AdminResourceBase {
   }
 
   setMediaMode(mode: MediaMode): void {
+    if (mode === this.mediaMode()) {
+      return;
+    }
     this.mediaMode.set(mode);
     this.mediaError.set('');
-    if (mode === 'url') {
-      this.mediaFile.set(null);
-      this.revokePreview();
-    }
+    this.mediaFile.set(null);
+    this.revokePreview();
   }
 
   onMediaFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.mediaFile.set(file);
-    this.mediaError.set('');
-    this.revokePreview();
-    if (file && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
-      if (!this.isAllowedFile(file.name)) {
-        this.mediaError.set('Fichier non autorisé. Extensions acceptées : jpg, jpeg, png, gif, webp, pdf.');
-        this.mediaFile.set(null);
-        return;
-      }
-      // Nettoyer le nom du fichier contre les caractères dangereux
-      const safeFile = new File([file], this.sanitizeFileName(file.name), { type: file.type, lastModified: file.lastModified });
-      this.mediaFile.set(safeFile);
-      this.mediaError.set('');
-      this.revokePreview();
-      if (file.type.startsWith('image/')) {
-        this.mediaPreviewUrl.set(URL.createObjectURL(file));
-      }
-    }
+    this.selectMediaFile(input.files?.[0] ?? null);
+    input.value = '';
   }
 
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
     this.isDragOver.set(true);
   }
 
   onDragLeave(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
+    const zone = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && zone.contains(event.relatedTarget)) {
+      return;
+    }
     this.isDragOver.set(false);
   }
 
@@ -130,24 +122,7 @@ export class AdminMediaComponent extends AdminResourceBase {
     this.isDragOver.set(false);
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
-      const file = files[0];
-      if (file.type.startsWith('image/') || file.type === 'application/pdf') {
-        if (!this.isAllowedFile(file.name)) {
-          this.mediaError.set('Fichier non autorisé. Extensions acceptées : jpg, jpeg, png, gif, webp, pdf.');
-          this.mediaFile.set(null);
-          return;
-        }
-        const safeFile = new File([file], this.sanitizeFileName(file.name), { type: file.type, lastModified: file.lastModified });
-        this.mediaFile.set(safeFile);
-        this.mediaFile.set(file);
-        this.mediaError.set('');
-        this.revokePreview();
-        if (file.type.startsWith('image/')) {
-          this.mediaPreviewUrl.set(URL.createObjectURL(file));
-        }
-      } else {
-        this.mediaError.set('Type de fichier non supporté. Accepté : images et PDF.');
-      }
+      this.selectMediaFile(files[0]);
     }
   }
 
@@ -211,5 +186,54 @@ export class AdminMediaComponent extends AdminResourceBase {
     const preview = this.mediaPreviewUrl();
     if (preview) URL.revokeObjectURL(preview);
     this.mediaPreviewUrl.set('');
+  }
+
+  private selectMediaFile(file: File | null): void {
+    this.mediaFile.set(null);
+    this.mediaError.set('');
+    this.revokePreview();
+    if (!file) {
+      return;
+    }
+
+    const extension = file.name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
+    const isPdf = extension === '.pdf';
+    const isImage = this.allowedExts.includes(extension) && !isPdf;
+    const validForMode = this.mediaMode() === 'pdf' ? isPdf : isPdf || isImage;
+    if (!validForMode || !this.isAllowedFile(file.name)) {
+      this.mediaError.set(this.mediaMode() === 'pdf'
+        ? 'Fichier non autorisé. Sélectionnez un fichier PDF.'
+        : 'Fichier non autorisé. Extensions acceptées : jpg, jpeg, png, gif, webp, pdf.');
+      return;
+    }
+    if (file.size > this.maxFileSize) {
+      this.mediaError.set('Le fichier ne doit pas dépasser 10 Mo.');
+      return;
+    }
+
+    const mimeType = file.type.toLowerCase();
+    const mimeTypesByExtension: Record<string, string[]> = {
+      '.jpg': ['image/jpeg', 'image/pjpeg'],
+      '.jpeg': ['image/jpeg', 'image/pjpeg'],
+      '.png': ['image/png', 'image/x-png'],
+      '.gif': ['image/gif'],
+      '.webp': ['image/webp'],
+      '.pdf': ['application/pdf']
+    };
+    const mimeMatchesExtension = !mimeType || mimeType === 'application/octet-stream'
+      || mimeTypesByExtension[extension]?.includes(mimeType) === true;
+    if (!mimeMatchesExtension) {
+      this.mediaError.set('Le type du fichier ne correspond pas à son extension.');
+      return;
+    }
+
+    const safeName = this.sanitizeFileName(file.name);
+    const safeFile = safeName === file.name
+      ? file
+      : new File([file], safeName, { type: file.type, lastModified: file.lastModified });
+    this.mediaFile.set(safeFile);
+    if (isImage) {
+      this.mediaPreviewUrl.set(URL.createObjectURL(safeFile));
+    }
   }
 }

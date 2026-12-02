@@ -6,15 +6,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { API_ROUTES } from '../../../core/constants/api-routes';
-import { environment } from '../../../../environments/environment';
 import { ADMIN_RESOURCE_CONFIG, AdminResourceConfig, ResourceField } from './admin-resource.config';
+import { AdminResourceViewsComponent } from './admin-resource-views.component';
+import { AdminDateTimePickerComponent } from './admin-date-time-picker.component';
+import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../core/utils/media-url';
+import { apiErrorMessage } from '../../../core/utils/api-error';
 
 type FormValue = Record<string, unknown>;
 
 @Component({
   selector: 'app-admin-resource-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent],
   templateUrl: './admin-resource-editor.component.html',
   styleUrl: './admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,9 +35,16 @@ export class AdminResourceEditorComponent {
   readonly saving = signal(false);
   readonly uploadingField = signal('');
   readonly error = signal('');
+  readonly draftConfirmation = signal(false);
   readonly imageModes = signal<Record<string, 'url' | 'upload'>>({});
-  readonly fields = computed(() => this.config()?.fields ?? []);
+  readonly fields = computed(() => {
+    const config = this.config();
+    return config?.publicationWorkflow
+      ? config.fields.filter((field) => field.key !== 'status')
+      : config?.fields ?? [];
+  });
   readonly recordId = this.route.snapshot.paramMap.get('id') ?? '';
+  private initialSnapshot = '';
   readonly title = computed(() => {
     const config = this.config();
     if (!config) return 'Formulaire';
@@ -50,10 +60,63 @@ export class AdminResourceEditorComponent {
     }
     this.config.set(config);
     this.form.set(this.initialForm(config.fields));
+    if (config.publicationWorkflow) this.form.update((form) => ({ ...form, status: 'DRAFT' }));
+    this.initialSnapshot = JSON.stringify(this.form());
     if (this.recordId) this.load(config);
   }
 
   cancel(): void {
+    if (this.isPublicationWorkflow() && this.hasUnsavedChanges()) {
+      this.draftConfirmation.set(true);
+      return;
+    }
+    this.navigateBack();
+  }
+
+  continueEditing(): void {
+    this.draftConfirmation.set(false);
+  }
+
+  saveFromConfirmation(): void {
+    this.submit(this.confirmationTargetStatus());
+  }
+
+  isPublicationWorkflow(): boolean {
+    return this.config()?.publicationWorkflow === true;
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.initialSnapshot !== JSON.stringify(this.form());
+  }
+
+  publicPath(): string {
+    if (!this.isPublicationWorkflow()) return '';
+    const slug = String(this.form()['slug'] ?? '').trim();
+    const resourceKey = String(this.route.snapshot.data['resourceKey'] ?? '');
+    const prefix = resourceKey === 'projects' ? 'projets' : resourceKey === 'hackathons' ? 'hackathons' : '';
+    return this.recordId && slug && prefix ? `/${prefix}/${encodeURIComponent(slug)}` : '';
+  }
+
+  primaryActionLabel(): string {
+    if (this.currentStatus() === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.currentStatus() === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Publier';
+  }
+
+  confirmationActionLabel(): string {
+    if (this.currentStatus() === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.currentStatus() === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Enregistrer comme brouillon';
+  }
+
+  confirmationTargetStatus(): string {
+    if (this.currentStatus() === 'ARCHIVED') return 'DRAFT';
+    return this.currentStatus() === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
+  }
+
+  private currentStatus(): string {
+    return String(this.form()['status'] ?? 'DRAFT').toUpperCase();
+  }
+
+  private navigateBack(): void {
     const route = String(this.route.snapshot.data['listRoute'] ?? this.config()?.editorRoute ?? '/dashboard');
     void this.router.navigateByUrl(route);
   }
@@ -71,10 +134,7 @@ export class AdminResourceEditorComponent {
   }
 
   previewUrl(value: unknown): string {
-    const path = String(value ?? '').trim();
-    if (!path) return '';
-    if (/^https?:\/\//i.test(path)) return path;
-    return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    return resolveMediaUrl(String(value ?? ''));
   }
 
   uploadImage(fieldKey: string, event: Event): void {
@@ -100,17 +160,16 @@ export class AdminResourceEditorComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          const item = this.unwrapRecord(response);
-          const url = item?.['url'];
-          if (typeof url !== 'string' || !url) {
+          const url = extractUploadedMediaUrl(response);
+          if (!url) {
             this.error.set('Le téléversement n’a pas renvoyé d’adresse de média.');
           } else {
-            this.form.update((current) => ({ ...current, [fieldKey]: this.previewUrl(url) }));
+            this.form.update((current) => ({ ...current, [fieldKey]: url }));
           }
           this.uploadingField.set('');
         },
-        error: () => {
-          this.error.set('Impossible de téléverser cette image.');
+        error: (error: unknown) => {
+          this.error.set(apiErrorMessage(error, 'Impossible de téléverser cette image.'));
           this.uploadingField.set('');
         }
       });
@@ -136,13 +195,19 @@ export class AdminResourceEditorComponent {
     return labels[value] ?? value.replace(/_/g, ' ').toLowerCase();
   }
 
-  submit(): void {
+  submit(targetStatus?: string): void {
     const config = this.config();
     if (!config || this.saving() || this.loading() || this.uploadingField()) return;
     this.saving.set(true);
     this.error.set('');
 
     let payload = this.buildPayload(config.fields);
+    if (config.publicationWorkflow) {
+      payload = {
+        ...payload,
+        status: targetStatus ?? (this.currentStatus() === 'ARCHIVED' ? 'DRAFT' : 'PUBLISHED')
+      };
+    }
     if (!this.recordId && config.createDefaults) {
       payload = { ...config.createDefaults, ...payload };
     }
@@ -153,13 +218,18 @@ export class AdminResourceEditorComponent {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
-        this.notification.success(this.recordId ? 'Les modifications ont été enregistrées.' : 'La création a été enregistrée.');
-        this.cancel();
+        const status = String(payload['status'] ?? '');
+        this.draftConfirmation.set(false);
+        this.notification.success(config.publicationWorkflow && status === 'DRAFT'
+          ? 'Le contenu a été enregistré comme brouillon.'
+          : config.publicationWorkflow && !this.recordId
+            ? 'Le contenu a été publié.'
+            : this.recordId ? 'Les modifications ont été enregistrées.' : 'La création a été enregistrée.');
+        this.navigateBack();
       },
       error: (error: { error?: { message?: string | string[] } }) => {
         this.saving.set(false);
-        const message = error.error?.message;
-        this.error.set(Array.isArray(message) ? message.join(' · ') : message ?? 'Impossible d’enregistrer ces informations.');
+        this.error.set(apiErrorMessage(error, 'Impossible d’enregistrer ces informations.'));
       }
     });
   }
@@ -189,7 +259,11 @@ export class AdminResourceEditorComponent {
                 form[field.key] = value ?? '';
               }
             }
+            if (config.publicationWorkflow) {
+              form['status'] = String(record['status'] ?? 'DRAFT').toUpperCase();
+            }
             this.form.set(form);
+            this.initialSnapshot = JSON.stringify(form);
           }
           this.loading.set(false);
         },
@@ -211,6 +285,7 @@ export class AdminResourceEditorComponent {
   private buildPayload(fields: ResourceField[]): FormValue {
     const payload: FormValue = {};
     for (const field of fields) {
+      if (this.config()?.publicationWorkflow && field.key === 'status') continue;
       let value = this.form()[field.key];
       if (field.type === 'tags') {
         value = String(value ?? '').split(',').map((tag) => tag.trim()).filter(Boolean);
@@ -220,8 +295,6 @@ export class AdminResourceEditorComponent {
         value = value === 'true';
       } else if (field.type === 'datetime' && value) {
         value = new Date(String(value)).toISOString();
-      } else if (['coverUrl', 'logoUrl'].includes(field.key) && value) {
-        value = this.previewUrl(value);
       }
       if (value !== undefined && value !== '') payload[field.key] = value;
     }

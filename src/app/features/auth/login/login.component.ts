@@ -7,6 +7,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 
+/**
+ * Page de connexion à l'espace d'administration.
+ * Utilise un Reactive Form avec validation (email + mot de passe min 8 caractères).
+ * Après connexion réussie, redirige vers /dashboard si l'utilisateur a les droits, sinon vers /.
+ */
 @Component({
   selector: 'app-login',
   standalone: true,

@@ -1,6 +1,8 @@
+// Page de détail hackathon — structure hero + grille contenu/sidebar
 .detail-page {
   min-height: 100vh;
 
+  // Hero — image de couverture avec overlay dégradé bas
   .detail-hero {
     position: relative;
     min-height: 40vh;
@@ -11,6 +13,7 @@
     background-position: center;
     background-color: var(--color-primary-100);
 
+    // Overlay sombre pour lisibilité du texte
     &::before {
       content: '';
       position: absolute;
@@ -26,6 +29,7 @@
       padding-bottom: 2rem;
     }
 
+    // Fil d'Ariane
     .breadcrumb {
       display: flex;
       flex-wrap: wrap;
@@ -43,6 +47,7 @@
       margin-bottom: 0.5rem;
     }
 
+    // Métadonnées (dates, lieu…)
     .detail-meta {
       display: flex;
       align-items: center;
@@ -58,6 +63,7 @@
   .detail-content {
     padding: 3rem 0;
 
+    // Grille 1 colonne par défaut, 2 colonnes sur desktop
     .detail-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -88,6 +94,7 @@
       color: var(--color-gray-700);
     }
 
+    // Tags de technologies ou thèmes
     .tags {
       display: flex;
       flex-wrap: wrap;
@@ -103,6 +110,7 @@
       }
     }
 
+    // Liste d'infos inline (prix, durée…)
     .info-list.inline {
       display: flex;
       flex-wrap: wrap;
@@ -114,6 +122,7 @@
     }
   }
 
+  // Sidebar — sticky sur desktop
   .detail-sidebar {
     display: flex;
     flex-direction: column;
@@ -154,6 +163,7 @@
     }
   }
 
+  // Bouton d'inscription — pleine largeur possible
   .btn-primary {
     display: inline-flex;
     align-items: center;
@@ -184,6 +194,7 @@
     &:hover { color: var(--color-primary-800); }
   }
 
+  // Badge de statut du hackathon (ouvert, terminé…)
   .status-badge {
     display: inline-block;
     padding: 0.375rem 1rem;

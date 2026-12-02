@@ -1,5 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+/**
+ * Pipe qui tronque un texte à une longueur maximale.
+ * @param limit Nombre de caractères maximum (défaut : 50)
+ * @param suffix Suffixe ajouté après la coupure (défaut : '...')
+ */
 @Pipe({
   name: 'truncate'
 })

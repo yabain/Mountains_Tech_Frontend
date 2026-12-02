@@ -1,3 +1,9 @@
+// ============================================================
+// Pagination — Composant de navigation entre les pages
+// Utilisé dans les listes admin (événements, membres, etc.)
+// ============================================================
+
+// Conteneur principal : flex avec espacement entre gauche et droite
 .res-pagination {
   display: flex;
   flex-wrap: wrap;
@@ -17,11 +23,13 @@
   gap: 16px;
 }
 
+// Mentions légales et crédit développeur
 .res-copyright {
   color: var(--adm-muted-fg, #6c757d);
   font-size: 11px;
 }
 
+// Crédit développeur
 .res-credit {
   color: var(--adm-muted-fg, #6c757d);
   font-size: 11px;
@@ -32,6 +40,7 @@
   font-style: normal;
 }
 
+// Sélecteur du nombre d'éléments par page
 .user-page-size {
   display: inline-flex;
   align-items: center;
@@ -49,12 +58,14 @@
   color: var(--adm-fg, #212529);
 }
 
+// Boutons précédent/suivant avec numéro de page
 .user-page-controls {
   display: inline-flex;
   align-items: center;
   gap: 10px;
 }
 
+// Bouton générique de pagination (précédent/suivant)
 .res-btn {
   display: inline-flex;
   align-items: center;

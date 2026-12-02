@@ -9,6 +9,12 @@ import { ApiService } from '../../../core/http/api.service';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Hackathon, HackathonListData } from '../../../core/models/hackathon.interface';
 
+/**
+ * Page listant tous les hackathons publics.
+ * Propose une recherche locale et un filtre par catégorie.
+ * Affiche les résultats par page (pageSize) avec un bouton "Voir plus".
+ * Chaque hackathon reçoit une couleur de ton cyclique pour la mise en page.
+ */
 @Component({
   selector: 'app-hackathon-list',
   standalone: true,
@@ -91,12 +97,14 @@ export class HackathonListComponent implements OnInit {
     this.visibleCount = Math.min(this.visibleCount + this.pageSize, this.filteredHackathons.length);
   }
 
+  /** Retourne true si la date de fin est passée ou si le statut est 'archived'. */
   isProgramEnded(program: Hackathon): boolean {
     const end = program.endAt || program.endDate;
     return program.status?.toLowerCase() === 'archived'
       || Boolean(end && new Date(end).getTime() < Date.now());
   }
 
+  /** Retourne true si l'inscription est encore possible (non terminé, deadline non dépassée). */
   canRegister(program: Hackathon): boolean {
     const deadlinePassed = Boolean(
       program.registrationDeadline && new Date(program.registrationDeadline).getTime() < Date.now()
@@ -114,6 +122,7 @@ export class HackathonListComponent implements OnInit {
     return end ? `${format(start)} - ${format(end)}` : format(start);
   }
 
+  /** Extrait le tableau d'items quelle que soit la forme de la réponse API (tableau direct ou objet avec .items). */
   private itemsFromResponse(data: HackathonListData | Hackathon[]): Hackathon[] {
     return Array.isArray(data) ? data : data.items ?? [];
   }

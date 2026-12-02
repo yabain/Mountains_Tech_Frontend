@@ -1,7 +1,17 @@
+// ============================================================
+// Footer — Pied de page du site public
+// Fond sombre avec image de fond, grille de colonnes responsive.
+// L'animation d'apparition est déclenchée par IntersectionObserver
+// dans footer.component.ts via le trigger Angular @footerReveal.
+// ============================================================
+
+@use '../../../../styles/mixins' as mt;
+
 :host {
   display: block;
 }
 
+// Variables locales au footer (thème sombre bleu nuit)
 .footer {
   --footer-bg: #0b1d2c;
   --footer-surface: #10283b;
@@ -17,6 +27,7 @@
   color: var(--footer-text);
 }
 
+// Largeur maximale partagée entre les 3 zones du footer
 .footer__main,
 .footer__partners,
 .footer__bottom {
@@ -24,6 +35,7 @@
   margin: 0 auto;
 }
 
+// Grille principale : colonne brand large + 4 colonnes égales
 .footer__main {
   display: grid;
   grid-template-columns: minmax(220px, 1.45fr) repeat(4, minmax(0, 1fr));
@@ -43,6 +55,7 @@
   margin: 0 0 1rem;
 }
 
+// Logo avec fond blanc pour lisibilité sur fond sombre
 .footer__logo {
   display: block;
   width: 100%;
@@ -67,6 +80,7 @@
   line-height: 1.7;
 }
 
+// Icônes réseaux sociaux : cercles avec hover coloré
 .footer__socials {
   display: flex;
   flex-wrap: wrap;
@@ -90,6 +104,7 @@
   background: rgba(40, 185, 232, .16);
 }
 
+// Focus visible accessible sur tous les liens du footer
 .footer__socials a:focus-visible,
 .footer__column a:focus-visible,
 .footer__bottom a:focus-visible {
@@ -97,6 +112,7 @@
   outline-offset: 3px;
 }
 
+// Icônes sociales en blanc (filtre CSS)
 .footer__socials img {
   width: 19px;
   height: 19px;
@@ -109,6 +125,7 @@
   padding-top: .45rem;
 }
 
+// Titre de colonne avec trait décoratif bleu en dessous
 .footer__column h2,
 .footer__partners h2 {
   margin: 0 0 1.15rem;
@@ -127,6 +144,7 @@
   content: '';
 }
 
+// Liens et textes de colonne avec décalage au hover
 .footer__column a,
 .footer__column p {
   display: flex;
@@ -148,6 +166,7 @@
   color: #fff;
 }
 
+// Icônes SVG dans la colonne contact
 .footer__contact svg {
   flex: 0 0 17px;
   width: 17px;
@@ -160,9 +179,7 @@
   margin-top: .15rem;
 }
 
-
-
-
+// Barre de séparation en bas du footer
 .footer__bottom {
   display: flex;
   align-items: center;
@@ -186,6 +203,7 @@
   color: #fff;
 }
 
+// Classe utilitaire pour masquer visuellement un élément tout en le gardant accessible
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -198,6 +216,11 @@
   border: 0;
 }
 
+// ============================================================
+// Responsive
+// ============================================================
+
+// Tablette : 3 colonnes
 @media (max-width: 1100px) {
   .footer__main {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -209,6 +232,7 @@
   }
 }
 
+// Mobile : 2 colonnes, brand sur toute la largeur
 @media (max-width: 768px) {
   .footer {
     padding: 2.75rem 1.25rem 1.15rem;
@@ -246,6 +270,7 @@
   }
 }
 
+// Très petit écran : padding réduit
 @media (max-width: 420px) {
   .footer {
     padding-right: 1rem;
@@ -272,6 +297,7 @@
   }
 }
 
+// Respect de la préférence utilisateur : désactive les transitions
 @media (prefers-reduced-motion: reduce) {
   .footer__socials a,
   .footer__column a,

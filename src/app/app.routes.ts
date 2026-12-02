@@ -6,6 +6,17 @@ import { AdminPermissionGuard } from './core/auth/guards/admin-permission.guard'
 import { PublicLayoutComponent } from './layouts/public-layout/public-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 
+/**
+ * Définition de toutes les routes de l'application.
+ *
+ * Structure :
+ * - Routes hors layout (inscription événement/hackathon, devenir-membre) : rendues sans header/footer
+ * - Routes publiques : enveloppées dans PublicLayoutComponent (header + footer + animation)
+ * - /login : page de connexion standalone
+ * - /dashboard : espace admin protégé par AuthGuard + AdminGuard, chaque sous-route protégée par AdminPermissionGuard
+ * - Toutes les routes utilisent le lazy loading (loadComponent) pour réduire le bundle initial
+ * - Les anciennes URLs (anglais/anciens formats) sont redirigées vers les nouvelles
+ */
 export const routes: Routes = [
   { path: 'devenir-membre', loadComponent: () => import('./features/members/member-application/member-application.component').then((m) => m.MemberApplicationComponent) },
   { path: 'members/apply', redirectTo: 'devenir-membre' },
@@ -63,6 +74,7 @@ export const routes: Routes = [
       { path: 'members/applications/new', data: { permission: 'members', resourceKey: 'memberApplications', listRoute: '/dashboard/members/applications' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/resource/admin-resource-editor.component').then((m) => m.AdminResourceEditorComponent) },
       { path: 'members/applications/:id/edit', data: { permission: 'members' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/members/member-application-editor/admin-member-application-editor.component').then((m) => m.AdminMemberApplicationEditorComponent) },
       { path: 'members/applications', data: { permission: 'members' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/members/admin-member-applications.component').then((m) => m.AdminMemberApplicationsComponent) },
+      { path: 'members/:id', data: { permission: 'members' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/members/admin-member-detail.component').then((m) => m.AdminMemberDetailComponent) },
       { path: 'members', data: { permission: 'members' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/members/admin-members.component').then((m) => m.AdminMembersComponent) },
       { path: 'contacts', data: { permission: 'contacts' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/contacts/admin-contacts.component').then((m) => m.AdminContactsComponent) },
       { path: 'contacts/:id', data: { permission: 'contacts' }, canActivate: [AdminPermissionGuard], loadComponent: () => import('./features/admin/contacts/contact-detail/admin-contact-detail.component').then((m) => m.AdminContactDetailComponent) },

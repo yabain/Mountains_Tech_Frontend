@@ -29,7 +29,7 @@
 .member-card:hover .member-card-surface, .member-card:focus .member-card-surface, .member-card:focus-within .member-card-surface { transform: translate(-7px, -7px); }
 .member-card:focus-visible { outline: 3px solid #078fce; outline-offset: 5px; }
 .member-card-front { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 1.25rem; transition: opacity 160ms ease, visibility 160ms ease; }
-.member-avatar { display: grid; width: 2.8rem; height: 2.8rem; flex: 0 0 2.8rem; margin-bottom: 0.8rem; place-items: center; overflow: hidden; color: #fff; background: #111827; font-size: 1.35rem; font-weight: 800; }
+.member-avatar { display: grid; width: 4.5rem; height: 4.5rem; flex: 0 0 4.5rem; margin-bottom: 0.8rem; padding: 0.35rem; place-items: center; overflow: hidden; border: 1px solid #dfe7ec; border-radius: 50%; color: #075b89; background: #f2f7fa; font-size: 1.35rem; font-weight: 800; }
 .member-avatar img { width: 100%; height: 100%; object-fit: contain; }
 .member-info { width: 100%; min-width: 0; }
 .member-info h3, .member-card-details h3 { margin: 0; color: #078fce; font-size: 1.1rem; font-weight: 650; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }

@@ -6,6 +6,7 @@ import { finalize } from 'rxjs';
 import { ApiService } from '../../../core/http/api.service';
 import { adminDynamicRoutes } from '../../../core/constants/api-routes';
 import { NotificationService } from '../../../core/services/notification.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 
 interface EventData {
   id: string;
@@ -19,6 +20,11 @@ interface EventData {
   capacity?: number;
 }
 
+/**
+ * Formulaire d'inscription à un événement en 3 étapes : infos personnelles, confirmation, reçu.
+ * Récupère l'événement via son slug, vérifie qu'il nécessite une inscription,
+ * puis soumet les données à l'API. Redirige si l'événement est introuvable ou sans inscription.
+ */
 @Component({
   selector: 'app-event-registration',
   standalone: true,
@@ -31,6 +37,10 @@ export class EventRegistrationComponent implements OnInit {
   loadingEvent = true;
   eventLoadError = '';
   submitting = false;
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
+  }
 
   currentStep = 1;
   steps = [
@@ -111,6 +121,12 @@ export class EventRegistrationComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.submitting) return;
+    if (!this.consent) {
+      this.notification.error('Le consentement est obligatoire');
+      return;
+    }
+
     this.submitting = true;
     const payload = {
       firstName: this.firstName,

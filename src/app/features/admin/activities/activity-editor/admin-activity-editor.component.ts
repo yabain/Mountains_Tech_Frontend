@@ -7,14 +7,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { environment } from '../../../../../environments/environment';
+import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
+import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../../core/utils/media-url';
+import { apiErrorMessage } from '../../../../core/utils/api-error';
 
 interface ActivityForm {
   title: string;
   slug: string;
   category: string;
   excerpt: string;
-  contentHtml: string;
   coverUrl: string;
   status: string;
 }
@@ -22,7 +23,7 @@ interface ActivityForm {
 @Component({
   selector: 'app-admin-activity-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent],
   templateUrl: './admin-activity-editor.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +39,7 @@ export class AdminActivityEditorComponent {
   readonly saving = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
+  readonly draftConfirmation = signal(false);
   readonly activityId = this.route.snapshot.paramMap.get('id') ?? '';
   coverSource: 'url' | 'upload' = 'url';
   readonly form: ActivityForm = {
@@ -45,12 +47,13 @@ export class AdminActivityEditorComponent {
     slug: '',
     category: '',
     excerpt: '',
-    contentHtml: '',
     coverUrl: '',
     status: 'DRAFT'
   };
+  private initialSnapshot = '';
 
   constructor() {
+    this.initialSnapshot = JSON.stringify(this.form);
     if (this.activityId) {
       this.loading.set(true);
       this.api.get<unknown>(`${API_ROUTES.admin.activities}/${encodeURIComponent(this.activityId)}`)
@@ -65,9 +68,9 @@ export class AdminActivityEditorComponent {
               this.form.slug = String(item['slug'] ?? '');
               this.form.category = String(item['category'] ?? '');
               this.form.excerpt = String(item['excerpt'] ?? item['description'] ?? '');
-              this.form.contentHtml = String(item['contentHtml'] ?? '');
               this.form.coverUrl = String(item['coverUrl'] ?? item['imageUrl'] ?? '');
               this.form.status = String(item['status'] ?? 'DRAFT').toUpperCase();
+              this.initialSnapshot = JSON.stringify(this.form);
             }
             this.loading.set(false);
           },
@@ -79,10 +82,10 @@ export class AdminActivityEditorComponent {
     }
   }
 
-  submit(): void {
-    if (this.saving() || this.loading()) return;
-    if (!this.form.title.trim() || !this.form.contentHtml.trim()) {
-      this.error.set('Le titre et le contenu sont obligatoires.');
+  submit(targetStatus: 'DRAFT' | 'PUBLISHED' = this.saveTargetStatus()): void {
+    if (this.saving() || this.loading() || this.uploading()) return;
+    if (!this.form.title.trim()) {
+      this.error.set('Le titre est obligatoire.');
       return;
     }
     this.saving.set(true);
@@ -93,9 +96,8 @@ export class AdminActivityEditorComponent {
       ...(this.form.slug.trim() ? { slug: this.form.slug.trim() } : {}),
       ...(this.form.category.trim() ? { category: this.form.category.trim() } : {}),
       ...(this.form.excerpt.trim() ? { excerpt: this.form.excerpt.trim() } : {}),
-      contentHtml: this.form.contentHtml,
-      ...(coverUrl ? { coverUrl: this.mediaUrl(coverUrl) } : {}),
-      status: this.form.status
+      ...(coverUrl ? { coverUrl } : {}),
+      status: targetStatus
     };
     const request = this.activityId
       ? this.api.patch<unknown>(`${API_ROUTES.admin.activities}/${encodeURIComponent(this.activityId)}`, payload)
@@ -103,13 +105,15 @@ export class AdminActivityEditorComponent {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
-        this.notification.success(this.activityId ? 'L’actualité a été mise à jour.' : 'L’actualité a été créée.');
+        this.draftConfirmation.set(false);
+        this.notification.success(targetStatus === 'DRAFT'
+          ? 'L’actualité a été enregistrée comme brouillon.'
+          : this.activityId ? 'L’actualité a été mise à jour.' : 'L’actualité a été publiée.');
         void this.router.navigate(['/dashboard/activities']);
       },
       error: (error: { error?: { message?: string | string[] } }) => {
         this.saving.set(false);
-        const message = error.error?.message;
-        this.error.set(Array.isArray(message) ? message.join(' · ') : message ?? 'Impossible d’enregistrer cette actualité.');
+        this.error.set(apiErrorMessage(error, 'Impossible d’enregistrer cette actualité.'));
       }
     });
   }
@@ -136,24 +140,63 @@ export class AdminActivityEditorComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          const record = this.unwrap(response);
-          const url = record?.['url'] ?? record?.['imageUrl'] ?? record?.['coverUrl'];
-          if (typeof url !== 'string' || !url) {
+          const url = extractUploadedMediaUrl(response);
+          if (!url) {
             this.error.set('Le téléversement a réussi, mais aucune URL d’image n’a été renvoyée.');
           } else {
-            this.form.coverUrl = this.mediaUrl(url);
+            this.form.coverUrl = url.trim();
           }
           this.uploading.set(false);
         },
-        error: () => {
-          this.error.set('Impossible de téléverser l’image.');
+        error: (error: unknown) => {
+          this.error.set(apiErrorMessage(error, 'Impossible de téléverser l’image.'));
           this.uploading.set(false);
         }
       });
   }
 
   cancel(): void {
+    if (this.hasUnsavedChanges()) {
+      this.draftConfirmation.set(true);
+      return;
+    }
     void this.router.navigate(['/dashboard/activities']);
+  }
+
+  continueEditing(): void {
+    this.draftConfirmation.set(false);
+  }
+
+  saveFromConfirmation(): void {
+    this.submit(this.confirmationTargetStatus());
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.initialSnapshot !== JSON.stringify(this.form);
+  }
+
+  publicPath(): string {
+    const slug = this.form.slug.trim();
+    return this.activityId && slug ? `/activites/${encodeURIComponent(slug)}` : '';
+  }
+
+  primaryActionLabel(): string {
+    if (this.form.status === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.form.status === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Publier';
+  }
+
+  confirmationActionLabel(): string {
+    if (this.form.status === 'ARCHIVED') return 'Restaurer comme brouillon';
+    return this.form.status === 'PUBLISHED' ? 'Enregistrer les modifications' : 'Enregistrer comme brouillon';
+  }
+
+  confirmationTargetStatus(): 'DRAFT' | 'PUBLISHED' {
+    if (this.form.status === 'ARCHIVED') return 'DRAFT';
+    return this.form.status === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
+  }
+
+  private saveTargetStatus(): 'DRAFT' | 'PUBLISHED' {
+    return this.form.status === 'ARCHIVED' ? 'DRAFT' : 'PUBLISHED';
   }
 
   setCoverSource(source: 'url' | 'upload'): void {
@@ -177,9 +220,6 @@ export class AdminActivityEditorComponent {
   }
 
   private mediaUrl(value: unknown): string {
-    const path = String(value ?? '').trim();
-    if (!path) return '';
-    if (/^https?:\/\//i.test(path)) return path;
-    return new URL(path.startsWith('/') ? path : `/${path}`, environment.apiUrl).toString();
+    return resolveMediaUrl(String(value ?? ''));
   }
 }

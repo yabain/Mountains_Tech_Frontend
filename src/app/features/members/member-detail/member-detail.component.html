@@ -1,5 +1,5 @@
 <section class="detail-page" *ngIf="!isLoading && !hasError; else loadingOrError">
-  <header class="detail-hero" [style.background-image]="member?.logoUrl ? 'url(' + member!.logoUrl + ')' : ''">
+  <header class="detail-hero" [style.background-image]="memberLogoUrl() ? 'url(' + memberLogoUrl() + ')' : ''">
     <div class="detail-hero__overlay">
       <div class="container">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">

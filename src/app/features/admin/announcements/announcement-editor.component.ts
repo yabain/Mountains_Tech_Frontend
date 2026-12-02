@@ -12,11 +12,12 @@ import { NotificationService } from '../../../core/services/notification.service
 import { Announcement, AnnouncementPreviewData } from '../../../core/models/announcement.interface';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { AdminDateTimePickerComponent } from '../resource/admin-date-time-picker.component';
 
 @Component({
   selector: 'app-announcement-editor',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, NgxEditorModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, NgxEditorModule, AdminDateTimePickerComponent],
   templateUrl: './announcement-editor.component.html',
   styleUrl: './announcement-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -106,7 +107,7 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
             subject: data.subject || '',
             contentHtml: data.contentHtml || '',
             scheduleType: data.status === 'SCHEDULED' ? 'scheduled' : 'immediate',
-            scheduledAt: data.scheduledAt ? data.scheduledAt.slice(0, 16) : ''
+            scheduledAt: data.scheduledAt ? this.toLocalDateTimeInput(data.scheduledAt) : ''
           });
           this.recipientCount = data.recipientCount ?? this.recipientCount;
         },
@@ -122,7 +123,7 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
       subject: value.subject.trim(),
       contentHtml: value.contentHtml,
       audience: { groups: ['NEWSLETTER'] },
-      sendMode: 'NOW'
+      sendMode: value.scheduleType === 'scheduled' ? 'SCHEDULED' : 'NOW'
     };
   }
 
@@ -303,6 +304,13 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     return now.toISOString().slice(0, 16);
+  }
+
+  private toLocalDateTimeInput(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+    return date.toISOString().slice(0, 16);
   }
 
   goBack(): void {

@@ -4,6 +4,12 @@ import { BehaviorSubject } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
+/**
+ * Header de navigation principal du site public.
+ * Gère l'effet de scroll (transparent sur la home, opaque ailleurs),
+ * l'ouverture/fermeture du menu mobile et la fermeture via la touche Escape.
+ * Compatible SSR : les accès à window sont protégés par isPlatformBrowser.
+ */
 @Component({
   selector: 'app-header',
   standalone: true,

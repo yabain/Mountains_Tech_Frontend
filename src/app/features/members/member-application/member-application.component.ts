@@ -14,6 +14,11 @@ interface MemberApplicationSubmissionResponse {
   };
 }
 
+/**
+ * Formulaire de demande d'adhésion en 6 étapes.
+ * Collecte les informations de l'entreprise, coordonnées, représentant et consentement.
+ * Soumet la demande à l'API et affiche une confirmation ou un message d'erreur.
+ */
 @Component({
   selector: 'app-member-application',
   standalone: true,
@@ -98,6 +103,7 @@ export class MemberApplicationComponent {
     }
   }
 
+  /** Ajoute ou retire un secteur de la sélection. */
   toggleSector(sector: string): void {
     const idx = this.sectors.indexOf(sector);
     if (idx === -1) this.sectors.push(sector);
@@ -143,6 +149,7 @@ export class MemberApplicationComponent {
     });
   }
 
+  /** Réinitialise tous les champs du formulaire et revient à l'étape 1. */
   restart(): void {
     this.currentStep = 1;
     this.submitting = false;

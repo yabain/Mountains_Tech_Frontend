@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { apiErrorMessage } from '../../../../core/utils/api-error';
 
 interface AppForm {
   companyName: string;
@@ -72,19 +73,22 @@ export class AdminMemberApplicationEditorComponent {
   cancel(): void { this.router.navigate(['/dashboard/members/applications']); }
 
   submit(): void {
+    if (this.saving()) return;
+
     this.saving.set(true);
     this.errorMsg.set('');
-    const payload = { ...this.form() };
-    this.api.put(`${API_ROUTES.admin.memberApplications}/${this.id()}/status`, payload).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    const payload = { status: this.form().status };
+    this.api.patch(`${API_ROUTES.admin.memberApplications}/${encodeURIComponent(this.id())}/status`, payload).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: () => {
         this.saving.set(false);
         this.notification.success('Demande mise à jour.');
         this.cancel();
       },
-      error: () => {
+      error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMsg.set('Erreur lors de la mise à jour.');
-        this.notification.error('Erreur lors de la mise à jour.');
+        const message = apiErrorMessage(error, 'Erreur lors de la mise à jour.');
+        this.errorMsg.set(message);
+        this.notification.error(message);
       }
     });
   }

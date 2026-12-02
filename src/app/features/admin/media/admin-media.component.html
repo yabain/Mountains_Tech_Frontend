@@ -70,11 +70,11 @@
                       {{ row['originalName'] || row['fileName'] || '—' }}
                     } @else if (column.type === 'media') {
                       @if (isImageMedia(row)) {
-                        <img class="res-media-preview" [src]="mediaUrl(row[column.key])" [alt]="row['alt'] || row['originalName'] || 'Aperçu du média'" />
+                        <img class="res-media-preview" [src]="mediaUrl(row)" [alt]="row['alt'] || row['originalName'] || 'Aperçu du média'" />
                       } @else if (isVideoMedia(row)) {
-                        <video class="res-media-preview" [src]="mediaUrl(row[column.key])" controls preload="metadata" [attr.aria-label]="'Aperçu vidéo : ' + (row['originalName'] || 'média')"></video>
+                        <video class="res-media-preview" [src]="mediaUrl(row)" controls preload="metadata" [attr.aria-label]="'Aperçu vidéo : ' + (row['originalName'] || 'média')"></video>
                       } @else {
-                        <a [href]="mediaUrl(row[column.key])" target="_blank" rel="noopener">Ouvrir le média</a>
+                        <a [href]="mediaUrl(row)" target="_blank" rel="noopener">Ouvrir le média</a>
                       }
                     } @else if (column.type === 'image') {
                       @if (row[column.key]) { <img class="res-media-preview" [src]="mediaUrl(row[column.key])" [alt]="row['alt'] || row['originalName'] || 'Aperçu du média'" /> }

@@ -15,7 +15,12 @@
         J'accepte de recevoir la newsletter
       </label>
 
-      <button type="submit" class="btn-primary">S'inscrire</button>
+      @if (error()) {
+        <p class="mv-newsletter__error" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" class="btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Inscription…' : "S'inscrire" }}
+      </button>
     </form>
   } @else {
     <div class="mv-newsletter__success" role="status">

@@ -1,6 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
+/**
+ * Composant badge réutilisable pour afficher un statut ou une étiquette colorée.
+ * Variantes disponibles : neutral, success, warning, danger.
+ */
 @Component({
   selector: 'app-badge',
   standalone: true,

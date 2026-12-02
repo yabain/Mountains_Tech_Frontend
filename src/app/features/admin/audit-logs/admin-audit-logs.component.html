@@ -73,7 +73,9 @@
                     } @else if (column.type === 'status') {
                       <span [class]="statusClass(row[column.key])">{{ cellValue(row, column) }}</span>
                     } @else if (column.key === 'userId') {
-                      {{ actorName(row[column.key]) }}
+                      {{ actorEmail(row[column.key] ?? row['actor'] ?? row['user'], row['userEmail'] ?? row['email']) }}
+                    } @else if (column.key === 'statusCode') {
+                      <span [class]="requestStatusClass(row)">{{ requestStatus(row) }}</span>
                     } @else {
                       {{ cellValue(row, column) }}
                     }

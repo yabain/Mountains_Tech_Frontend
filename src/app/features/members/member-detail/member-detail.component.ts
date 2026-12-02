@@ -5,9 +5,14 @@ import { finalize } from 'rxjs';
 
 import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Member } from '../../../core/models/member.interface';
 
+/**
+ * Page de détail d'un membre identifié par son slug.
+ * Affiche le profil complet : logo, secteurs, statut, représentant, date d'adhésion.
+ */
 @Component({
   selector: 'app-member-detail',
   standalone: true,
@@ -58,7 +63,16 @@ export class MemberDetailComponent implements OnInit {
 
   memberName(): string {
     if (!this.member) return '';
-    return this.member.name || [this.member.firstName, this.member.lastName].filter(Boolean).join(' ') || this.member.email;
+    const fullName = [this.member.firstName, this.member.lastName].map((part) => part?.trim()).filter(Boolean).join(' ');
+    return this.member.companyName?.trim()
+      || this.member.name?.trim()
+      || this.member.representativeName?.trim()
+      || fullName
+      || this.member.email;
+  }
+
+  memberLogoUrl(): string {
+    return resolveMediaUrl(this.member?.logoUrl?.trim() || this.member?.avatarUrl?.trim());
   }
 
   statusLabel(status: string): string {

@@ -8,6 +8,10 @@ import { ApiService } from '../../../core/http/api.service';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Hackathon } from '../../../core/models/hackathon.interface';
 
+/**
+ * Page de détail d'un hackathon identifié par son slug.
+ * Affiche les informations complètes et un bouton d'inscription si requis.
+ */
 @Component({
   selector: 'app-hackathon-detail',
   standalone: true,

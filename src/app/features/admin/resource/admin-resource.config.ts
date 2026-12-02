@@ -27,7 +27,7 @@ export interface ResourceField {
 export interface ResourceListColumn {
   key: string;
   label: string;
-  type?: 'text' | 'status' | 'read' | 'date' | 'boolean' | 'tags' | 'json' | 'image' | 'media';
+  type?: 'text' | 'status' | 'read' | 'date' | 'datetime' | 'boolean' | 'tags' | 'json' | 'image' | 'media';
 }
 
 export type ResourceRowActionKind = 'edit' | 'delete' | 'status' | 'read' | 'view' | 'registrations';
@@ -71,6 +71,8 @@ export interface AdminResourceConfig {
   createLabel?: string;
   createRoute?: string;
   editorRoute?: string;
+  detailRoute?: string;
+  publicationWorkflow?: boolean;
   rowActions?: ResourceRowAction[];
 }
 
@@ -121,7 +123,7 @@ export const ADMIN_RESOURCE_CONFIG: Record<string, AdminResourceConfig> = {
       { key: 'action', label: 'Action' },
       { key: 'userId', label: 'Utilisateur' },
       { key: 'metadata', label: 'Requête et réponse', type: 'json' },
-      { key: 'createdAt', label: 'Date', type: 'date' }
+      { key: 'createdAt', label: 'Date et heure', type: 'datetime' }
     ],
     fields: []
   },
@@ -236,6 +238,7 @@ export const ADMIN_RESOURCE_CONFIG: Record<string, AdminResourceConfig> = {
     statusParam: 'status',
     statusField: 'status',
     statusOptions: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
+    publicationWorkflow: true,
     creatable: true,
     editable: true,
     deletable: true,
@@ -256,7 +259,6 @@ export const ADMIN_RESOURCE_CONFIG: Record<string, AdminResourceConfig> = {
       { key: 'endDate', label: 'Fin', type: 'date' },
       { key: 'partners', label: 'Partenaires (IDs membres)', type: 'tags', placeholder: 'IDs séparés par des virgules' },
       { key: 'tags', label: 'Tags', type: 'tags' },
-      STATUSES_CONTENT
     ]
   },
   activities: {
@@ -281,7 +283,6 @@ export const ADMIN_RESOURCE_CONFIG: Record<string, AdminResourceConfig> = {
       { key: 'title', label: 'Titre', type: 'text', required: true },
       { key: 'slug', label: 'Slug', type: 'text', placeholder: 'Généré automatiquement si vide' },
       { key: 'excerpt', label: 'Résumé', type: 'textarea' },
-      { key: 'contentHtml', label: 'Contenu HTML', type: 'textarea' },
       { key: 'coverUrl', label: 'Image de couverture', type: 'url' },
       { key: 'category', label: 'Catégorie', type: 'text' },
       STATUSES_CONTENT
@@ -330,6 +331,7 @@ export const ADMIN_RESOURCE_CONFIG: Record<string, AdminResourceConfig> = {
     statusParam: 'status',
     statusField: 'status',
     statusOptions: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
+    publicationWorkflow: true,
     creatable: true,
     editable: true,
     deletable: true,
@@ -354,7 +356,6 @@ export const ADMIN_RESOURCE_CONFIG: Record<string, AdminResourceConfig> = {
       { key: 'minTeamSize', label: 'Taille min équipe', type: 'number' },
       { key: 'themes', label: 'Thèmes', type: 'tags' },
       { key: 'prizes', label: 'Prix', type: 'tags' },
-      STATUSES_CONTENT
     ]
   },
   partners: {

@@ -3,6 +3,10 @@ import { CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
+/**
+ * Guard qui protège les routes nécessitant une authentification.
+ * Redirige vers /login si aucune session valide n'est trouvée.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}

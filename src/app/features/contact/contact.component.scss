@@ -1,9 +1,11 @@
 @import '../../../styles/_tokens';
 
+// Hôte en bloc
 :host {
   display: block;
 }
 
+// Classe utilitaire — masquage accessible (screen readers uniquement)
 .mv-visually-hidden {
   position: absolute;
   width: 1px;
@@ -16,11 +18,13 @@
   border: 0;
 }
 
+// Conteneur principal — centré, padding généreux
 .mv-contact {
   max-width: 1200px;
   margin: 0 auto;
   padding: 5rem 2rem 3rem;
 
+  // Grille 2 colonnes : infos à gauche, formulaire à droite
   &__inner {
     display: grid;
     grid-template-columns: 1fr 1.25fr;
@@ -29,6 +33,7 @@
     margin-bottom: 3.5rem;
   }
 
+  // Panneau d'informations — fond primaire
   &__info {
     background: $primary;
     border-radius: 1.25rem;
@@ -40,6 +45,7 @@
     gap: 1.25rem;
   }
 
+  // Étiquette de surtitre
   &__tag {
     display: inline-block;
     background: $blue-3;
@@ -67,6 +73,7 @@
     margin: 0;
   }
 
+  // Liste des coordonnées (email, téléphone, adresse)
   &__details {
     display: flex;
     flex-direction: column;
@@ -80,6 +87,7 @@
     gap: .875rem;
   }
 
+  // Icône ronde semi-transparente
   &__detail-icon {
     flex-shrink: 0;
     width: 36px;
@@ -111,6 +119,7 @@
     line-height: 1.5;
   }
 
+  // Wrapper du formulaire
   &__form-wrap {
     padding: .5rem 0 0 1rem;
     display: flex;
@@ -140,6 +149,7 @@
     margin-bottom: 1.25rem;
   }
 
+  // Ligne de 2 champs côte à côte
   &__row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -159,6 +169,7 @@
     margin-bottom: 0;
   }
 
+  // Champs de saisie — focus avec anneau bleu
   &__input,
   &__textarea {
     width: 100%;
@@ -177,6 +188,7 @@
     &:focus { border-color: $blue-1; box-shadow: 0 0 0 3px rgba(34, 114, 192, 0.15); }
   }
 
+  // Bouton d'envoi — variante outline disponible
   &__btn {
     display: inline-flex;
     align-items: center;
@@ -209,6 +221,7 @@
     }
   }
 
+  // Confirmation d'envoi réussi
   &__success {
     text-align: center;
     padding: 2rem 1rem;
@@ -231,6 +244,7 @@
     p  { font-size: .875rem; color: $gray-500; line-height: 1.6; }
   }
 
+  // Message d'erreur global de soumission
   &__error {
     font-size: .8125rem;
     color: $red;
@@ -243,6 +257,7 @@
   }
 }
 
+// Mobile — grille 1 colonne, champs pleine largeur
 @media (max-width: 768px) {
   .mv-contact {
     padding: 3rem 1.25rem;

@@ -1,9 +1,8 @@
+@use '../../../../styles/mixins' as mt;
+
 .card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1rem;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  @include mt.card-base;
+  padding: var(--mt-spacing-md);
 }
 
 .card h3 {

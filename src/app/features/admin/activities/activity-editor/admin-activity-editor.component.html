@@ -29,15 +29,11 @@
             <label for="activity-excerpt">Résumé</label>
             <textarea id="activity-excerpt" name="excerpt" [(ngModel)]="form.excerpt" rows="3" placeholder="Courte présentation de l’actualité"></textarea>
           </div>
-          <div class="editor-field editor-field--full">
-            <label for="activity-content">Contenu *</label>
-            <textarea id="activity-content" name="contentHtml" [(ngModel)]="form.contentHtml" rows="8" required placeholder="Contenu de l’actualité"></textarea>
-          </div>
         </div>
       </section>
 
       <section class="editor-card">
-        <h2>Visuel et publication</h2>
+        <h2>Visuel et adresse publique</h2>
         <div class="editor-grid">
           <div class="editor-field editor-field--full">
             <label for="activity-cover">Image de couverture</label>
@@ -62,28 +58,40 @@
             <label for="activity-slug">Slug</label>
             <input id="activity-slug" name="slug" [(ngModel)]="form.slug" placeholder="Généré automatiquement si vide" />
           </div>
-          <div class="editor-field">
-            <label for="activity-status">Statut</label>
-            <select id="activity-status" name="status" [(ngModel)]="form.status">
-              <option value="DRAFT">Brouillon</option>
-              <option value="PUBLISHED">Publié</option>
-              <option value="ARCHIVED">Archivé</option>
-            </select>
-          </div>
         </div>
       </section>
+
+      @if (activityId) {
+        <app-admin-resource-views [path]="publicPath()" />
+      }
 
       <footer class="editor-actions">
         <button class="editor-btn" type="button" (click)="cancel()">Annuler</button>
         <button class="editor-btn editor-btn--primary" type="submit" [disabled]="saving() || uploading()">
           <i class="bi bi-check2" aria-hidden="true"></i>
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          {{ saving() ? 'Enregistrement…' : primaryActionLabel() }}
         </button>
       </footer>
     </form>
+
+    @if (draftConfirmation()) {
+      <div class="editor-confirm-overlay">
+        <section class="editor-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="activity-draft-title">
+          <h2 id="activity-draft-title">Quitter la modification ?</h2>
+          <p>Les changements ne sont pas encore enregistrés.</p>
+          @if (error()) { <p class="editor-error" role="alert">{{ error() }}</p> }
+          <div class="editor-confirm-actions">
+            <button class="editor-btn editor-btn--primary" type="button" (click)="saveFromConfirmation()" [disabled]="saving() || uploading()">
+              {{ saving() ? 'Enregistrement…' : confirmationActionLabel() }}
+            </button>
+            <button class="editor-btn" type="button" (click)="continueEditing()">Continuer la modification</button>
+          </div>
+        </section>
+      </div>
+    }
   }
   <footer class="admin-page-footer">
-    <p>Copyright © 2026 <strong>UdM</strong> ~ Toujours rechercher l’excellence</p>
+    <p>Copyright © 2026 Mountains Tech · Bangangté, Cameroun</p>
     <p>Développé par <a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></p>
   </footer>
 </main>

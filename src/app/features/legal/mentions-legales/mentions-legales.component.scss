@@ -1,7 +1,9 @@
+// Page légale — fond neutre, padding vertical généreux
 .legal-page {
   min-height: 100vh;
   padding: 4rem 0;
 
+  // Bandeau hero — dégradé primaire clair
   .legal-hero {
     text-align: center;
     padding: 2rem 1rem;
@@ -19,11 +21,13 @@
     }
   }
 
+  // Contenu centré — largeur lecture optimale
   .legal-content {
     max-width: 800px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
 
+    // Section légale — séparée par une ligne horizontale
     .legal-section {
       margin-bottom: 3rem;
       padding-bottom: 2rem;
@@ -33,6 +37,7 @@
         border-bottom: none;
       }
 
+      // Titre de section avec soulignement primaire
       h2 {
         font-size: 1.5rem;
         color: var(--color-gray-900);
@@ -58,6 +63,7 @@
         }
       }
 
+      // Liste de définitions — grille 2 colonnes
       dl {
         display: grid;
         grid-template-columns: max-content 1fr;
@@ -88,6 +94,7 @@
   }
 }
 
+// Mobile — dl en 1 colonne
 @media (max-width: 576px) {
   .legal-content .legal-section dl {
     grid-template-columns: 1fr;

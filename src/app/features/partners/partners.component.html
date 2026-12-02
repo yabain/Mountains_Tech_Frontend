@@ -44,7 +44,7 @@
         <div class="partner-card-surface">
           <div class="partner-card-front">
             <div class="partner-logo">
-              <img *ngIf="partner.logoUrl" [src]="partner.logoUrl" [alt]="'Logo de ' + partner.name" loading="lazy">
+              <img *ngIf="partner.logoUrl" [src]="mediaUrl(partner.logoUrl)" [alt]="'Logo de ' + partner.name" loading="lazy">
               <span *ngIf="!partner.logoUrl" aria-hidden="true">{{ partnerInitial(partner.name) }}</span>
             </div>
             <div class="partner-info">

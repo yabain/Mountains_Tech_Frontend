@@ -1,24 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { AsyncPipe, isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
+import { HighchartsChartComponent } from 'highcharts-angular';
+import type Highcharts from 'highcharts/esm/highcharts';
 import { AuthService } from '../../../core/auth/services/auth.service';
-import { DashboardActivityPoint, DashboardDataService } from './dashboard-data.service';
+import { DashboardDataService } from './dashboard-data.service';
+import { cityFromGeocodingResult, isDaylightAtLocation } from './dashboard-location.utils';
 
 type ChartPeriod = '24h' | '7d' | '30d' | '12m';
-
-const PERIOD_LABELS: Record<ChartPeriod, string> = {
-  '24h': 'Fréquentation · dernières 24 heures',
-  '7d': 'Activité · 7 derniers jours',
-  '30d': 'Activité · 30 derniers jours',
-  '12m': 'Activité · 12 derniers mois'
-};
+type DashboardLocation = { city: string | null; latitude: number; longitude: number };
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe, RouterLink, HighchartsChartComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,6 +23,7 @@ const PERIOD_LABELS: Record<ChartPeriod, string> = {
 export class AdminDashboardComponent {
   private readonly dataService = inject(DashboardDataService);
   private readonly authService = inject(AuthService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly currentUser$ = this.authService.currentUser$;
   readonly loading = this.dataService.loading;
@@ -35,6 +33,18 @@ export class AdminDashboardComponent {
 
   readonly period = signal<ChartPeriod>('24h');
   readonly currentDateTime = signal(new Date());
+  readonly location = signal<DashboardLocation | null>(null);
+  readonly locationStatus = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly locationError = signal<string | null>(null);
+  readonly cityLabel = computed(() => this.location()?.city
+    ?? (this.locationStatus() === 'loading' ? 'Recherche de votre ville…' : 'Ville indisponible'));
+  readonly isDaytime = computed(() => {
+    const now = this.currentDateTime();
+    const location = this.location();
+    return location
+      ? isDaylightAtLocation(now, location.latitude, location.longitude)
+      : now.getHours() >= 6 && now.getHours() < 18;
+  });
   readonly currentTimeLabel = computed(() => new Intl.DateTimeFormat('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -49,26 +59,139 @@ export class AdminDashboardComponent {
   readonly chart = computed(() => {
     const selectedPeriod = this.period();
     const points = this.dataService.activityFor(selectedPeriod);
-    const max = Math.max(...points.map(({ value }) => value), 1);
     const total = points.reduce((sum, point) => sum + point.value, 0);
-    const linePath = this.smoothPath(points);
 
     return {
       points,
-      linePath,
       total,
-      max,
-      rangeLabel: PERIOD_LABELS[selectedPeriod],
       labelEvery: selectedPeriod === '24h' ? 2 : selectedPeriod === '7d' ? 1 : selectedPeriod === '30d' ? 5 : 1
+    };
+  });
+  readonly chartOptions = computed<Highcharts.Options>(() => {
+    const chart = this.chart();
+    const motionEnabled = typeof window !== 'undefined'
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return {
+      chart: {
+        type: 'areaspline',
+        height: null,
+        spacing: [12, 10, 8, 8],
+        animation: motionEnabled ? { duration: 350 } : false
+      },
+      title: { text: '' },
+      xAxis: {
+        categories: chart.points.map((point) => point.label),
+        lineColor: '#d8e1e9',
+        tickLength: 0,
+        labels: {
+          step: chart.labelEvery,
+          style: { color: '#526374', fontSize: '11px' }
+        }
+      },
+      yAxis: {
+        min: 0,
+        allowDecimals: false,
+        title: { text: undefined },
+        gridLineColor: '#dce4eb',
+        gridLineDashStyle: 'Dash',
+        labels: { style: { color: '#526374', fontSize: '11px' } }
+      },
+      tooltip: {
+        headerFormat: '',
+        pointFormat: '<b>{point.y}</b> éléments<br/>{point.category}'
+      },
+      plotOptions: {
+        areaspline: {
+          lineWidth: 3,
+          color: '#005ca8',
+          fillColor: 'rgba(0, 92, 168, 0.10)',
+          marker: {
+            enabled: chart.points.length <= 14,
+            radius: 3,
+            lineWidth: 2,
+            lineColor: '#ffffff',
+            fillColor: '#005ca8'
+          }
+        },
+        series: {
+          animation: motionEnabled ? { duration: 350 } : false,
+          states: { hover: { lineWidthPlus: 0 } }
+        }
+      },
+      series: [{
+        type: 'areaspline',
+        name: 'Activité enregistrée',
+        data: chart.points.map((point) => point.value),
+        color: '#005ca8'
+      }],
+      accessibility: {
+        enabled: true,
+        description: 'Nombre d’activités enregistrées pendant la période sélectionnée.'
+      }
     };
   });
   constructor() {
     this.dataService.load();
     interval(1_000).pipe(takeUntilDestroyed()).subscribe(() => this.currentDateTime.set(new Date()));
-    // Marque les notifications du tableau de bord comme vues après une heure.
-    setTimeout(() => {
-      this.dataService.markNotificationsSeen(false);
-    }, 3_600_000);
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadLocation();
+    }
+  }
+
+  private loadLocation(): void {
+    if (!navigator.geolocation) {
+      this.locationStatus.set('error');
+      this.locationError.set('La géolocalisation n’est pas disponible dans ce navigateur.');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        this.location.set({ city: null, latitude, longitude });
+        void this.resolveCity(latitude, longitude);
+      },
+      (error) => {
+        this.locationStatus.set('error');
+        this.locationError.set(error.code === error.PERMISSION_DENIED
+          ? 'Autorisez la localisation dans votre navigateur pour afficher votre ville.'
+          : error.code === error.TIMEOUT
+            ? 'La recherche de votre position a expiré.'
+            : 'Votre position est momentanément indisponible.');
+      },
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 }
+    );
+  }
+
+  private async resolveCity(latitude: number, longitude: number): Promise<void> {
+    const query = new URLSearchParams({
+      format: 'jsonv2',
+      lat: String(latitude),
+      lon: String(longitude),
+      zoom: '10',
+      addressdetails: '1',
+      'accept-language': 'fr'
+    });
+
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`);
+      if (!response.ok) {
+        throw new Error(`Le service de géocodage a répondu ${response.status}.`);
+      }
+
+      const city = cityFromGeocodingResult(await response.json());
+      if (!city) {
+        throw new Error('Aucune ville n’a été trouvée pour cette position.');
+      }
+
+      this.location.update((current) => current ? { ...current, city } : current);
+      this.locationStatus.set('ready');
+    } catch (error) {
+      this.locationStatus.set('error');
+      this.locationError.set(error instanceof Error
+        ? error.message
+        : 'Impossible de récupérer le nom de la ville.');
+    }
   }
 
   sectionTotal(key: string): number {
@@ -103,15 +226,4 @@ export class AdminDashboardComponent {
     URL.revokeObjectURL(url);
   }
 
-  private smoothPath(points: DashboardActivityPoint[]): string {
-    if (!points.length) {
-      return '';
-    }
-    const [first, ...rest] = points;
-    return rest.reduce((path, point, index) => {
-      const previous = points[index];
-      const middleX = (previous.x + point.x) / 2;
-      return `${path} Q ${middleX} ${previous.y + 20}, ${point.x} ${point.y + 20}`;
-    }, `M ${first.x} ${first.y + 20}`);
-  }
 }

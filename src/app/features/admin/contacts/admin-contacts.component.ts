@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
-import { API_ROUTES } from '../../../core/constants/api-routes';
+import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-routes';
+import { apiErrorMessage } from '../../../core/utils/api-error';
+import { shouldMoveContactToInProgress } from './contact-status';
 
 const config: AdminResourceConfig = {
   title: 'Contacts',
@@ -56,7 +59,32 @@ const config: AdminResourceConfig = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminContactsComponent extends AdminResourceBase {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly transitionAttempted = new Set<string>();
+
+  constructor() {
+    super();
+    effect(() => this.moveExpiredNewContacts(this.rows()));
+  }
+
   viewRow(row: any): void {
     this.router.navigate(['/dashboard/contacts', String(row.id ?? row._id)]);
+  }
+
+  private moveExpiredNewContacts(rows: Record<string, unknown>[]): void {
+    for (const row of rows) {
+      const id = this.rowId(row);
+      if (!id || this.transitionAttempted.has(id) || !shouldMoveContactToInProgress(row)) continue;
+
+      this.transitionAttempted.add(id);
+      this.api.patch<unknown>(adminDynamicRoutes.contactStatus(encodeURIComponent(id)), { status: 'IN_PROGRESS' })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: () => this.load(true),
+          error: (error: unknown) => this.notification.error(
+            apiErrorMessage(error, `Impossible de passer le contact ${id} en cours.`)
+          )
+        });
+    }
   }
 }

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, i
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, AuthUser } from '../../../core/auth/services/auth.service';
 import { normalizeRole } from '../../../features/admin/admin-navigation';
-import { environment } from '../../../../environments/environment';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 
 const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super administrateur',
@@ -27,10 +27,7 @@ export class TopBarComponent {
 
   readonly currentCategory = input<string | null>(null);
   readonly sidebarCollapsed = input(false);
-  readonly notificationsOpen = input(false);
-  readonly hasUnseenNotifications = input(false);
   readonly toggleSidebar = output<void>();
-  readonly toggleNotifications = output<void>();
 
   readonly currentUser$ = this.authService.currentUser$;
   readonly accountMenuOpen = signal(false);
@@ -50,8 +47,7 @@ export class TopBarComponent {
   }
 
   avatarSource(value: string): string {
-    if (/^https?:\/\//i.test(value)) return value;
-    return new URL(value.startsWith('/') ? value : `/${value}`, environment.apiUrl).toString();
+    return resolveMediaUrl(value);
   }
 
   toggleAccountMenu(): void {

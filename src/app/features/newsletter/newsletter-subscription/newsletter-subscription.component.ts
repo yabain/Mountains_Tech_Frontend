@@ -2,8 +2,14 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/http/api.service';
+import { apiErrorMessage } from '../../../core/utils/api-error';
 import { inject } from '@angular/core';
 
+/**
+ * Page d'abonnement à la newsletter.
+ * Utilise des signals Angular pour gérer l'état (soumission, chargement, erreur).
+ * Valide l'email et le consentement avant d'envoyer la requête.
+ */
 @Component({
   selector: 'app-newsletter-subscription',
   standalone: true,
@@ -15,17 +21,32 @@ import { inject } from '@angular/core';
 export class NewsletterSubscriptionComponent {
   private readonly api = inject(ApiService);
   readonly submitted = signal(false);
+  readonly submitting = signal(false);
+  readonly error = signal('');
   readonly form = { email: '', firstName: '', consent: false };
 
   subscribe(): void {
-    if (!this.form.email || !this.form.consent) return;
+    if (this.submitting() || this.submitted()) return;
+    this.error.set('');
+    if (!this.form.email.trim() || !this.form.consent) {
+      this.error.set('Renseignez une adresse e-mail et acceptez de recevoir la newsletter.');
+      return;
+    }
+
+    this.submitting.set(true);
     this.api.post('/public/newsletter/subscriptions', {
-      email: this.form.email,
-      firstName: this.form.firstName || undefined,
+      email: this.form.email.trim(),
+      firstName: this.form.firstName.trim() || undefined,
       consent: this.form.consent
     }).subscribe({
-      next: () => this.submitted.set(true),
-      error: () => this.submitted.set(true) // message de succès même sur erreur temporaire
+      next: () => {
+        this.submitting.set(false);
+        this.submitted.set(true);
+      },
+      error: (error: unknown) => {
+        this.submitting.set(false);
+        this.error.set(apiErrorMessage(error, 'Impossible de traiter votre inscription. Veuillez réessayer.'));
+      }
     });
   }
 }

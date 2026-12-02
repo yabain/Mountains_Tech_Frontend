@@ -1,0 +1,48 @@
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin card-base {
+  border: 1px solid var(--adm-border, var(--color-gray-200));
+  border-radius: var(--mt-radius-lg);
+  background: var(--adm-card, var(--mt-white));
+  box-shadow: var(--mt-shadow-sm);
+}
+
+@mixin hover-lift($distance: -4px) {
+  transition: transform var(--mt-transition-base), box-shadow var(--mt-transition-base);
+
+  &:hover {
+    transform: translateY($distance);
+  }
+}
+
+@mixin status-badge {
+  display: inline-block;
+  border-radius: var(--mt-radius-pill);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: capitalize;
+}
+
+@mixin truncate-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}

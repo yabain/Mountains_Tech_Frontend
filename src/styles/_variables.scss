@@ -1,0 +1,32 @@
+:root {
+  --mt-primary: var(--color-primary);
+  --mt-secondary: var(--color-secondary);
+  --mt-accent: var(--color-accent);
+  --mt-white: var(--color-white);
+  --mt-black: var(--color-black);
+  --mt-success: var(--color-success);
+  --mt-warning: var(--color-warning);
+  --mt-danger: var(--color-danger);
+  --mt-info: var(--color-info);
+
+  --mt-spacing-xs: 0.25rem;
+  --mt-spacing-sm: 0.5rem;
+  --mt-spacing-md: 1rem;
+  --mt-spacing-lg: 1.5rem;
+  --mt-spacing-xl: 2rem;
+  --mt-spacing-2xl: 3rem;
+
+  --mt-radius-sm: 0.25rem;
+  --mt-radius-md: 0.5rem;
+  --mt-radius-lg: 0.75rem;
+  --mt-radius-xl: 1rem;
+  --mt-radius-pill: 999px;
+
+  --mt-transition-fast: 150ms ease;
+  --mt-transition-base: 220ms ease;
+  --mt-transition-reveal: 420ms cubic-bezier(0.2, 0.65, 0.3, 1);
+
+  --mt-shadow-sm: 0 2px 8px rgba(24, 39, 75, 0.08);
+  --mt-shadow-md: 0 10px 28px rgba(24, 39, 75, 0.14);
+  --mt-shadow-lg: 0 16px 40px rgba(24, 39, 75, 0.18);
+}

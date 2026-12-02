@@ -112,11 +112,11 @@
   background: #fff;
 
   img {
-    width: 92px;
-    height: 68px;
+    width: 144px;
+    height: 100px;
     border-radius: 7px;
     background: #eef3f7;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   span {

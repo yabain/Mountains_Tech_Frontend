@@ -11,7 +11,7 @@
     <!-- Left: Stepper + Hackathon Info -->
     <aside class="sr__aside">
       <a class="sr__brand" routerLink="/" aria-label="Mountains Tech - accueil">
-        <img class="sr__logo" src="/logoMountainsTech/Logo.png" alt="Mountains Tech" />
+        <img class="sr__logo" src="/logoMountainsTech/logo.png" alt="Mountains Tech" />
       </a>
       <div class="sr__intro">
         <h1>Créer votre inscription</h1>
@@ -139,7 +139,7 @@
         <p class="sr__empty-members" *ngIf="members.length === 0">Aucun membre ajouté pour l'instant</p>
 
         <div class="sr__add-member-form">
-          <p class="sr__section-label" style="margin-top:0">AJOUTER UN MEMBRE</p>
+          <p class="sr__section-label mt-0">AJOUTER UN MEMBRE</p>
           <div class="sr__row">
             <div class="sr__field">
               <input class="sr__input sr__input--plain" type="text" [(ngModel)]="newMember.firstName" placeholder="Prénom" />
@@ -237,7 +237,7 @@
 
   <section class="sr__error" *ngIf="!loadingHackathon && !hackathon" role="alert">
     <a class="sr__brand" routerLink="/" aria-label="Mountains Tech - accueil">
-      <img class="sr__logo" src="/logoMountainsTech/Logo.png" alt="Mountains Tech" />
+      <img class="sr__logo" src="/logoMountainsTech/logo.png" alt="Mountains Tech" />
     </a>
     <h1>Hackathon indisponible</h1>
     <p>{{ hackathonLoadError }}</p>

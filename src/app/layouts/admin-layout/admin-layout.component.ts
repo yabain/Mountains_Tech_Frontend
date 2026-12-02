@@ -5,16 +5,20 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { AuthService } from '../../core/auth/services/auth.service';
-import { AdminNotificationsComponent } from '../../features/admin/notifications/admin-notifications.component';
 import { ADMIN_NAV_ITEMS, AdminNavItem, AdminRole, ROLE_PERMISSIONS, normalizeRole } from '../../features/admin/admin-navigation';
 import { AdminSidebarCountsService } from '../../features/admin/admin-sidebar-counts.service';
-import { DashboardDataService } from '../../features/admin/dashboard/dashboard-data.service';
 import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
 
+/**
+ * Layout principal de l'espace d'administration.
+ * Gère la sidebar (ouverture, réduction, scroll), le fil d'Ariane,
+ * le menu de compte et la prévisualisation des rôles.
+ * L'état réduit de la sidebar est persisté dans localStorage.
+ */
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet, AlertComponent, AdminNotificationsComponent, TopBarComponent],
+  imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet, AlertComponent, TopBarComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,10 +27,10 @@ export class AdminLayoutComponent implements AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly sidebarCounts = inject(AdminSidebarCountsService);
-  readonly dashboardData = inject(DashboardDataService);
 
   @ViewChild('adminNav', { read: ElementRef }) adminNav?: ElementRef<HTMLElement>;
 
+  /** Clé localStorage pour mémoriser l'état réduit de la sidebar entre les sessions. */
   private static readonly COLLAPSE_KEY = 'mt_admin_sidebar_collapsed_v2';
 
   readonly sidebarOpen = signal(false);
@@ -34,7 +38,6 @@ export class AdminLayoutComponent implements AfterViewInit {
   readonly currentUser$ = this.authService.currentUser$;
   readonly navGroups = ['principal', 'contenu', 'communication', 'système'] as const;
   readonly previewRole = signal<AdminRole>(this.initialRole());
-  readonly notificationsOpen = signal(false);
   readonly currentCategory = signal<string | null>(null);
   readonly navHasMore = signal(false);
   readonly welcomeShown = signal(false);
@@ -55,15 +58,16 @@ export class AdminLayoutComponent implements AfterViewInit {
           .filter((item) => url === item.route || url.startsWith(`${item.route}/`))
           .sort((a, b) => b.route.length - a.route.length)[0];
         this.currentCategory.set(url.startsWith('/dashboard/profile') ? 'Mon profil' : match?.label ?? null);
-        this.notificationsOpen.set(false);
         this.refreshCurrentRouteCount();
       });
   }
 
+  /** Retourne les items de navigation appartenant à un groupe donné. */
   navForGroup(group: AdminNavItem['group']): readonly AdminNavItem[] {
     return this.navItems().filter((item) => item.group === group);
   }
 
+  /** Retourne le compteur d'une section (ex: demandes en attente). null si non disponible. */
   navCount(route: string): number | null {
     return this.sidebarCounts.countForRoute(route)?.value ?? null;
   }
@@ -81,6 +85,7 @@ export class AdminLayoutComponent implements AfterViewInit {
     return this.sidebarCounts.labelForRoute(route);
   }
 
+  /** Rafraîchit le compteur si on clique sur la route déjà active, puis ferme la sidebar mobile. */
   onNavItemClick(route: string): void {
     if (this.router.url === route) {
       this.sidebarCounts.refreshForRoute(route);
@@ -88,6 +93,7 @@ export class AdminLayoutComponent implements AfterViewInit {
     this.closeSidebar();
   }
 
+  /** Retourne le libellé affiché au-dessus de chaque groupe de navigation. */
   groupLabel(group: AdminNavItem['group']): string {
     switch (group) {
       case 'principal': return 'Principal';
@@ -101,10 +107,12 @@ export class AdminLayoutComponent implements AfterViewInit {
     this.updateNavFade();
   }
 
+  /** Bascule l'ouverture de la sidebar sur mobile. */
   toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
   }
 
+  /** Sur mobile : ouvre/ferme la sidebar. Sur desktop : réduit/étend la sidebar. */
   toggleNavigation(): void {
     if (window.matchMedia('(max-width: 768px)').matches) {
       this.toggleSidebar();
@@ -118,6 +126,7 @@ export class AdminLayoutComponent implements AfterViewInit {
     this.sidebarOpen.set(false);
   }
 
+  /** Réduit ou étend la sidebar sur desktop et persiste le choix dans localStorage. */
   toggleCollapsed(): void {
     if (window.matchMedia('(max-width: 768px)').matches) {
       this.sidebarOpen.set(false);
@@ -128,10 +137,6 @@ export class AdminLayoutComponent implements AfterViewInit {
       localStorage.setItem(AdminLayoutComponent.COLLAPSE_KEY, next ? '1' : '0');
       return next;
     });
-  }
-
-  toggleNotifications(): void {
-    this.notificationsOpen.update((open) => !open);
   }
 
   logout(): void {
@@ -146,6 +151,7 @@ export class AdminLayoutComponent implements AfterViewInit {
     this.updateNavFade();
   }
 
+  /** Met à jour le signal navHasMore selon si la nav est scrollable vers le bas. */
   private updateNavFade(): void {
     const nav = this.adminNav?.nativeElement;
     if (!nav) {
@@ -155,10 +161,12 @@ export class AdminLayoutComponent implements AfterViewInit {
     this.navHasMore.set(hasMore);
   }
 
+  /** Lit l'état réduit depuis localStorage (réduit par défaut si clé absente). */
   private loadCollapsed(): boolean {
     return localStorage.getItem(AdminLayoutComponent.COLLAPSE_KEY) !== '0';
   }
 
+  /** Rafraîchit le compteur de la section correspondant à l'URL courante. */
   private refreshCurrentRouteCount(): void {
     const url = this.router.url;
     const item = ADMIN_NAV_ITEMS.find((candidate) => url === candidate.route);
@@ -167,6 +175,7 @@ export class AdminLayoutComponent implements AfterViewInit {
     }
   }
 
+  /** Détermine le rôle initial pour la prévisualisation (rôle réel ou SUPER_ADMIN par défaut). */
   private initialRole(): AdminRole {
     return normalizeRole(this.authService.currentUser$.value?.role ?? '') ?? 'SUPER_ADMIN';
   }

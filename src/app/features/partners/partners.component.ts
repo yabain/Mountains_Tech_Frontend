@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 
 import { API_ROUTES } from '../../core/constants/api-routes';
 import { ApiService } from '../../core/http/api.service';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ApiResponse } from '../../core/models/api-response.interface';
 import { Partner } from '../../core/models/partner.interface';
 
@@ -12,6 +13,10 @@ interface PartnerListData {
   items: Partner[];
 }
 
+/**
+ * Page listant les partenaires de l'association.
+ * Charge la liste depuis l'API et propose une recherche locale sur le nom, description et site web.
+ */
 @Component({
   selector: 'app-partners',
   standalone: true,
@@ -64,6 +69,10 @@ export class PartnersComponent implements OnInit {
 
   partnerInitial(name: string): string {
     return name.trim().charAt(0).toUpperCase();
+  }
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
   }
 
   trackByPartner(_index: number, partner: Partner): string {

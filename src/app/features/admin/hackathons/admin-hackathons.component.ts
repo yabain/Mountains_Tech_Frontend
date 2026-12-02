@@ -19,6 +19,7 @@ const config: AdminResourceConfig = {
   deletable: true,
   createRoute: '/dashboard/hackathons/new',
   editorRoute: '/dashboard/hackathons',
+  detailRoute: '/hackathons/:slug',
   rowActions: [
     {
       kind: 'registrations',
@@ -29,17 +30,18 @@ const config: AdminResourceConfig = {
     { kind: 'edit', label: 'Modifier', icon: 'bi-pencil' },
     {
       kind: 'status',
-      label: 'Archiver',
-      icon: 'bi-archive',
-      status: 'ARCHIVED',
-      hideForStatuses: ['ARCHIVED']
+      label: 'Publier',
+      icon: 'bi-globe2',
+      status: 'PUBLISHED',
+      hideForStatuses: ['PUBLISHED', 'ARCHIVED']
     },
+    { kind: 'status', label: 'Archiver', icon: 'bi-archive', status: 'ARCHIVED', hideForStatuses: ['ARCHIVED'] },
+    { kind: 'status', label: 'Restaurer en brouillon', icon: 'bi-arrow-counterclockwise', status: 'DRAFT', showWhenField: 'status', showWhenValue: 'ARCHIVED' },
     { kind: 'delete', label: 'Supprimer', icon: 'bi-trash', tone: 'danger' }
   ],
   columns: [
     { key: 'title', label: 'Titre' },
     { key: 'startDate', label: 'Debut', type: 'date' },
-    { key: 'status', label: 'Statut', type: 'status' },
     { key: 'createdAt', label: 'Créé le', type: 'date' }
   ],
   fields: [
@@ -53,8 +55,7 @@ const config: AdminResourceConfig = {
     { key: 'maxTeamSize', label: 'Taille max equipe', type: 'number' },
     { key: 'minTeamSize', label: 'Taille min equipe', type: 'number' },
     { key: 'themes', label: 'Themes', type: 'tags' },
-    { key: 'prizes', label: 'Prix', type: 'tags' },
-    { key: 'status', label: 'Statut', type: 'select', options: ['DRAFT', 'PUBLISHED', 'ARCHIVED'] }
+    { key: 'prizes', label: 'Prix', type: 'tags' }
   ]
 };
 

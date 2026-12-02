@@ -5,9 +5,15 @@ import { finalize } from 'rxjs';
 
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../../core/models/event.interface';
 
+/**
+ * Page listant tous les événements publics.
+ * Charge la liste depuis l'API au démarrage et propose un filtre de recherche local
+ * (titre, résumé, catégorie, lieu) sans requête supplémentaire.
+ */
 @Component({
   selector: 'app-event-list',
   standalone: true,
@@ -21,6 +27,10 @@ export class EventListComponent implements OnInit {
   searchTerm = '';
   isLoading = true;
   hasError = false;
+
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
+  }
 
   constructor(
     private api: ApiService,

@@ -4,8 +4,14 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LoadingService } from '../../services/loading.service';
 
+/**
+ * Intercepteur HTTP qui pilote l'état de chargement global.
+ * Utilise un compteur pour gérer les requêtes simultanées :
+ * show() au démarrage de la première, hide() à la fin de la dernière.
+ */
 @Injectable()
 export class LoadingInterceptor implements HttpInterceptor {
+  /** Nombre de requêtes HTTP actuellement en cours. */
   private activeRequests = 0;
 
   constructor(private loadingService: LoadingService) {}

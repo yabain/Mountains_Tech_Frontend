@@ -1,7 +1,9 @@
+// Hôte en bloc
 :host {
   display: block;
 }
 
+// Page entière — fond image fixe avec overlay sombre
 .detail-page {
   min-height: 100vh;
   padding: clamp(1.25rem, 4vw, 3.5rem) 1rem;
@@ -10,6 +12,7 @@
     url('/heroBg.jpg') center / cover fixed;
 }
 
+// Feuille de contenu — fond blanc, grille 2 colonnes
 .detail-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 270px;
@@ -21,6 +24,7 @@
   background: #fff;
 }
 
+// Colonne principale — article
 .detail-main {
   min-width: 0;
   color: #263642;
@@ -37,6 +41,7 @@
   }
 }
 
+// Fil d'Ariane
 .breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -54,6 +59,7 @@
   }
 }
 
+// Catégorie de l'activité
 .article-category {
   margin: 1.5rem 0 0;
   color: #337c37;
@@ -61,6 +67,7 @@
   font-weight: 700;
 }
 
+// Métadonnées (auteur, date, durée…)
 .article-meta {
   display: flex;
   flex-wrap: wrap;
@@ -76,6 +83,7 @@
   }
 }
 
+// Image de couverture — hauteur max pour ne pas écraser le texte
 .article-cover {
   display: block;
   width: 100%;
@@ -84,6 +92,7 @@
   object-fit: cover;
 }
 
+// Corps de l'article — HTML riche ou texte brut
 .article-body {
   color: #34434e;
   font-size: 0.96rem;
@@ -104,16 +113,19 @@
   }
 }
 
+// Texte brut — préserve les sauts de ligne
 .article-body--plain {
   white-space: pre-wrap;
 }
 
+// Sidebar — séparée par une ligne gauche
 .detail-sidebar {
   min-width: 0;
   padding-left: clamp(1rem, 2vw, 1.75rem);
   border-left: 1px solid #e6eaed;
 }
 
+// Section de la sidebar
 .sidebar-section {
   padding-bottom: 1.25rem;
 
@@ -125,6 +137,7 @@
   }
 }
 
+// Section de partage — icônes réseaux sociaux
 .share-section {
   display: flex;
   align-items: center;
@@ -155,6 +168,7 @@
   }
 }
 
+// Articles connexes
 .more-news {
   padding-top: 1.25rem;
 
@@ -163,6 +177,7 @@
   }
 }
 
+// Carte d'article connexe — image + titre
 .related-article {
   display: flex;
   flex-direction: column;
@@ -202,6 +217,7 @@
   text-transform: uppercase;
 }
 
+// Message d'état de la sidebar (chargement articles connexes)
 .related-state {
   color: #65747e;
   font-size: 0.84rem;
@@ -212,6 +228,7 @@
   color: #a62f2f;
 }
 
+// État de la page entière (erreur, non trouvé)
 .detail-page--state {
   display: grid;
   place-items: center;
@@ -233,6 +250,7 @@
   }
 }
 
+// Mobile — grille 1 colonne, background-attachment scroll (perf)
 @media (max-width: 760px) {
   .detail-page {
     background-attachment: scroll;
@@ -248,6 +266,7 @@
     border-left: 0;
   }
 
+  // Articles connexes en grille image + texte côte à côte
   .related-article {
     display: grid;
     grid-template-columns: 110px minmax(0, 1fr);

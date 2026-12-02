@@ -19,9 +19,16 @@ const config: AdminResourceConfig = {
   deletable: true,
   createRoute: '/dashboard/projects/new',
   editorRoute: '/dashboard/projects',
+  detailRoute: '/projets/:slug',
+  rowActions: [
+    { kind: 'edit', label: 'Modifier', icon: 'bi-pencil' },
+    { kind: 'status', label: 'Publier', icon: 'bi-globe2', status: 'PUBLISHED', hideForStatuses: ['PUBLISHED', 'ARCHIVED'] },
+    { kind: 'status', label: 'Archiver', icon: 'bi-archive', status: 'ARCHIVED', hideForStatuses: ['ARCHIVED'] },
+    { kind: 'status', label: 'Restaurer en brouillon', icon: 'bi-arrow-counterclockwise', status: 'DRAFT', showWhenField: 'status', showWhenValue: 'ARCHIVED' },
+    { kind: 'delete', label: 'Supprimer', icon: 'bi-trash', tone: 'danger' }
+  ],
   columns: [
     { key: 'title', label: 'Titre' },
-    { key: 'status', label: 'Statut', type: 'status' },
     { key: 'createdAt', label: 'Créé le', type: 'date' }
   ],
   fields: [
@@ -32,8 +39,7 @@ const config: AdminResourceConfig = {
     { key: 'startDate', label: 'Debut', type: 'date' },
     { key: 'endDate', label: 'Fin', type: 'date' },
     { key: 'partners', label: 'Partenaires (IDs membres)', type: 'tags', placeholder: 'IDs séparés par des virgules' },
-    { key: 'tags', label: 'Tags', type: 'tags' },
-    { key: 'status', label: 'Statut', type: 'select', options: ['DRAFT', 'PUBLISHED', 'ARCHIVED'] }
+    { key: 'tags', label: 'Tags', type: 'tags' }
   ]
 };
 

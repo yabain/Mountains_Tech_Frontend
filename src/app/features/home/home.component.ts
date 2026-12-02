@@ -1,15 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  animate,
-  query,
-  stagger,
-  state,
-  style,
-  transition,
-  trigger
-} from '@angular/animations';
-import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -23,17 +14,26 @@ import { BehaviorSubject, finalize } from 'rxjs';
 
 import { API_ROUTES } from '../../core/constants/api-routes';
 import { ApiService } from '../../core/http/api.service';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ApiResponse } from '../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../core/models/event.interface';
 import { SiteData } from '../../core/models/site.model';
 import { SiteDataService } from '../../core/services/site-data.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
+import { scrollRevealAnimation } from '../../core/animations/scroll-reveal.animation';
 
 interface PartnerLogo {
   name: string;
   src: string;
 }
 
+/**
+ * Page d'accueil du site public.
+ * Charge les données statiques (site.json) et les 3 prochains événements depuis l'API.
+ * Gère les animations de révélation au scroll via IntersectionObserver,
+ * la barre de progression de scroll, le bouton retour en haut et le formulaire newsletter.
+ * Compatible SSR : les accès à window sont protégés.
+ */
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -41,26 +41,7 @@ interface PartnerLogo {
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('scrollReveal', [
-      state('hidden, visible', style({})),
-      transition('hidden => visible', [
-        query(
-          'h1, h2, h3, p, .section-eyebrow, img, .hero__actions, .stat, .highlight__icon, .mission-card__mark, .key-figure, .activity-card__category, .project-tag, .partner-action, .partner-item, .newsletter__form, app-button, .home-action, .newsletter__contact',
-          [
-            style({ opacity: 0, transform: 'translateY(18px)' }),
-            stagger('65ms', [
-              animate(
-                '420ms cubic-bezier(0.2, 0.65, 0.3, 1)',
-                style({ opacity: 1, transform: 'translateY(0)' })
-              )
-            ])
-          ],
-          { optional: true }
-        )
-      ])
-    ])
-  ]
+  animations: [scrollRevealAnimation]
 })
 export class HomeComponent implements OnInit, OnDestroy {
   readonly siteData$ = new BehaviorSubject<SiteData | undefined>(undefined);
@@ -68,6 +49,21 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly loading = new BehaviorSubject(true);
   readonly revealedSections: Record<string, boolean> = {};
   readonly logoTrackCopies = [0, 1];
+  readonly activityImages = [
+    '/activictyImage/4A47B955802C4CBF91351C27774EEB99.jpg',
+    '/activictyImage/B367EC4ACEF20DB6D26EC8BDCDA9A0A0.jpg',
+    '/activictyImage/IMG_3846.jpg'
+  ];
+  readonly projectImages = [
+    '/projetImage/IMG_3822.jpg',
+    '/projetImage/IMG_3824.jpg',
+    '/projetImage/IMG_3843.jpg'
+  ];
+  readonly hackathonImages = [
+    '/hackatonImage/IMG_3816.jpg',
+    '/hackatonImage/IMG_3821.jpg',
+    '/hackatonImage/IMG_3823.jpg'
+  ];
   readonly partnerLogoColumns: PartnerLogo[][] = [
     [
       { name: 'Clemios', src: '/logopartenaires/clemios_logo.jpg' },
@@ -98,6 +94,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   newsletterError = '';
   private sectionObserver?: IntersectionObserver;
 
+  /** Observe les sections pour déclencher les animations au scroll. Se déconnecte après chaque intersection. */
   @ViewChild('homeContent')
   set homeContent(element: ElementRef<HTMLElement> | undefined) {
     this.sectionObserver?.disconnect();
@@ -138,6 +135,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     return !!source && /(?:^|\/)logoNavBar\.png(?:[?#].*)?$/i.test(source);
   }
 
+  mediaUrl(value?: string): string {
+    return resolveMediaUrl(value);
+  }
+
   ngOnInit(): void {
     this.siteDataService.getSiteData().subscribe((data) => {
       this.siteData$.next(data);
@@ -158,6 +159,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.updateScrollState();
   }
 
+  /** Met à jour la progression de scroll et la visibilité du bouton retour en haut. */
   private updateScrollState(): void {
     const hero = document.querySelector<HTMLElement>('.page-home .hero');
     const scrollY = window.scrollY || document.documentElement.scrollTop;
@@ -238,6 +240,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       : 'À confirmer';
   }
 
+  /** Charge les 3 prochains événements depuis l'API pour la section home. */
   private loadEvents(): void {
     this.api.get<ApiResponse<EventListData>>(API_ROUTES.public.events)
       .pipe(finalize(() => {
@@ -256,6 +259,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Parse une date ISO et retourne null si invalide. */
   private parseEventDate(value: string): Date | null {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;

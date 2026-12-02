@@ -1,7 +1,9 @@
+// Hôte en bloc
 :host {
   display: block;
 }
 
+// Page entière — fond clair avec grille subtile
 .detail-page {
   min-height: 100vh;
   color: #233746;
@@ -12,6 +14,7 @@
   background-size: 42px 42px;
 }
 
+// Hero — image de couverture avec overlay dégradé
 .detail-hero {
   position: relative;
   display: flex;
@@ -24,6 +27,7 @@
   background-size: cover;
   isolation: isolate;
 
+  // Overlay sombre pour lisibilité du texte
   &::before {
     position: absolute;
     z-index: -1;
@@ -45,6 +49,7 @@
   }
 }
 
+// Fil d'Ariane — liens blancs semi-transparents
 .breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -63,6 +68,7 @@
   }
 }
 
+// Résumé court sous le titre
 .hero-excerpt {
   max-width: 850px;
   margin: 1rem 0 1.5rem;
@@ -71,6 +77,7 @@
   line-height: 1.6;
 }
 
+// Actions hero — bouton + infos pratiques
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -78,6 +85,7 @@
   gap: 1.5rem 2rem;
 }
 
+// Bouton CTA principal
 .btn-primary {
   display: inline-flex;
   min-height: 2.8rem;
@@ -99,17 +107,20 @@
   }
 }
 
+// Mention "Entrée libre"
 .free-entry {
   color: #cce8f7;
   font-weight: 700;
 }
 
+// Grille de métadonnées (date, lieu, places…)
 .event-meta-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem 1.5rem;
 }
 
+// Élément de métadonnée avec icône
 .detail-meta {
   display: flex;
   align-items: center;
@@ -128,12 +139,14 @@
   }
 }
 
+// Zone de contenu principal — centré, padding vertical
 .detail-content {
   width: min(100% - 2rem, 1140px);
   margin: 0 auto;
   padding: 3rem 0 4rem;
 }
 
+// Grille 2 colonnes : contenu principal + sidebar
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -141,6 +154,7 @@
   gap: clamp(2rem, 5vw, 4rem);
 }
 
+// Colonne principale
 .detail-main {
   min-width: 0;
 
@@ -162,6 +176,7 @@
     }
   }
 
+  // Contenu HTML riche injecté via SafeHtml
   .prose {
     overflow-wrap: anywhere;
 
@@ -175,6 +190,7 @@
     }
   }
 
+  // Bloc partenaire avec logo
   .partner-info {
     display: flex;
     align-items: center;
@@ -201,12 +217,14 @@
   }
 }
 
+// Colonne latérale — cartes empilées
 .detail-sidebar {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
+// Carte générique de la sidebar
 .sidebar-card {
   padding: 1.25rem;
   border: 1px solid #d5e5ee;
@@ -220,10 +238,12 @@
   }
 }
 
+// Carte infos pratiques — bordure plus marquée
 .practical-info {
   border-color: #c8dfed;
 }
 
+// Kicker de section (surtitre en majuscules)
 .sidebar-kicker {
   margin: 0 0 0.35rem;
   color: var(--color-primary-600, #00447e);
@@ -233,6 +253,7 @@
   text-transform: uppercase;
 }
 
+// Liste d'informations avec icône à gauche
 .info-list {
   display: flex;
   flex-direction: column;
@@ -264,6 +285,7 @@
   }
 }
 
+// Icône carrée colorée à gauche de chaque info
 .info-icon {
   display: grid;
   width: 1.6rem;
@@ -279,6 +301,7 @@
   margin-bottom: 0.85rem;
 }
 
+// Bouton de partage — pleine largeur, inversé au survol
 .share-button {
   display: flex;
   width: 100%;
@@ -299,6 +322,7 @@
   }
 }
 
+// Confirmation de copie du lien
 .copy-feedback {
   min-height: 1.25rem;
   margin: 0.45rem 0 0;
@@ -306,6 +330,7 @@
   font-size: 0.78rem;
 }
 
+// Lien retour vers la liste
 .btn-back {
   align-self: flex-start;
   color: var(--color-primary-600, #00447e);
@@ -318,6 +343,7 @@
   }
 }
 
+// Message d'état (chargement, erreur, non trouvé)
 .state-message {
   width: min(100% - 2rem, 1140px);
   margin: 0 auto;
@@ -338,6 +364,7 @@
   }
 }
 
+// Tablette — sidebar plus étroite
 @media (max-width: 900px) {
   .detail-grid {
     grid-template-columns: minmax(0, 1fr) 260px;
@@ -345,6 +372,7 @@
   }
 }
 
+// Mobile — hero réduit, grille 1 colonne
 @media (max-width: 700px) {
   .detail-hero {
     min-height: 360px;

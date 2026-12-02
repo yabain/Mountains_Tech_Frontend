@@ -1,6 +1,8 @@
+// Page de détail membre — structure hero + grille contenu/sidebar
 .detail-page {
   min-height: 100vh;
 
+  // Hero — image de couverture avec overlay dégradé bas
   .detail-hero {
     position: relative;
     min-height: 40vh;
@@ -11,6 +13,7 @@
     background-position: center;
     background-color: var(--color-primary-100);
 
+    // Overlay sombre pour lisibilité du texte
     &::before {
       content: '';
       position: absolute;
@@ -18,6 +21,7 @@
       background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);
     }
 
+    // Contenu positionné au-dessus de l'overlay
     .detail-hero__overlay {
       position: relative;
       z-index: 1;
@@ -26,6 +30,7 @@
       padding-bottom: 2rem;
     }
 
+    // Fil d'Ariane
     .breadcrumb {
       display: flex;
       flex-wrap: wrap;
@@ -43,6 +48,7 @@
       margin-bottom: 0.5rem;
     }
 
+    // Rôle ou statut du membre
     .detail-meta {
       font-size: 1.25rem;
       opacity: 0.9;
@@ -50,9 +56,11 @@
     }
   }
 
+  // Zone de contenu — padding vertical
   .detail-content {
     padding: 3rem 0;
 
+    // Grille 1 colonne par défaut, 2 colonnes sur desktop
     .detail-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -64,10 +72,12 @@
     }
   }
 
+  // Colonne principale
   .detail-main {
     .detail-section {
       margin-bottom: 2.5rem;
 
+      // Titre de section avec soulignement primaire
       h2 {
         font-size: 1.5rem;
         color: var(--color-gray-900);
@@ -78,12 +88,14 @@
       }
     }
 
+    // Contenu HTML riche
     .prose {
       line-height: 1.8;
       color: var(--color-gray-700);
       white-space: pre-wrap;
     }
 
+    // Liste de contacts — grille label/valeur
     .contact-list {
       display: grid;
       grid-template-columns: max-content 1fr;
@@ -96,6 +108,7 @@
       a:hover { color: var(--color-primary-800); }
     }
 
+    // Tags de compétences ou secteurs
     .tags {
       display: flex;
       flex-wrap: wrap;
@@ -112,6 +125,7 @@
     }
   }
 
+  // Sidebar — sticky sur desktop
   .detail-sidebar {
     display: flex;
     flex-direction: column;
@@ -124,6 +138,7 @@
     }
   }
 
+  // Carte de la sidebar — fond gris clair
   .sidebar-card {
     background: var(--color-gray-50);
     border: 1px solid var(--color-gray-200);
@@ -139,6 +154,7 @@
       border-bottom: 1px solid var(--color-gray-200);
     }
 
+    // Liste d'infos — grille label/valeur compacte
     .info-list {
       display: grid;
       grid-template-columns: max-content 1fr;
@@ -150,6 +166,7 @@
     }
   }
 
+  // Lien retour vers la liste
   .btn-back {
     display: inline-flex;
     align-items: center;
@@ -162,6 +179,7 @@
     &:hover { color: var(--color-primary-800); }
   }
 
+  // Badge de statut du membre (approuvé, en attente, suspendu…)
   .status-badge {
     display: inline-block;
     padding: 0.375rem 1rem;
@@ -176,6 +194,7 @@
     &.status-badge--neutral { background: var(--color-gray-200); color: var(--color-gray-700); }
   }
 
+  // Message d'état (chargement, erreur, non trouvé)
   .state-message {
     text-align: center;
     padding: 4rem 1rem;
