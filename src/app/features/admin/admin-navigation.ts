@@ -45,8 +45,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
   ADMIN: ['dashboard', 'users', 'member-applications', 'settings', 'media', 'members', 'contacts', 'events', 'activities', 'projects', 'hackathons', 'partners', 'newsletter', 'announcements'],
   // EDITOR : gestion du contenu uniquement
   EDITOR: ['activities', 'events', 'projects', 'hackathons', 'media', 'settings'],
-  // COMMUNICATION : gestion des contacts et des communications
-  COMMUNICATION: ['announcements', 'newsletter', 'contacts', 'media', 'settings']
+  // COMMUNICATION : accès aux outils de communication autorisés par l'API
+  COMMUNICATION: ['announcements', 'newsletter', 'media', 'settings']
 };
 
 export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [

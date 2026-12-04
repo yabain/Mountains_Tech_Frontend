@@ -8,7 +8,7 @@ import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DashboardDataService } from '../../dashboard/dashboard-data.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
-import { shouldMoveContactToInProgress } from '../contact-status';
+import { availableContactTransitions, ContactWorkflowStatus } from '../contact-status';
 
 type ContactRecord = Record<string, unknown>;
 
@@ -33,7 +33,6 @@ export class AdminContactDetailComponent {
   readonly error = signal('');
   readonly contact = signal<ContactRecord | null>(null);
   readonly contactId = this.route.snapshot.paramMap.get('id') ?? '';
-  private transitionAttempted = false;
 
   constructor() {
     if (!this.contactId) {
@@ -58,6 +57,10 @@ export class AdminContactDetailComponent {
 
   get canToggleRead(): boolean {
     return !!this.contact();
+  }
+
+  get availableTransitions(): ContactWorkflowStatus[] {
+    return availableContactTransitions(this.status);
   }
 
   get statusLabel(): string {
@@ -90,6 +93,7 @@ export class AdminContactDetailComponent {
               ? updated?.['readAt'] ?? new Date().toISOString()
               : null
           }));
+          this.dashboardData.invalidate();
           this.busy.set(false);
           this.notification.success(nextIsRead ? 'Message marqué comme lu.' : 'Message marqué comme non lu.');
         },
@@ -100,20 +104,29 @@ export class AdminContactDetailComponent {
       });
   }
 
-  deleteContact(): void {
-    if (this.busy() || !this.contactId) return;
-    if (!confirm('Supprimer définitivement ce message ?')) return;
+  updateStatus(status: ContactWorkflowStatus): void {
+    if (this.busy() || !this.contactId || !this.availableTransitions.includes(status)) return;
     this.busy.set(true);
-    this.api.delete<unknown>(`${API_ROUTES.admin.contacts}/${encodeURIComponent(this.contactId)}`)
+    this.api.patch<unknown>(
+      adminDynamicRoutes.contactStatus(encodeURIComponent(this.contactId)),
+      { status }
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.notification.success('Le message a été supprimé.');
-          void this.router.navigate(['/dashboard/contacts']);
-        },
-        error: () => {
+        next: (response) => {
+          const updated = this.unwrap(response);
+          this.contact.update((current) => ({
+            ...(current ?? {}),
+            ...(updated ?? {}),
+            status
+          }));
+          this.dashboardData.invalidate();
           this.busy.set(false);
-          this.error.set('Impossible de supprimer ce message.');
+          this.notification.success('Statut du message mis à jour.');
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.notification.error(apiErrorMessage(error, 'Impossible de modifier le statut du message.'));
         }
       });
   }
@@ -145,7 +158,6 @@ export class AdminContactDetailComponent {
           } else {
             this.contact.set(record);
             this.dashboardData.invalidate();
-            this.moveExpiredContactToInProgress(record);
           }
           this.loading.set(false);
         },
@@ -153,29 +165,6 @@ export class AdminContactDetailComponent {
           this.error.set('Impossible de charger ce message.');
           this.loading.set(false);
         }
-      });
-  }
-
-  private moveExpiredContactToInProgress(contact: ContactRecord): void {
-    if (this.transitionAttempted || !shouldMoveContactToInProgress(contact)) return;
-    this.transitionAttempted = true;
-    this.api.patch<unknown>(
-      adminDynamicRoutes.contactStatus(encodeURIComponent(this.contactId)),
-      { status: 'IN_PROGRESS' }
-    )
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          const updated = this.unwrap(response);
-          this.contact.update((current) => ({
-            ...(current ?? {}),
-            ...(updated ?? {}),
-            status: 'IN_PROGRESS'
-          }));
-        },
-        error: (error: unknown) => this.notification.error(
-          apiErrorMessage(error, 'Impossible de passer ce contact en cours après 12 heures.')
-        )
       });
   }
 

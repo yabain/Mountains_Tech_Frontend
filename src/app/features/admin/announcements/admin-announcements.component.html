@@ -14,43 +14,12 @@
     </div>
   </header>
 
-  <div class="announcement-stats" role="group" aria-label="Filtrer les annonces par statut">
-    <button class="announcement-stat announcement-stat--total" type="button" [class.is-selected]="!selectedStatus()" (click)="setStatusFilter('')">
-      <strong>{{ announcementStats().total }}</strong><span>Total</span>
-    </button>
-    <button class="announcement-stat announcement-stat--draft" type="button" [class.is-selected]="selectedStatus() === 'DRAFT'" (click)="setStatusFilter('DRAFT')">
-      <strong>{{ announcementStats().drafts }}</strong><span>Brouillons</span>
-    </button>
-    <button class="announcement-stat announcement-stat--scheduled" type="button" [class.is-selected]="selectedStatus() === 'SCHEDULED'" (click)="setStatusFilter('SCHEDULED')">
-      <strong>{{ announcementStats().scheduled }}</strong><span>Programmées</span>
-    </button>
-    <button class="announcement-stat announcement-stat--sending" type="button" [class.is-selected]="selectedStatus() === 'PROCESSING'" (click)="setStatusFilter('PROCESSING')">
-      <strong>{{ announcementStats().sending }}</strong><span>En cours</span>
-    </button>
-    <button class="announcement-stat announcement-stat--sent" type="button" [class.is-selected]="selectedStatus() === 'SENT'" (click)="setStatusFilter('SENT')">
-      <strong>{{ announcementStats().sent }}</strong><span>Envoyées</span>
-    </button>
-    <button class="announcement-stat announcement-stat--failed" type="button" [class.is-selected]="selectedStatus() === 'FAILED'" (click)="setStatusFilter('FAILED')">
-      <strong>{{ announcementStats().failed }}</strong><span>Échecs</span>
-    </button>
-  </div>
-
   @if (loading()) {
     <div class="admin-state">Chargement des annonces...</div>
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {
-    <div class="announcements-toolbar" [class.is-reloading]="reloading()">
-      <label class="announcement-search">
-        <i class="bi bi-search" aria-hidden="true"></i>
-        <input type="search" [value]="search()" (input)="onSearchChange($any($event.target).value)" placeholder="Rechercher par sujet..." aria-label="Rechercher une annonce" />
-      </label>
-      <select class="announcement-filter" [value]="selectedStatus()" (change)="onStatusFilterChange($any($event.target).value)" aria-label="Filtrer par statut">
-        <option value="">Tous les statuts</option>
-        @for (status of statusOptions; track status) { <option [value]="status">{{ resourceStatusLabel(status) }}</option> }
-      </select>
-    </div>
-
+    <p class="announcements-total">{{ total() }} campagne(s) au total</p>
     <div class="announcements-table-card">
       <div class="admin-table-wrap">
         <table class="admin-table announcements-table">
@@ -58,7 +27,7 @@
             <tr><th>Sujet</th><th>Canal</th><th>Destinataires</th><th>Statut</th><th>Progression</th><th>Date</th><th class="res-th-actions">Actions</th></tr>
           </thead>
           <tbody>
-            @for (row of visibleAnnouncements(); track rowId(row)) {
+            @for (row of rows(); track rowId(row)) {
               <tr>
                 <td class="announcement-subject">{{ row['subject'] ?? 'Sans sujet' }}</td>
                 <td><span class="announcement-channel"><i class="bi bi-envelope" aria-hidden="true"></i>E-mail</span></td>

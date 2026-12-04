@@ -131,14 +131,16 @@
         <section class="sidebar-card recipient-count">
           <h3>Destinataires estimés</h3>
           <div class="count-display">
-            <span class="count">{{ recipientCount }}</span>
-            <span class="label">destinataire{{ recipientCount > 1 ? 's' : '' }}</span>
+            <span class="count">{{ recipientCount ?? '—' }}</span>
+            <span class="label">destinataire{{ recipientCount === 1 ? '' : 's' }}</span>
           </div>
           <button type="button" class="btn-ghost btn-sm" (click)="countRecipients()" [disabled]="countingRecipients">
             <i class="bi bi-arrow-clockwise" [class.spinning]="countingRecipients" aria-hidden="true"></i>
             {{ countingRecipients ? 'Comptage…' : 'Recalculer' }}
           </button>
-          @if (!recipientCount) {
+          @if (recipientCountError) {
+            <p class="recipient-warning" role="alert">{{ recipientCountError }}</p>
+          } @else if (recipientCount === 0) {
             <p class="recipient-warning">Aucun abonné actif : l’envoi est désactivé.</p>
           }
         </section>
@@ -157,7 +159,7 @@
                 type="button"
                 class="btn-outline btn-lg"
                 (click)="schedule()"
-                [disabled]="saving || form.invalid || recipientCount === 0"
+                [disabled]="saving || form.invalid || recipientCount === null || recipientCount === 0"
               >
                 <i class="bi bi-calendar-event" aria-hidden="true"></i>
                 Programmer l’envoi
@@ -167,7 +169,7 @@
                 type="button"
                 class="btn-primary btn-lg"
                 (click)="sendNow()"
-                [disabled]="saving || form.invalid || recipientCount === 0"
+                [disabled]="saving || form.invalid || recipientCount === null || recipientCount === 0"
               >
                 <i class="bi bi-send" aria-hidden="true"></i>
                 {{ saving ? 'Envoi…' : 'Envoyer maintenant' }}
