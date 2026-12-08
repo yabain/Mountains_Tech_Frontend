@@ -122,7 +122,14 @@ export class AuthService {
       body,
       { withCredentials: true }
     ).pipe(
-      map((response) => this.extractToken(response) ?? null),
+      map((response) => {
+        const token = this.extractToken(response) ?? null;
+        const rotatedRefreshToken = this.extractRefreshToken(response);
+        if (token && rotatedRefreshToken) {
+          localStorage.setItem('refresh_token', rotatedRefreshToken);
+        }
+        return token;
+      }),
       tap((token) => {
         if (token) {
           localStorage.setItem('access_token', token);

@@ -69,14 +69,21 @@ export class PageTrackingService {
       const current = sessionStorage.getItem(key);
       if (current) return current;
 
-      const id = crypto.randomUUID();
+      const id = this.newId();
       sessionStorage.setItem(key, id);
       return id;
     } catch (error: unknown) {
       if (isDevMode()) {
         console.warn('Page tracking session identifier could not be persisted.', error);
       }
+      return this.newId();
+    }
+  }
+
+  private newId(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
       return crypto.randomUUID();
     }
+    return `mt-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   }
 }
