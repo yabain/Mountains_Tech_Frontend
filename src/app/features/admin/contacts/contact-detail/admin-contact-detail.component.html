@@ -51,6 +51,21 @@
 
       <footer class="editor-actions">
         <button class="editor-btn" type="button" (click)="back()">Retour</button>
+        @for (nextStatus of availableTransitions; track nextStatus) {
+          <button
+            class="editor-btn"
+            [class.editor-btn--danger]="nextStatus === 'SPAM'"
+            type="button"
+            (click)="updateStatus(nextStatus)"
+            [disabled]="busy()"
+          >
+            @switch (nextStatus) {
+              @case ('IN_PROGRESS') { Prendre en charge }
+              @case ('RESOLVED') { Résoudre }
+              @case ('SPAM') { Marquer comme indésirable }
+            }
+          </button>
+        }
         @if (canToggleRead) {
           <button
             class="editor-btn"
@@ -63,10 +78,6 @@
             {{ isUnread ? 'Marquer comme lu' : 'Marquer comme non lu' }}
           </button>
         }
-        <button class="editor-btn editor-btn--danger" type="button" (click)="deleteContact()" [disabled]="busy()">
-          <i class="bi bi-trash" aria-hidden="true"></i>
-          Supprimer
-        </button>
       </footer>
     }
   }

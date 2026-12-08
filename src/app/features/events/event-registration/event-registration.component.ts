@@ -141,7 +141,7 @@ export class EventRegistrationComponent implements OnInit {
       adminDynamicRoutes.publicEventRegistrations(this.event?.id || this.eventSlug),
       payload
     ).subscribe({
-      next: (res) => {
+      next: () => {
         this.submitting = false;
         this.notification.success('Inscription confirmée !');
         this.currentStep = 3;

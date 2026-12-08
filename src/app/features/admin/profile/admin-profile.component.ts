@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { API_ROUTES } from '../../../core/constants/api-routes';
-import { AuthService, AuthUser } from '../../../core/auth/services/auth.service';
+import { AuthService } from '../../../core/auth/services/auth.service';
 import { ApiService } from '../../../core/http/api.service';
+import { MediaUploadService } from '../../../core/services/media-upload.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { normalizeRole } from '../admin-navigation';
@@ -28,16 +29,25 @@ const ROLE_LABELS: Record<string, string> = {
 export class AdminProfileComponent {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
+  private readonly mediaUpload = inject(MediaUploadService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly user = this.auth.currentUser$.value;
   readonly firstName = signal(this.user?.firstName ?? this.namePart(0));
   readonly lastName = signal(this.user?.lastName ?? this.namePart(1));
+  readonly email = signal(this.user?.email ?? '');
   readonly avatar = signal(this.user?.avatar ?? '');
   readonly saving = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
   readonly saved = signal(false);
+
+  readonly currentPassword = signal('');
+  readonly newPassword = signal('');
+  readonly confirmPassword = signal('');
+  readonly changingPassword = signal(false);
+  readonly passwordError = signal('');
+  readonly passwordSaved = signal(false);
 
   get displayName(): string {
     return [this.firstName(), this.lastName()].filter(Boolean).join(' ') || this.user?.name || 'Utilisateur';
@@ -68,6 +78,11 @@ export class AdminProfileComponent {
       this.error.set('Saisissez votre prénom et votre nom avant d’enregistrer.');
       return;
     }
+    const email = this.email().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      this.error.set('Saisissez une adresse e-mail valide.');
+      return;
+    }
 
     const firstName = this.firstName().trim();
     const lastName = this.lastName().trim();
@@ -77,10 +92,11 @@ export class AdminProfileComponent {
 
     this.api.patch<unknown>(`${API_ROUTES.admin.users}/${encodeURIComponent(this.user.id)}`, {
       firstName,
-      lastName
+      lastName,
+      email
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.auth.updateCurrentUser({ firstName, lastName, name: `${firstName} ${lastName}` });
+        this.auth.updateCurrentUser({ firstName, lastName, email, name: `${firstName} ${lastName}` });
         this.saving.set(false);
         this.saved.set(true);
       },
@@ -89,6 +105,46 @@ export class AdminProfileComponent {
         this.error.set(apiErrorMessage(error, 'Impossible d’enregistrer les modifications du profil.'));
       }
     });
+  }
+
+  changePassword(): void {
+    if (this.changingPassword()) return;
+    this.passwordError.set('');
+    this.passwordSaved.set(false);
+
+    if (!this.currentPassword()) {
+      this.passwordError.set('Saisissez votre mot de passe actuel.');
+      return;
+    }
+    if (this.newPassword().length < 8) {
+      this.passwordError.set('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+      return;
+    }
+    if (this.newPassword() !== this.confirmPassword()) {
+      this.passwordError.set('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    if (this.newPassword() === this.currentPassword()) {
+      this.passwordError.set('Le nouveau mot de passe doit être différent de l’ancien.');
+      return;
+    }
+
+    this.changingPassword.set(true);
+    this.auth.changePassword(this.currentPassword(), this.newPassword())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.changingPassword.set(false);
+          this.currentPassword.set('');
+          this.newPassword.set('');
+          this.confirmPassword.set('');
+          this.passwordSaved.set(true);
+        },
+        error: (error: unknown) => {
+          this.changingPassword.set(false);
+          this.passwordError.set(apiErrorMessage(error, 'Impossible de modifier le mot de passe.'));
+        }
+      });
   }
 
   onAvatarSelected(event: Event): void {
@@ -134,9 +190,7 @@ export class AdminProfileComponent {
   private async convertAndUpload(file: File, input: HTMLInputElement): Promise<void> {
     try {
       const webp = await this.toWebp(file);
-      const body = new FormData();
-      body.append('file', webp);
-      this.api.post<unknown>(API_ROUTES.admin.mediaUpload, body)
+      this.mediaUpload.upload(API_ROUTES.admin.mediaUpload, webp, webp.name)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (response) => {

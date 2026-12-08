@@ -1,9 +1,7 @@
-import { AsyncPipe, } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { AuthService } from '../../core/auth/services/auth.service';
 import { ADMIN_NAV_ITEMS, AdminNavItem, AdminRole, ROLE_PERMISSIONS, normalizeRole } from '../../features/admin/admin-navigation';
 import { AdminSidebarCountsService } from '../../features/admin/admin-sidebar-counts.service';
@@ -18,7 +16,7 @@ import { TopBarComponent } from '../../shared/components/top-bar/top-bar.compone
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet, AlertComponent, TopBarComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TopBarComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -35,12 +33,10 @@ export class AdminLayoutComponent implements AfterViewInit {
 
   readonly sidebarOpen = signal(false);
   readonly sidebarCollapsed = signal(this.loadCollapsed());
-  readonly currentUser$ = this.authService.currentUser$;
   readonly navGroups = ['principal', 'contenu', 'communication', 'système'] as const;
   readonly previewRole = signal<AdminRole>(this.initialRole());
   readonly currentCategory = signal<string | null>(null);
   readonly navHasMore = signal(false);
-  readonly welcomeShown = signal(false);
 
   readonly navItems = computed(() => {
     const role = this.previewRole();
@@ -141,10 +137,6 @@ export class AdminLayoutComponent implements AfterViewInit {
 
   logout(): void {
     this.authService.logout().subscribe(() => void this.router.navigate(['/login']));
-  }
-
-  onWelcomeAutoClosed(): void {
-    this.welcomeShown.set(true);
   }
 
   ngAfterViewInit(): void {

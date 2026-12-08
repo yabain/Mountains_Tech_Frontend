@@ -147,3 +147,18 @@
     }
   }
 }
+
+.legal-consent-button {
+  margin-top: .5rem;
+  padding: .65rem 1.1rem;
+  border: 1px solid #00447e;
+  border-radius: 999px;
+  background: #fff;
+  color: #00447e;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.legal-consent-button:hover { background: #eaf3fb; }
+.legal-consent-button:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }

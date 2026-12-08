@@ -1,8 +1,9 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostListener, inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, PLATFORM_ID, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 /**
  * Header de navigation principal du site public.
@@ -13,19 +14,29 @@ import { filter } from 'rxjs/operators';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HeaderComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly translate = inject(TranslateService);
   readonly isScrolled$ = new BehaviorSubject(false);
   readonly isHomePage$ = new BehaviorSubject(false);
   readonly isMenuOpen$ = new BehaviorSubject(false);
+  readonly currentLang = signal<'fr' | 'en'>('fr');
 
   constructor(private router: Router) {
     this.updateHomePageState(this.router.url);
+
+    if (isPlatformBrowser(this.platformId)) {
+      const stored = localStorage.getItem('mt_lang');
+      if (stored === 'en') {
+        this.currentLang.set('en');
+        this.translate.use('en');
+      }
+    }
 
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
@@ -33,6 +44,15 @@ export class HeaderComponent {
         this.updateHomePageState(event.urlAfterRedirects);
         this.isMenuOpen$.next(false);
       });
+  }
+
+  toggleLanguage(): void {
+    const next = this.currentLang() === 'fr' ? 'en' : 'fr';
+    this.currentLang.set(next);
+    this.translate.use(next);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('mt_lang', next);
+    }
   }
 
   @HostListener('window:scroll')

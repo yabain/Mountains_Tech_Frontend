@@ -179,20 +179,11 @@ input[aria-invalid='true'] {
   text-decoration: underline;
 }
 
-// Messages d'erreur — champ et global
-.field-error,
-.submission-error {
+// Erreurs de validation associées aux champs
+.field-error {
   margin: 0.3rem 0 0;
   color: #b42318;
   font-size: 0.8rem;
-}
-
-// Erreur globale — fond rouge très clair
-.submission-error {
-  margin-bottom: 0.9rem;
-  padding: 0.65rem;
-  background: #fff1f0;
-  border-radius: 2px;
 }
 
 // Boutons pleine largeur

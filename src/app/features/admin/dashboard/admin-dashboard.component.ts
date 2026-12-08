@@ -10,7 +10,7 @@ import { DashboardDataService } from './dashboard-data.service';
 import { cityFromGeocodingResult, isDaylightAtLocation } from './dashboard-location.utils';
 
 type ChartPeriod = '24h' | '7d' | '30d' | '12m';
-type DashboardLocation = { city: string | null; latitude: number; longitude: number };
+interface DashboardLocation { city: string | null; latitude: number; longitude: number }
 
 @Component({
   selector: 'app-admin-dashboard',

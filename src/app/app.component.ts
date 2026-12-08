@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { AlertComponent } from './shared/components/alert/alert.component';
 import { NotificationService } from './core/services/notification.service';
 import { PageTrackingService } from './core/services/page-tracking.service';
+import { SeoService } from './core/services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,7 @@ export class AppComponent {
 
   constructor() {
     inject(PageTrackingService);
+    inject(SeoService);
   }
 
   dismissNotification(id: number): void {

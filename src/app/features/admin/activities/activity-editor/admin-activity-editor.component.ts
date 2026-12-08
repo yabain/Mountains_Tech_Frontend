@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
+import { MediaUploadService } from '../../../../core/services/media-upload.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
 import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../../core/utils/media-url';
@@ -30,6 +31,7 @@ interface ActivityForm {
 })
 export class AdminActivityEditorComponent {
   private readonly api = inject(ApiService);
+  private readonly mediaUpload = inject(MediaUploadService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly notification = inject(NotificationService);
@@ -132,11 +134,9 @@ export class AdminActivityEditorComponent {
       input.value = '';
       return;
     }
-    const body = new FormData();
-    body.append('file', file);
     this.uploading.set(true);
     this.error.set('');
-    this.api.post<unknown>(API_ROUTES.admin.mediaUpload, body)
+    this.mediaUpload.upload(API_ROUTES.admin.mediaUpload, file, file.name)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

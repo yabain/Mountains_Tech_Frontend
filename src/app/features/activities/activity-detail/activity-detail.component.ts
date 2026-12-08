@@ -6,6 +6,7 @@ import { finalize, Subject, Subscription, takeUntil } from 'rxjs';
 
 import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Activity } from '../../../core/models/activity.interface';
 
@@ -105,8 +106,8 @@ export class ActivityDetailComponent implements OnInit, OnDestroy {
       });
   }
 
-  get articleImage(): string | undefined {
-    return this.activity?.coverUrl || this.activity?.imageUrl;
+  get articleImage(): string {
+    return resolveMediaUrl(this.activity?.coverUrl || this.activity?.imageUrl);
   }
 
   get shareUrl(): string {

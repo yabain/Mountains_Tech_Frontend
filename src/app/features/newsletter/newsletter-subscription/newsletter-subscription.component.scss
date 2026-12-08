@@ -1,20 +1,266 @@
-// Largeur max pour ne pas étirer le formulaire sur grands écrans
-section {
-  max-width: 700px;
+:host {
+  display: block;
 }
 
-h2 {
-  margin-top: 0;
+.mv-newsletter {
+  --newsletter-primary: var(--color-primary, #00447e);
+  --newsletter-blue: var(--color-blue-1, #2272c0);
+  --newsletter-ink: #14212b;
+  --newsletter-muted: #52616d;
+  min-height: calc(100vh - 5rem);
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 5vw, 4rem);
+  background: #f3f6f8;
 }
 
-// Message d'erreur de soumission
+.mv-newsletter__card {
+  display: grid;
+  width: min(100%, 1160px);
+  min-height: 34rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 1.25rem;
+}
+
+.mv-newsletter__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.mv-newsletter__intro h1,
+.mv-newsletter__success h1 {
+  max-width: 18ch;
+  margin: 0 0 1rem;
+  color: var(--newsletter-ink);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.mv-newsletter__intro p,
+.mv-newsletter__success p {
+  max-width: 55ch;
+  margin: 0;
+  color: var(--newsletter-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.mv-newsletter__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+
+.mv-newsletter__field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mv-newsletter__field label {
+  color: var(--newsletter-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mv-newsletter__field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #cbd6dd;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--newsletter-ink);
+  font: inherit;
+}
+
+.mv-newsletter__field input:focus-visible {
+  border-color: var(--newsletter-blue);
+  outline: 2px solid var(--newsletter-blue);
+  outline-offset: 2px;
+}
+
+.mv-newsletter__check,
+.mv-newsletter__error,
+.mv-newsletter__submit {
+  grid-column: 1 / -1;
+}
+
+.mv-newsletter__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--newsletter-ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.mv-newsletter__check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  accent-color: var(--newsletter-primary);
+}
+
 .mv-newsletter__error {
-  margin: 12px 0;
+  margin: 0;
   color: #a5271b;
+  font-size: 0.9rem;
 }
 
-// Bouton désactivé pendant l'envoi — curseur d'attente
-.mv-newsletter button:disabled {
+.mv-newsletter__submit {
+  justify-self: start;
+  min-height: 3rem;
+  padding: 0.75rem 1.35rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--newsletter-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.mv-newsletter__submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--newsletter-blue);
+}
+
+.mv-newsletter__submit:focus-visible,
+.mv-newsletter__details-toggle:focus-visible {
+  outline: 3px solid var(--newsletter-blue);
+  outline-offset: 3px;
+}
+
+.mv-newsletter__submit:disabled {
   cursor: wait;
-  opacity: .65;
+  opacity: 0.65;
+}
+
+.mv-newsletter__more {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+}
+
+.mv-newsletter__details-toggle {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--newsletter-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mv-newsletter__details-toggle span {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.mv-newsletter__details {
+  max-width: 62ch;
+  padding: 1rem 1.1rem;
+  background: #f3f6f8;
+  color: var(--newsletter-muted);
+  animation: newsletter-details-in 180ms ease-out;
+}
+
+.mv-newsletter__details[hidden] {
+  display: none;
+}
+
+.mv-newsletter__details h2 {
+  margin: 0 0 0.5rem;
+  color: var(--newsletter-ink);
+  font-size: 1.05rem;
+}
+
+.mv-newsletter__details p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.mv-newsletter__success {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.mv-newsletter__success-icon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e5f3fb;
+  color: var(--newsletter-primary);
+  font-size: 1.65rem;
+}
+
+.mv-newsletter__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 34rem;
+  object-fit: cover;
+}
+
+@keyframes newsletter-details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .mv-newsletter {
+    min-height: 0;
+  }
+
+  .mv-newsletter__card {
+    grid-template-columns: 1fr;
+  }
+
+  .mv-newsletter__image {
+    min-height: 18rem;
+    max-height: 25rem;
+  }
+
+  .mv-newsletter__form {
+    grid-template-columns: 1fr;
+  }
+
+  .mv-newsletter__check,
+  .mv-newsletter__error,
+  .mv-newsletter__submit {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-newsletter__details {
+    animation: none;
+  }
+
+  .mv-newsletter__submit {
+    transition: none;
+  }
 }

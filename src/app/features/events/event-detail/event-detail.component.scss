@@ -14,7 +14,7 @@
   background-size: 42px 42px;
 }
 
-// Hero — image de couverture avec overlay dégradé
+// Hero — couverture ancrée à droite, avec contraste derrière le texte
 .detail-hero {
   position: relative;
   display: flex;
@@ -23,8 +23,9 @@
   padding: 3.5rem 0 2.5rem;
   color: #fff;
   background-color: #17364b;
-  background-position: center;
-  background-size: cover;
+  background-position: right center;
+  background-size: auto 100%;
+  background-repeat: no-repeat;
   isolation: isolate;
 
   // Overlay sombre pour lisibilité du texte
@@ -32,7 +33,7 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: linear-gradient(90deg, rgba(10, 28, 42, 0.88), rgba(10, 28, 42, 0.45));
+    background: linear-gradient(90deg, #102b3d 0%, rgba(16, 43, 61, 0.94) 34%, rgba(16, 43, 61, 0.58) 62%, rgba(16, 43, 61, 0.18) 100%);
     content: '';
   }
 

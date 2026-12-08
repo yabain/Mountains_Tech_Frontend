@@ -5,6 +5,8 @@ import { finalize } from 'rxjs';
 
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { apiErrorMessage } from '../../../core/utils/api-error';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../../core/models/event.interface';
@@ -34,6 +36,7 @@ export class EventListComponent implements OnInit {
 
   constructor(
     private api: ApiService,
+    private notification: NotificationService,
     private changeDetectorRef: ChangeDetectorRef
   ) {}
 
@@ -48,8 +51,9 @@ export class EventListComponent implements OnInit {
           this.events = response.data?.items ?? [];
           this.changeDetectorRef.markForCheck();
         },
-        error: () => {
+        error: (error: unknown) => {
           this.hasError = true;
+          this.notification.error(apiErrorMessage(error, 'Impossible de charger les événements pour le moment.'));
           this.changeDetectorRef.markForCheck();
         }
       });

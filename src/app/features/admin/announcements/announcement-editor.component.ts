@@ -13,6 +13,7 @@ import { Announcement, AnnouncementPreviewData } from '../../../core/models/anno
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { AdminDateTimePickerComponent } from '../resource/admin-date-time-picker.component';
+import { announcementQueueFailure, AnnouncementQueueResult } from './announcement-queue';
 
 @Component({
   selector: 'app-announcement-editor',
@@ -49,7 +50,8 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
   saving = false;
   previewMode = false;
   errorMessage = '';
-  recipientCount = 0;
+  recipientCount: number | null = null;
+  recipientCountError = '';
   countingRecipients = false;
 
   form = this.fb.nonNullable.group({
@@ -109,7 +111,6 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
             scheduleType: data.status === 'SCHEDULED' ? 'scheduled' : 'immediate',
             scheduledAt: data.scheduledAt ? this.toLocalDateTimeInput(data.scheduledAt) : ''
           });
-          this.recipientCount = data.recipientCount ?? this.recipientCount;
         },
         error: (error: unknown) => {
           this.errorMessage = apiErrorMessage(error, 'Impossible de charger cette annonce.');
@@ -117,27 +118,31 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
       });
   }
 
-  private buildPayload(): Record<string, unknown> {
+  private buildPayload(sendModeOverride?: 'NOW' | 'SCHEDULED'): Record<string, unknown> {
     const value = this.form.getRawValue();
     return {
       subject: value.subject.trim(),
       contentHtml: value.contentHtml,
       audience: { groups: ['NEWSLETTER'] },
-      sendMode: value.scheduleType === 'scheduled' ? 'SCHEDULED' : 'NOW'
+      sendMode: sendModeOverride ?? (value.scheduleType === 'scheduled' ? 'SCHEDULED' : 'NOW')
     };
   }
 
-  private persist(): Observable<string> {
-    const payload = this.buildPayload();
+  private persist(sendModeOverride?: 'NOW' | 'SCHEDULED'): Observable<string> {
+    const payload = this.buildPayload(sendModeOverride);
     const request = this.isEditing
       ? this.api.patch<ApiResponse<Announcement>>(this.detailUrl, payload)
       : this.api.post<ApiResponse<Announcement>>(API_ROUTES.admin.announcements, payload);
 
     return request.pipe(map((response) => {
-      const data = response?.data;
-      return String((data as unknown as Record<string, unknown>)?.['id']
-        ?? (data as unknown as Record<string, unknown>)?.['_id']
-        ?? this.announcementId);
+      const data = response?.data as (Announcement & { _id?: string }) | undefined;
+      const id = String(data?.id || data?._id || this.announcementId).trim();
+      if (!id) {
+        throw new Error('Le serveur n’a pas renvoyé l’identifiant de la campagne.');
+      }
+      this.announcementId = id;
+      this.isEditing = true;
+      return id;
     }));
   }
 
@@ -145,7 +150,7 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
     if (!this.validateForm()) return;
 
     this.saving = true;
-    this.persist()
+    this.persist('NOW')
       .pipe(finalize(() => {
         this.saving = false;
         this.cdr.markForCheck();
@@ -174,16 +179,20 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
       this.errorMessage = 'La date d’envoi doit être dans le futur.';
       return;
     }
-    if (!this.recipientCount) {
+    if (this.recipientCount === null) {
+      this.errorMessage = 'Le nombre de destinataires est indisponible. Recalculez-le avant de programmer l’envoi.';
+      return;
+    }
+    if (this.recipientCount === 0) {
       this.errorMessage = 'Aucun abonné à la newsletter ne peut recevoir cette annonce.';
       return;
     }
     if (!confirm(`Programmer l’envoi à ${this.recipientCount} destinataire(s) ?`)) return;
 
     this.saving = true;
-    this.persist()
+    this.persist(this.isEditing ? undefined : 'NOW')
       .pipe(
-        switchMap((id) => this.api.post<ApiResponse<unknown>>(
+        switchMap((id) => this.api.post<ApiResponse<AnnouncementQueueResult>>(
           adminDynamicRoutes.announcementSchedule(id),
           { scheduledAt: sendAt.toISOString() }
         )),
@@ -193,7 +202,12 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe({
-        next: () => {
+        next: (response) => {
+          const failure = announcementQueueFailure(response?.data, 'SCHEDULED');
+          if (failure) {
+            this.errorMessage = failure;
+            return;
+          }
           this.notification.success('Envoi programmé.');
           this.goBack();
         },
@@ -205,7 +219,11 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
 
   sendNow(): void {
     if (!this.validateForm()) return;
-    if (!this.recipientCount) {
+    if (this.recipientCount === null) {
+      this.errorMessage = 'Le nombre de destinataires est indisponible. Recalculez-le avant l’envoi.';
+      return;
+    }
+    if (this.recipientCount === 0) {
       this.errorMessage = 'Aucun abonné à la newsletter ne peut recevoir cette annonce.';
       return;
     }
@@ -214,15 +232,20 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
     this.saving = true;
     this.persist()
       .pipe(
-        switchMap((id) => this.api.post<ApiResponse<unknown>>(adminDynamicRoutes.announcementSend(id), {})),
+        switchMap((id) => this.api.post<ApiResponse<AnnouncementQueueResult>>(adminDynamicRoutes.announcementSend(id), {})),
         finalize(() => {
           this.saving = false;
           this.cdr.markForCheck();
         })
       )
       .subscribe({
-        next: () => {
-          this.notification.success('Envoi lancé.');
+        next: (response) => {
+          const failure = announcementQueueFailure(response?.data, 'PROCESSING');
+          if (failure) {
+            this.errorMessage = failure;
+            return;
+          }
+          this.notification.success('Campagne ajoutée à la file d’envoi.');
           this.goBack();
         },
         error: (error: unknown) => {
@@ -255,6 +278,7 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
   countRecipients(): void {
     if (this.countingRecipients) return;
     this.countingRecipients = true;
+    this.recipientCountError = '';
     this.cdr.markForCheck();
 
     this.api.get<ApiResponse<{ pagination?: { total?: number }; total?: number }>>(
@@ -267,10 +291,17 @@ export class AnnouncementEditorComponent implements OnInit, OnDestroy {
       }))
       .subscribe({
         next: (response) => {
-          this.recipientCount = response?.data?.pagination?.total ?? response?.data?.total ?? 0;
+          const total = response?.data?.pagination?.total ?? response?.data?.total;
+          if (typeof total !== 'number' || !Number.isFinite(total)) {
+            this.recipientCount = null;
+            this.recipientCountError = 'Le serveur n’a pas renvoyé le nombre de destinataires.';
+            return;
+          }
+          this.recipientCount = total;
         },
-        error: () => {
-          this.recipientCount = 0;
+        error: (error: unknown) => {
+          this.recipientCount = null;
+          this.recipientCountError = apiErrorMessage(error, 'Impossible de compter les abonnés.');
         }
       });
   }

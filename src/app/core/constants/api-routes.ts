@@ -5,7 +5,8 @@ export const API_ROUTES = {
     logout: '/auth/logout',
     refresh: '/auth/refresh',
     forgotPassword: '/auth/forgot-password',
-    resetPassword: '/auth/reset-password'
+    resetPassword: '/auth/reset-password',
+    changePassword: '/auth/change-password'
   },
   public: {
     home: '/public/home',

@@ -5,6 +5,7 @@ export type NotificationVariant = 'success' | 'error' | 'info' | 'warning';
 export interface AppNotification {
   id: number;
   variant: NotificationVariant;
+  title: string;
   message: string;
   duration: number;
 }
@@ -23,20 +24,20 @@ export class NotificationService {
   /** Compteur auto-incrémenté pour générer des IDs uniques. */
   private nextId = 0;
 
-  success(message: string): void {
-    this.add('success', message, 5000);
+  success(message: string, title = 'Succès'): void {
+    this.add('success', title, message, 5000);
   }
 
   error(message: string): void {
-    this.add('error', message, 7000);
+    this.add('error', 'Erreur', message, 7000);
   }
 
   info(message: string): void {
-    this.add('info', message, 5000);
+    this.add('info', 'Information', message, 5000);
   }
 
   warning(message: string): void {
-    this.add('warning', message, 6000);
+    this.add('warning', 'Avertissement', message, 6000);
   }
 
   /** Supprime une notification par son identifiant. */
@@ -45,10 +46,10 @@ export class NotificationService {
   }
 
   /** Crée et ajoute une notification à la liste. */
-  private add(variant: NotificationVariant, message: string, duration: number): void {
+  private add(variant: NotificationVariant, title: string, message: string, duration: number): void {
     this.notifications.update((notifications) => [
       ...notifications,
-      { id: this.nextId++, variant, message, duration }
+      { id: this.nextId++, variant, title, message, duration }
     ]);
   }
 }

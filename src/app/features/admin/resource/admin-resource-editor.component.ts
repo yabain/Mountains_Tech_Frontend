@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { MediaUploadService } from '../../../core/services/media-upload.service';
 import { ADMIN_RESOURCE_CONFIG, AdminResourceConfig, ResourceField } from './admin-resource.config';
 import { AdminResourceViewsComponent } from './admin-resource-views.component';
 import { AdminDateTimePickerComponent } from './admin-date-time-picker.component';
@@ -24,6 +25,7 @@ type FormValue = Record<string, unknown>;
 })
 export class AdminResourceEditorComponent {
   private readonly api = inject(ApiService);
+  private readonly mediaUpload = inject(MediaUploadService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -152,11 +154,9 @@ export class AdminResourceEditorComponent {
       return;
     }
 
-    const body = new FormData();
-    body.append('file', file);
     this.uploadingField.set(fieldKey);
     this.error.set('');
-    this.api.post<unknown>(API_ROUTES.admin.mediaUpload, body)
+    this.mediaUpload.upload(API_ROUTES.admin.mediaUpload, file, file.name)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

@@ -1,81 +1,71 @@
 # MountainsTech
 
-Application web de **Mountains Tech In Africa**, une association à but non lucratif fondée à Bangangté, au Cameroun. Elle rassemble des acteurs du numérique autour de la coopération, de l’innovation et du développement de l’économie numérique.
+Site public et espace d'administration de **Mountains Tech In Africa**, association à but non lucratif basée à Bangangté (Cameroun). L'application présente les membres, activités, événements, projets et hackathons, permet les inscriptions en ligne et fournit un back-office sécurisé.
 
-Le projet comprend un site public et un espace d’administration connecté à une API.
+## Stack
 
-## Fonctionnalités
+- Angular 19, TypeScript, RxJS
+- SCSS + Bootstrap 5 + Bootstrap Icons (installés localement)
+- SSR Angular (`@angular/ssr`) + prérendu des pages statiques
+- PWA (manifest + service worker Angular)
+- Tests Karma/Jasmine, ESLint (angular-eslint)
+- API REST externe (Node/MongoDB côté backend)
 
-### Site public
-
-- Présentation de l’association, de ses membres et de ses partenaires
-- Consultation des activités, événements, projets et hackathons
-- Inscription aux événements et aux hackathons
-- Formulaire de demande d’adhésion
-- Contact et abonnement à la newsletter
-- Pages légales
-
-### Administration
-
-Espace sécurisé pour gérer notamment les membres, les demandes d’adhésion, les contacts, les événements, les activités, les projets, les hackathons, les partenaires et les utilisateurs. Les accès dépendent des permissions du compte.
-
-## Technologies
-
-- Angular 19 et TypeScript
-- SCSS et Bootstrap 5
-- Angular Router, Reactive Forms et RxJS
-- Rendu côté serveur (SSR), hydratation et prérendu
-- API REST pour les données et les opérations d’administration
-
-## Prérequis
-
-- Node.js compatible avec Angular 19
-- npm
-- L’API backend pour les fonctionnalités qui nécessitent des données distantes
-
-## Installation et lancement
+## Démarrage
 
 ```bash
-git clone https://github.com/lioneleinsten/MountainsTechSoutenance.git
-cd MountainsTechSoutenance
 npm ci
-npm start
+npm start          # http://localhost:4200
 ```
 
-Le serveur de développement Angular est ensuite accessible à l’adresse indiquée dans le terminal (généralement `http://localhost:4200`).
+L'API de développement est attendue sur `http://localhost:3000/api/v1` (voir `src/environments/environment.ts`).
 
-## Configuration de l’API
-
-L’adresse de l’API est définie dans les fichiers d’environnement :
-
-- Développement : `http://localhost:3000/api/v1`
-- Production : `https://mt.yaba-in.com/api/v1`
-
-Pour utiliser l’application en local avec toutes ses fonctionnalités, lancez le backend correspondant ou adaptez l’URL dans `src/environments/environment.ts`. Les pages d’administration nécessitent un compte autorisé.
-
-## Commandes utiles
+## Commandes
 
 ```bash
-npm start       # Lance le serveur de développement
-npm run build   # Construit l’application
-npm test        # Lance les tests
+npm start              # Serveur de développement
+npm run build          # Build production + SSR
+npm run build:staging  # Build staging
+npm run test           # Tests unitaires (watch)
+npm run test:ci        # Tests + couverture (ChromeHeadless)
+npm run lint           # ESLint TS + templates Angular
+npm run serve:ssr:MountainsTech  # Serveur SSR après build
 ```
 
-La configuration de production est utilisée par défaut pour `npm run build`. Les fichiers générés sont placés dans `dist/mountains-tech`.
+## Environnements
 
-## Structure du projet
+| Environnement | Fichier | API |
+| --- | --- | --- |
+| Développement | `src/environments/environment.ts` | `http://localhost:3000/api/v1` |
+| Staging | `src/environments/environment.staging.ts` | `https://staging.mt.yaba-in.com/api/v1` |
+| Production | `src/environments/environment.production.ts` | `https://mt.yaba-in.com/api/v1` |
+
+Chaque environnement expose aussi `siteUrl` (URL canonique/SEO), `monitoringUrl` (collecte d'erreurs), `mediaBaseUrl` (CDN médias) et `wsUrl` (WebSocket). Laisser vide désactive la fonctionnalité correspondante.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Contrats API attendus](docs/API-CONTRATS.md)
+- [Sécurité et RGPD](docs/SECURITE-RGPD.md)
+- [Déploiement et exploitation](docs/DEPLOIEMENT.md)
+- [Guide utilisateur](docs/GUIDE-UTILISATEUR.md)
+- [Guide administrateur](docs/GUIDE-ADMIN.md)
+- [Recette / traçabilité](docs/RECETTE.md)
+- [Dette technique et travaux backend](docs/DETTE-TECHNIQUE.md)
+
+## Structure
 
 ```text
-src/
-├── app/
-│   ├── core/       # Services, modèles, authentification et HTTP
-│   ├── features/   # Pages publiques et fonctionnalités d’administration
-│   ├── layouts/    # Gabarits public et administration
-│   └── shared/     # Composants partagés
-├── assets/         # Ressources et données du site
-└── environments/   # Configuration des environnements
+src/app/
+  core/       services, modèles, auth, intercepteurs, SEO, i18n
+  features/   pages publiques et modules d'administration
+  layouts/    layouts public et admin
+  shared/     composants réutilisables (header, footer, cookie banner…)
+src/environments/
+docs/
+ngsw-config.json
 ```
 
 ## Licence
 
-Aucune licence n’est actuellement spécifiée dans ce dépôt.
+Projet propriétaire — voir [LICENSE](LICENSE). Tous droits réservés à Mountains Tech In Africa.

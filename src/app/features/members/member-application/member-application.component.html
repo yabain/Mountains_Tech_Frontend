@@ -47,8 +47,8 @@
         <p class="sr__section-label">INFORMATIONS ENTREPRISE</p>
 
         <div class="sr__field sr__field--highlighted">
-          <label class="sr__float-label">Nom de l'entreprise *</label>
-          <input class="sr__input" type="text" [(ngModel)]="companyName" placeholder="Ex: Yaba-In SARL" />
+          <label class="sr__float-label" for="ma-company">Nom de l'entreprise *</label>
+          <input id="ma-company" class="sr__input" type="text" [(ngModel)]="companyName" placeholder="Ex: Yaba-In SARL" />
         </div>
 
         <div class="sr__row">
@@ -64,13 +64,13 @@
         </div>
 
         <div class="sr__field">
-          <label class="sr__float-label">Description de l'activite *</label>
-          <textarea class="sr__input sr__input--plain" [(ngModel)]="description" rows="3" placeholder="Decrivez l'activite de votre entreprise..."></textarea>
+          <label class="sr__float-label" for="ma-description">Description de l'activite *</label>
+          <textarea id="ma-description" class="sr__input sr__input--plain" [(ngModel)]="description" rows="3" placeholder="Decrivez l'activite de votre entreprise..."></textarea>
         </div>
 
         <div class="sr__field">
-          <label class="sr__float-label">Adresse complete *</label>
-          <textarea class="sr__input sr__input--plain" [(ngModel)]="address" rows="2" placeholder="Adresse siege social (ville, pays)"></textarea>
+          <label class="sr__float-label" for="ma-address">Adresse complete *</label>
+          <textarea id="ma-address" class="sr__input sr__input--plain" [(ngModel)]="address" rows="2" placeholder="Adresse siege social (ville, pays)"></textarea>
         </div>
       </ng-container>
 
@@ -79,8 +79,8 @@
         <p class="sr__section-label">COORDONNEES DE L'ENTREPRISE</p>
 
         <div class="sr__field">
-          <label class="sr__float-label">Effectif</label>
-          <input class="sr__input sr__input--plain" type="number" [(ngModel)]="employees" placeholder="Nombre d'employés" min="1" />
+          <label class="sr__float-label" for="ma-employees">Effectif</label>
+          <input id="ma-employees" class="sr__input sr__input--plain" type="number" [(ngModel)]="employees" placeholder="Nombre d'employés" min="1" />
         </div>
 
         <div class="sr__row">
@@ -88,8 +88,8 @@
             <input class="sr__input sr__input--plain" type="url" [(ngModel)]="website" placeholder="Site web" />
           </div>
           <div class="sr__field sr__field--highlighted">
-            <label class="sr__float-label">Email de l'entreprise *</label>
-            <input class="sr__input" type="email" [(ngModel)]="email" placeholder="contact@entreprise.cm" />
+            <label class="sr__float-label" for="ma-email">Email de l'entreprise *</label>
+            <input id="ma-email" class="sr__input" type="email" [(ngModel)]="email" placeholder="contact@entreprise.cm" />
           </div>
         </div>
 
@@ -132,8 +132,8 @@
         </div>
 
         <div class="sr__field sr__field--highlighted">
-          <label class="sr__float-label">Email du representant *</label>
-          <input class="sr__input" type="email" [(ngModel)]="representativeEmail" placeholder="prenom.nom@entreprise.cm" />
+          <label class="sr__float-label" for="ma-representative-email">Email du representant *</label>
+          <input id="ma-representative-email" class="sr__input" type="email" [(ngModel)]="representativeEmail" placeholder="prenom.nom@entreprise.cm" />
         </div>
       </ng-container>
 

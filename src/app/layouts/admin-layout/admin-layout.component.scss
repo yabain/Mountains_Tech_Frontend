@@ -259,7 +259,7 @@ app-top-bar { flex: 0 0 auto; margin-bottom: 14px; outline: none; border-radius:
 @media (max-width: 480px) {
 .admin-page { --admin-page-padding-x: 12px; }
 }
-// Correction largeur des barres de recherche sur mobile
+// Keep admin search controls compact when toolbars stack on smaller screens.
 @media (max-width: 768px) {
   :host ::ng-deep .admin-content :is(
     .res-search,
@@ -267,7 +267,15 @@ app-top-bar { flex: 0 0 auto; margin-bottom: 14px; outline: none; border-radius:
     .prospects-search,
     .registration-search,
     .outgoing-search
-) { width: min(100%, 300px); max-width: 300px; flex: 0 1 300px; align-self: flex-start; box-sizing: border-box; }
+) {
+    width: min(100%, 300px);
+    max-width: 300px;
+    height: 36px;
+    min-height: 36px;
+    flex: none;
+    align-self: flex-start;
+    box-sizing: border-box;
+  }
 }
 @media (max-width: 560px) {
   :host ::ng-deep .admin-content :is(
@@ -279,8 +287,6 @@ app-top-bar { flex: 0 0 auto; margin-bottom: 14px; outline: none; border-radius:
   ) {
     width: min(100%, clamp(150px, 42vw, 220px));
     max-width: 220px;
-    height: 16px;
-    flex: 0 1 clamp(150px, 42vw, 220px);
     padding-inline: 10px;
   }
 }
@@ -292,9 +298,3 @@ app-top-bar { flex: 0 0 auto; margin-bottom: 14px; outline: none; border-radius:
   .admin-logout,
 .admin-util-button { transition: none !important; }
 }
-/* ===== Alerte de bienvenue — toast fixe en bas à droite ===== */
-.welcome-alert { position: fixed; right: var(--mt-spacing-lg); bottom: var(--mt-spacing-lg); z-index: 1000; min-width: 280px; }
-.welcome-alert__content { min-width: 280px; border: 1px solid var(--adm-border); border-radius: var(--mt-radius-md); background: var(--adm-card); }
-.welcome-alert__icon { width: 24px; height: 24px; flex-shrink: 0; color: var(--adm-success); font-size: 1.25rem; }
-.welcome-alert__title { margin: 0; color: var(--adm-success); font-size: 1rem; }
-.welcome-alert__message { margin: 0; font-size: 0.875rem; color: var(--adm-muted-foreground); }

@@ -29,7 +29,6 @@
     </label>
 
     <p class="state-message" *ngIf="isLoading">Chargement des événements...</p>
-    <p class="state-message state-message--error" *ngIf="hasError">Impossible de charger les événements pour le moment.</p>
     <p class="state-message" *ngIf="!isLoading && !hasError && !filteredEvents.length">Aucun événement ne correspond à votre recherche.</p>
 
     <div class="event-grid" *ngIf="!isLoading && !hasError && filteredEvents.length">

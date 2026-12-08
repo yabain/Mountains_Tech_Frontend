@@ -4,7 +4,7 @@
   @for (notification of notificationService.notifications(); track notification.id) {
     <app-alert
       [variant]="notification.variant"
-      [title]="notification.variant === 'success' ? 'Success' : notification.variant === 'info' ? 'Information' : notification.variant === 'warning' ? 'Warning' : 'Error'"
+      [title]="notification.title"
       [message]="notification.message"
       [autoHide]="notification.duration"
       (dismissed)="dismissNotification(notification.id)"

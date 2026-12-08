@@ -319,3 +319,48 @@
     width: 150px;
   }
 }
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .header__inner {
+    gap: 0.5rem;
+  }
+
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 1.25rem;
+  }
+
+  .menu-toggle:hover,
+  .menu-toggle.is-open {
+    box-shadow: 0 4px 12px rgba(0, 68, 126, 0.16);
+  }
+
+  .logo {
+    width: 170px;
+    max-height: 78px;
+  }
+}
+
+.lang-toggle {
+  min-width: 42px;
+  min-height: 36px;
+  margin-left: .35rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.lang-toggle:hover { background: rgba(255, 255, 255, .12); }
+.lang-toggle:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }

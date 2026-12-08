@@ -69,13 +69,13 @@
         <p class="sr__section-label">INFORMATIONS ÉQUIPE</p>
 
         <div class="sr__field sr__field--highlighted">
-          <label class="sr__float-label">Nom de l'équipe *</label>
-          <input class="sr__input" type="text" [(ngModel)]="teamName" placeholder="Ex: Tech Mountains" />
+          <label class="sr__float-label" for="tr-team-name">Nom de l'équipe *</label>
+          <input id="tr-team-name" class="sr__input" type="text" [(ngModel)]="teamName" placeholder="Ex: Tech Mountains" />
         </div>
 
         <div class="sr__field">
-          <label class="sr__float-label">Établissement / Organisation *</label>
-          <input class="sr__input sr__input--plain" type="text" [(ngModel)]="schoolOrOrganization" placeholder="Ex: Université de Bangangté / MonEntreprise" />
+          <label class="sr__float-label" for="tr-school">Établissement / Organisation *</label>
+          <input id="tr-school" class="sr__input sr__input--plain" type="text" [(ngModel)]="schoolOrOrganization" placeholder="Ex: Université de Bangangté / MonEntreprise" />
         </div>
 
         <div class="sr__info-box">
@@ -100,8 +100,8 @@
         </div>
 
         <div class="sr__field sr__field--highlighted">
-          <label class="sr__float-label">Email *</label>
-          <input class="sr__input" type="email" [(ngModel)]="leader.email" placeholder="leader@email.com" />
+          <label class="sr__float-label" for="tr-leader-email">Email *</label>
+          <input id="tr-leader-email" class="sr__input" type="email" [(ngModel)]="leader.email" placeholder="leader@email.com" />
         </div>
 
         <div class="sr__field">
@@ -149,8 +149,8 @@
             </div>
           </div>
           <div class="sr__field sr__field--highlighted">
-            <label class="sr__float-label">Email</label>
-            <input class="sr__input" type="email" [(ngModel)]="newMember.email" placeholder="membre@email.com" />
+            <label class="sr__float-label" for="tr-member-email">Email</label>
+            <input id="tr-member-email" class="sr__input" type="email" [(ngModel)]="newMember.email" placeholder="membre@email.com" />
           </div>
           <div class="sr__row">
             <div class="sr__field">
@@ -175,8 +175,8 @@
         <p class="sr__section-label">VOTRE PROJET</p>
 
         <div class="sr__field">
-          <label class="sr__float-label">Idée du projet *</label>
-          <textarea class="sr__input sr__input--plain" [(ngModel)]="projectIdea" rows="4" placeholder="Décrivez votre idée, le problème résolu, la solution envisagée..."></textarea>
+          <label class="sr__float-label" for="tr-project-idea">Idée du projet *</label>
+          <textarea id="tr-project-idea" class="sr__input sr__input--plain" [(ngModel)]="projectIdea" rows="4" placeholder="Décrivez votre idée, le problème résolu, la solution envisagée..."></textarea>
         </div>
 
         <p class="sr__section-label">TECHNOLOGIES ENVISAGÉES</p>

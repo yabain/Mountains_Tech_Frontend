@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { apiErrorMessage } from '../../../core/utils/api-error';
 
 /**
  * Page de connexion à l'espace d'administration.
@@ -34,7 +35,6 @@ export class LoginComponent {
 
   isSubmitting = false;
   showPassword = false;
-  errorMessage = '';
 
   get email() {
     return this.loginForm.controls.email;
@@ -45,7 +45,9 @@ export class LoginComponent {
   }
 
   onSubmit(): void {
-    this.errorMessage = '';
+    if (this.isSubmitting) {
+      return;
+    }
 
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -57,13 +59,17 @@ export class LoginComponent {
     const { email, password } = this.loginForm.getRawValue();
 
     this.authService.login(email.trim(), password).subscribe({
-      next: () => {
-        this.notificationService.success('Connexion réussie.');
+      next: (user) => {
+        this.notificationService.success(
+          'Vous êtes connecté à Mountains Tech.',
+          `Bienvenue, ${user.name} !`
+        );
         void this.router.navigateByUrl(this.authService.hasDashboardAccess() ? '/dashboard' : '/');
       },
       error: (error: HttpErrorResponse) => {
-        this.errorMessage = error.error?.message ?? 'Impossible de vous connecter. Vérifiez vos identifiants.';
-        this.notificationService.error(this.errorMessage);
+        this.notificationService.error(
+          apiErrorMessage(error, 'Impossible de vous connecter. Vérifiez vos identifiants.')
+        );
         this.isSubmitting = false;
         this.cdr.markForCheck();
       }

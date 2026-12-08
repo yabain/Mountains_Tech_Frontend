@@ -56,7 +56,7 @@ export class HackathonListComponent implements OnInit {
       });
   }
 
-  get programs(): Array<Hackathon & { tone: string; featured: boolean }> {
+  get programs(): (Hackathon & { tone: string; featured: boolean })[] {
     return this.filteredHackathons.map((hackathon, index) => ({
       ...hackathon,
       tone: this.tones[index % this.tones.length],
@@ -68,7 +68,7 @@ export class HackathonListComponent implements OnInit {
     return this.filteredHackathons[0];
   }
 
-  get visiblePrograms(): Array<Hackathon & { tone: string; featured: boolean }> {
+  get visiblePrograms(): (Hackathon & { tone: string; featured: boolean })[] {
     return this.programs.slice(0, this.visibleCount);
   }
 
