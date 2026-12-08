@@ -10,7 +10,7 @@
         <form (ngSubmit)="subscribe()" class="mv-newsletter__form">
           <div class="mv-newsletter__field">
             <label for="nl-email">Adresse e-mail *</label>
-            <input id="nl-email" type="email" [(ngModel)]="form.email" name="email" required placeholder="votre@email.com" />
+            <input id="nl-email" type="email" [(ngModel)]="form.email" name="email" required maxlength="254" autocomplete="email" placeholder="votre@email.com" />
           </div>
 
           <div class="mv-newsletter__field">

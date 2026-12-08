@@ -272,3 +272,25 @@
     }
   }
 }
+
+// Case de consentement RGPD du formulaire de contact
+.mv-contact__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  margin-top: .9rem;
+  color: #475569;
+  font-size: .82rem;
+  line-height: 1.5;
+
+  input {
+    margin-top: .2rem;
+    accent-color: $blue-3;
+  }
+
+  a {
+    color: $blue-3;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}

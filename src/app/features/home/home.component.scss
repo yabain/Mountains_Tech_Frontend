@@ -299,15 +299,20 @@ to { transform: translateY(-50%); }
 .partner-action:hover,
 .partner-action:focus-visible { transform: translateY(-2px); background: #fff27a; }
 .partners__marquee { overflow: hidden; margin-top: 2.5rem; border-top: 1px solid rgba(111, 166, 204, 0.22); }
-.partners__track { display: flex; width: max-content; flex: 0 0 auto; align-items: center; gap: 1.25rem; padding: 1.25rem 0; animation: marquee 32s linear infinite; }
+.partners__track { display: flex; width: max-content; flex: 0 0 auto; align-items: center; padding: 1.25rem 0; animation: marquee 32s linear infinite; }
+.partners__group { display: flex; flex: 0 0 auto; align-items: center; gap: 1.25rem; padding-right: 1.25rem; }
 .partners__marquee:hover .partners__track { animation-play-state: paused; }
 .partner-item { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-width: 12rem; min-height: 4.6rem; padding: 0.75rem 1rem; border: 1px solid rgba(111, 166, 204, 0.25); border-radius: 0.35rem; background: rgba(4, 37, 63, 0.55); transition: background-color 220ms ease; }
 .partner-item:hover { background: rgba(8, 58, 94, 0.85); }
 .partner-item:hover .partner-item__name,
 .partner-item:focus-within .partner-item__name { color: var(--home-yellow); }
-.partner-item a { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; min-height: 100%; color: #fff; text-decoration: none; }
+.partner-item a,
+.partner-item__content { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; min-height: 100%; color: #fff; text-decoration: none; }
+.partner-item__logo { display: block; width: 3rem; height: 2.5rem; flex: 0 0 3rem; object-fit: contain; }
 .partner-item__initial { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; place-items: center; border-radius: 0.35rem; background: var(--home-yellow); color: #10212e; font-size: 0.9rem; font-weight: 800; }
 .partner-item__name { font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+.partners__state { width: min(calc(100% - 2rem), 1120px); margin: 1.5rem auto 0; color: rgba(255, 255, 255, 0.88); }
+.partners__state--error { color: #ffd2d2; }
 .home-action--light { color: #fff; }
 .home-action--light:hover { color: var(--home-yellow); }
 .newsletter.section-shell { display: block; width: 100%; max-width: none; min-height: 0; margin: 0; padding: clamp(4rem, 8vw, 7rem) clamp(1rem, 5vw, 4rem); background: #fff; }

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { ApiService } from '../../core/http/api.service';
@@ -13,12 +14,12 @@ import { apiErrorMessage } from '../../core/utils/api-error';
 /**
  * Page de contact public.
  * Envoie un message à l'association via l'API. Affiche une confirmation ou une erreur.
- * Le champ consent est forcé à true car l'utilisateur soumet volontairement le formulaire.
+ * Le consentement est recueilli explicitement via une case à cocher obligatoire.
  */
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,6 +33,7 @@ export class ContactComponent {
   email = '';
   subject = '';
   message = '';
+  consent = false;
   sent = false;
   sending = false;
   error = '';
@@ -48,13 +50,21 @@ export class ContactComponent {
       this.error = 'Renseignez votre nom, votre e-mail, le sujet et le message.';
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.error = 'Saisissez une adresse e-mail valide.';
+      return;
+    }
+    if (!this.consent) {
+      this.error = 'Vous devez accepter la politique de confidentialité pour envoyer votre message.';
+      return;
+    }
 
     const payload: ContactSubmission = {
       name,
       email,
       subject,
       message,
-      consent: true
+      consent: this.consent
     };
 
     this.sending = true;
@@ -81,6 +91,7 @@ export class ContactComponent {
     this.email = '';
     this.subject = '';
     this.message = '';
+    this.consent = false;
     this.error = '';
     this.sent = false;
   }

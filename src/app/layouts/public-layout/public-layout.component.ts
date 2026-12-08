@@ -3,6 +3,7 @@ import { pageTransitionAnimation } from '../../core/animations/scroll-reveal.ani
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
+import { CookieBannerComponent } from '../../shared/components/cookie-banner/cookie-banner.component';
 
 /**
  * Layout public de l'application.
@@ -17,7 +18,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 @Component({
   selector: 'app-public-layout',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, CookieBannerComponent],
   templateUrl: './public-layout.component.html',
   styleUrl: './public-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

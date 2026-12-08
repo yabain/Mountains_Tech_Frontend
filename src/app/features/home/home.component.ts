@@ -17,19 +17,15 @@ import { ApiService } from '../../core/http/api.service';
 import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ApiResponse } from '../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../core/models/event.interface';
+import { Partner } from '../../core/models/partner.interface';
 import { SiteData } from '../../core/models/site.model';
 import { SiteDataService } from '../../core/services/site-data.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { scrollRevealAnimation } from '../../core/animations/scroll-reveal.animation';
 
-interface PartnerLogo {
-  name: string;
-  src: string;
-}
-
 /**
  * Page d'accueil du site public.
- * Charge les données statiques (site.json) et les 3 prochains événements depuis l'API.
+ * Charge les données de contenu, les partenaires et les 3 prochains événements.
  * Gère les animations de révélation au scroll via IntersectionObserver,
  * la barre de progression de scroll, le bouton retour en haut et le formulaire newsletter.
  * Compatible SSR : les accès à window sont protégés.
@@ -49,6 +45,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly loading = new BehaviorSubject(true);
   readonly revealedSections: Record<string, boolean> = {};
   readonly logoTrackCopies = [0, 1];
+  partners: Partner[] = [];
+  partnerLogoColumns: Partner[][] = [];
+  isLoadingPartners = true;
+  hasPartnersError = false;
   readonly activityImages = [
     '/activictyImage/4A47B955802C4CBF91351C27774EEB99.jpg',
     '/activictyImage/B367EC4ACEF20DB6D26EC8BDCDA9A0A0.jpg',
@@ -63,23 +63,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     '/hackatonImage/IMG_3816.jpg',
     '/hackatonImage/IMG_3821.jpg',
     '/hackatonImage/IMG_3823.jpg'
-  ];
-  readonly partnerLogoColumns: PartnerLogo[][] = [
-    [
-      { name: 'Clemios', src: '/logopartenaires/clemios_logo.jpg' },
-      { name: 'DigiKuntz', src: '/logopartenaires/digikuntz.jpg' },
-      { name: 'SDK Games', src: '/logopartenaires/sdkGames.png' }
-    ],
-    [
-      { name: 'Adorsys International', src: '/logopartenaires/adorsys_international_logo.jpg' },
-      { name: 'Général Biotech', src: '/logopartenaires/Genrabiotech.png' },
-      { name: 'Yaba-In', src: '/logopartenaires/yabaIn.webp' }
-    ],
-    [
-      { name: 'Mboa Intech', src: '/logopartenaires/mboa-in-tech.jpg' },
-      { name: 'Skyeng Pro', src: '/logopartenaires/sky.jpg' },
-      { name: 'Technopark', src: '/logopartenaires/technopark.png' }
-    ]
   ];
   readonly prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,6 +130,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
 
     this.loadEvents();
+    this.loadPartners();
     this.updateScrollState();
   }
 
@@ -257,6 +241,42 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.changeDetectorRef.markForCheck();
         }
       });
+  }
+
+  private loadPartners(): void {
+    this.api.get<ApiResponse<{ items: Partner[] } | Partner[]>>(API_ROUTES.public.partners)
+      .pipe(finalize(() => {
+        this.isLoadingPartners = false;
+        this.changeDetectorRef.markForCheck();
+      }))
+      .subscribe({
+        next: (response) => {
+          const data = response.data;
+          this.partners = Array.isArray(data) ? data : data.items ?? [];
+          this.partnerLogoColumns = this.createPartnerLogoColumns(this.partners);
+          this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.hasPartnersError = true;
+          this.changeDetectorRef.markForCheck();
+        }
+      });
+  }
+
+  private createPartnerLogoColumns(partners: Partner[]): Partner[][] {
+    const columns: Partner[][] = [[], [], []];
+    partners
+      .filter((partner) => partner.logoUrl)
+      .forEach((partner, index) => columns[index % columns.length].push(partner));
+    return columns.filter((column) => column.length > 0);
+  }
+
+  trackByPartner(_index: number, partner: Partner): string {
+    return partner.id;
+  }
+
+  partnerInitial(name: string): string {
+    return name.trim().slice(0, 2).toUpperCase();
   }
 
   /** Parse une date ISO et retourne null si invalide. */

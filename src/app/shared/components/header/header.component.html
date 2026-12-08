@@ -2,7 +2,7 @@
   <div class="container-fluid px-3 px-lg-4">
     <div class="header__inner d-flex align-items-center justify-content-between">
       <div class="brand">
-        <a routerLink="/" class="brand-link" aria-label="Accueil">
+        <a routerLink="/" class="brand-link" [attr.aria-label]="'header.home' | translate">
           <picture>
             <source media="(max-width: 768px)" srcset="/logoMountainsTech/logo.png" />
             <img class="logo" src="/logoMountainsTech/logoNavBar.png" alt="Logo MountainsTech" />
@@ -12,21 +12,25 @@
 
       <button type="button" class="menu-toggle"
         [class.is-open]="isMenuOpen$ | async" [attr.aria-expanded]="isMenuOpen$ | async"
-        aria-controls="main-navigation" aria-label="Ouvrir le menu principal"
+        aria-controls="main-navigation" [attr.aria-label]="'header.openMenu' | translate"
         (click)="toggleMenu()">
         <i class="bi bi-list"></i>
       </button>
 
-      <nav id="main-navigation" class="nav d-flex align-items-center justify-content-center" [class.is-open]="isMenuOpen$ | async" aria-label="Navigation principale">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
-        <a routerLink="/about" routerLinkActive="active">À propos</a>
-        <a routerLink="/membres" routerLinkActive="active">Membres</a>
-        <a routerLink="/evenements" routerLinkActive="active">Événements</a>
-        <a routerLink="/projets" routerLinkActive="active">Projets</a>
-        <a routerLink="/hackathons" routerLinkActive="active">Hackathons</a>
-        <a routerLink="/partenaires" routerLinkActive="active">Partenaires</a>
-        <a routerLink="/contact" routerLinkActive="active">Contact</a>
-        <a routerLink="/login" routerLinkActive="active" class="login-link">Se Connecter</a>
+      <nav id="main-navigation" class="nav d-flex align-items-center justify-content-center" [class.is-open]="isMenuOpen$ | async" [attr.aria-label]="'header.mainNav' | translate">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'nav.home' | translate }}</a>
+        <a routerLink="/about" routerLinkActive="active">{{ 'nav.about' | translate }}</a>
+        <a routerLink="/membres" routerLinkActive="active">{{ 'nav.members' | translate }}</a>
+        <a routerLink="/evenements" routerLinkActive="active">{{ 'nav.events' | translate }}</a>
+        <a routerLink="/projets" routerLinkActive="active">{{ 'nav.projects' | translate }}</a>
+        <a routerLink="/hackathons" routerLinkActive="active">{{ 'nav.hackathons' | translate }}</a>
+        <a routerLink="/partenaires" routerLinkActive="active">{{ 'nav.partners' | translate }}</a>
+        <a routerLink="/contact" routerLinkActive="active">{{ 'nav.contact' | translate }}</a>
+        <a routerLink="/login" routerLinkActive="active" class="login-link">{{ 'nav.login' | translate }}</a>
+        <button type="button" class="lang-toggle" (click)="toggleLanguage()"
+          [attr.aria-label]="currentLang() === 'fr' ? ('header.switchToEnglish' | translate) : ('header.switchToFrench' | translate)">
+          {{ currentLang() === 'fr' ? 'EN' : 'FR' }}
+        </button>
       </nav>
     </div>
   </div>

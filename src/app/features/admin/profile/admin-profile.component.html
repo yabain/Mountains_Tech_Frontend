@@ -68,8 +68,8 @@
           </label>
           <label class="profile-field-wide">
             <span>Adresse e-mail</span>
-            <input [value]="user?.email ?? ''" type="email" disabled />
-            <small>L’adresse e-mail ne peut pas être modifiée ici.</small>
+            <input name="email" [ngModel]="email()" (ngModelChange)="email.set($event)" type="email" autocomplete="email" maxlength="254" required />
+            <small>Une vérification par e-mail peut être demandée par le serveur.</small>
           </label>
         </div>
         @if (saved()) {
@@ -78,6 +78,37 @@
         <button class="profile-save" type="submit" [disabled]="saving() || uploading()">
           <i class="bi bi-check2" aria-hidden="true"></i>
           {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="profile-panel profile-security">
+      <h2><i class="bi bi-shield-lock" aria-hidden="true"></i> Mot de passe</h2>
+      <p class="profile-help">Choisissez un mot de passe de 8 caractères minimum, différent de l’ancien.</p>
+      <form (ngSubmit)="changePassword()">
+        <div class="profile-fields">
+          <label class="profile-field-wide">
+            <span>Mot de passe actuel</span>
+            <input name="currentPassword" type="password" autocomplete="current-password" [ngModel]="currentPassword()" (ngModelChange)="currentPassword.set($event)" required />
+          </label>
+          <label>
+            <span>Nouveau mot de passe</span>
+            <input name="newPassword" type="password" autocomplete="new-password" minlength="8" [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" required />
+          </label>
+          <label>
+            <span>Confirmer le nouveau mot de passe</span>
+            <input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" required />
+          </label>
+        </div>
+        @if (passwordError()) {
+          <p class="profile-alert" role="alert">{{ passwordError() }}</p>
+        }
+        @if (passwordSaved()) {
+          <p class="profile-success" role="status">Le mot de passe a été mis à jour.</p>
+        }
+        <button class="profile-save" type="submit" [disabled]="changingPassword()">
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+          {{ changingPassword() ? 'Modification…' : 'Modifier le mot de passe' }}
         </button>
       </form>
     </section>

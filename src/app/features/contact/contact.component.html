@@ -77,8 +77,16 @@
             <label class="mv-visually-hidden" for="contact-message">Message</label>
             <textarea id="contact-message" class="mv-contact__textarea" name="message" [(ngModel)]="message" placeholder="Écrivez votre message" rows="5" required></textarea>
           </div>
+          <label class="mv-contact__consent">
+            <input type="checkbox" name="consent" [(ngModel)]="consent" required />
+            <span>
+              J'accepte que mes données soient utilisées pour répondre à ma demande,
+              conformément à la
+              <a routerLink="/politique-confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.
+            </span>
+          </label>
           <p class="mv-contact__error" role="alert" *ngIf="error">{{ error }}</p>
-          <button class="mv-contact__btn" type="submit" [disabled]="sending || (!firstName.trim() && !lastName.trim()) || !email.trim() || !subject.trim() || !message.trim()">
+          <button class="mv-contact__btn" type="submit" [disabled]="sending || (!firstName.trim() && !lastName.trim()) || !email.trim() || !subject.trim() || !message.trim() || !consent">
             <span *ngIf="!sending">Envoyer le message</span>
             <span *ngIf="sending">Envoi en cours…</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>

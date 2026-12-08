@@ -19,22 +19,31 @@ export function resolveMediaUrl(value: string | null | undefined): string {
   if (!path) {
     return '';
   }
+  const cdnBase = environment.mediaBaseUrl?.replace(/\/+$/, '') ?? '';
   if (/^https?:\/\//i.test(path)) {
     const url = new URL(path);
     const apiOrigin = new URL(environment.apiUrl).origin;
     if (url.origin === apiOrigin) {
-      return `${url.pathname}${url.search}${url.hash}`;
+      const relative = `${url.pathname}${url.search}${url.hash}`;
+      return cdnBase ? `${cdnBase}${relative}` : relative;
     }
     return path;
   }
   if (path.startsWith('//')) {
     const url = new URL(path, environment.apiUrl);
     const apiOrigin = new URL(environment.apiUrl).origin;
-    return url.origin === apiOrigin
-      ? `${url.pathname}${url.search}${url.hash}`
-      : url.toString();
+    if (url.origin === apiOrigin) {
+      const relative = `${url.pathname}${url.search}${url.hash}`;
+      return cdnBase ? `${cdnBase}${relative}` : relative;
+    }
+    return url.toString();
   }
-  return path.startsWith('/') ? path : `/${path}`;
+  const relative = path.startsWith('/') ? path : `/${path}`;
+  // Les médias uploadés passent par le CDN si configuré ; les assets locaux restent servis par l'app.
+  if (cdnBase && /^\/(uploads|media)\//i.test(relative)) {
+    return `${cdnBase}${relative}`;
+  }
+  return relative;
 }
 
 export function extractUploadedMediaUrl(response: unknown): string | null {

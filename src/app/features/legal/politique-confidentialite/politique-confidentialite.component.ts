@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ConsentService } from '../../../core/services/consent.service';
 
 @Component({
   selector: 'app-politique-confidentialite',
@@ -9,4 +10,11 @@ import { CommonModule } from '@angular/common';
   styleUrl: './politique-confidentialite.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PolitiqueConfidentialiteComponent {}
+export class PolitiqueConfidentialiteComponent {
+  private readonly consent = inject(ConsentService);
+
+  /** Réaffiche le bandeau de consentement pour permettre de changer d'avis. */
+  resetConsent(): void {
+    this.consent.reset();
+  }
+}

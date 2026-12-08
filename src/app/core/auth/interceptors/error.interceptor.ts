@@ -1,35 +1,88 @@
 import { HttpErrorResponse, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, Injector, inject, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
-import { catchError, throwError } from 'rxjs';
-import { Observable } from 'rxjs';
+import { Observable, catchError, switchMap, throwError } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+import { MonitoringService } from '../../services/monitoring.service';
 
 /**
- * Intercepteur HTTP qui gère les erreurs globales.
- * Sur une erreur 401 (hors login), vide la session et redirige vers /login.
- * Toutes les erreurs sont relancées pour que chaque composant puisse les gérer localement.
+ * Intercepteur HTTP de gestion globale des erreurs.
+ *
+ * - 401 : tente un rafraîchissement silencieux du token puis rejoue la requête une fois.
+ *   Si le refresh échoue, la session est vidée et l'utilisateur est redirigé vers /login.
+ * - 0 / 5xx : remontée au monitoring, puis l'erreur est propagée au composant.
+ * - Toutes les erreurs restent relancées pour permettre une gestion locale.
  */
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
   private readonly platformId = inject(PLATFORM_ID);
-
-  constructor(private router: Router) {}
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly monitoring = inject(MonitoringService);
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<any> {
     return next.handle(req).pipe(
       catchError((error: HttpErrorResponse) => {
-        const isLoginRequest = req.url.includes('/auth/login');
+        const isAuthRequest = req.url.includes('/auth/login')
+          || req.url.includes('/auth/refresh')
+          || req.url.includes('/auth/forgot-password')
+          || req.url.includes('/auth/reset-password');
 
-        if (isPlatformBrowser(this.platformId) && error.status === 401 && !isLoginRequest) {
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('auth_user');
-          sessionStorage.removeItem('access_token');
-          void this.router.navigate(['/login']);
+        if (isPlatformBrowser(this.platformId) && error.status === 401 && !isAuthRequest) {
+          return this.refreshAndRetry(req, next, error);
+        }
+
+        if (error.status === 0 || error.status >= 500) {
+          this.monitoring.captureException(error, {
+            source: 'http-interceptor',
+            url: req.url,
+            status: error.status
+          });
         }
 
         return throwError(() => error);
       })
     );
+  }
+
+  /** Rafraîchit le token puis rejoue la requête une seule fois. */
+  private refreshAndRetry(
+    req: HttpRequest<unknown>,
+    next: HttpHandler,
+    originalError: HttpErrorResponse
+  ): Observable<unknown> {
+    const auth = this.injector.get(AuthService);
+
+    return auth.refreshAccessToken().pipe(
+      switchMap((token) => {
+        if (!token) return this.failAuth(originalError);
+
+        const retryReq = req.clone({
+          setHeaders: { Authorization: `Bearer ${token}` }
+        });
+
+        return next.handle(retryReq).pipe(
+          catchError((retryError: HttpErrorResponse) => {
+            if (retryError.status === 401) return this.failAuth(retryError);
+            return throwError(() => retryError);
+          })
+        );
+      }),
+      catchError((refreshError) => this.failAuth(refreshError))
+    );
+  }
+
+  /** Vide la session et redirige vers la page de connexion. */
+  private failAuth(error: unknown): Observable<never> {
+    this.injector.get(AuthService).clearSession();
+
+    if (isPlatformBrowser(this.platformId) && !this.router.url.startsWith('/login')) {
+      void this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url }
+      });
+    }
+
+    return throwError(() => error);
   }
 }

@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { finalize } from 'rxjs';
 
-import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-routes';
+import { adminDynamicRoutes } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';

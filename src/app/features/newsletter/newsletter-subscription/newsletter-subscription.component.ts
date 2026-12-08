@@ -33,14 +33,19 @@ export class NewsletterSubscriptionComponent {
   subscribe(): void {
     if (this.submitting() || this.submitted()) return;
     this.error.set('');
-    if (!this.form.email.trim() || !this.form.consent) {
+    const email = this.form.email.trim();
+    if (!email || !this.form.consent) {
       this.error.set('Renseignez une adresse e-mail et acceptez de recevoir la newsletter.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      this.error.set('Saisissez une adresse e-mail valide (254 caractères maximum).');
       return;
     }
 
     this.submitting.set(true);
     this.api.post('/public/newsletter/subscriptions', {
-      email: this.form.email.trim(),
+      email,
       firstName: this.form.firstName.trim() || undefined,
       consent: this.form.consent
     }).subscribe({

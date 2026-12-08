@@ -132,11 +132,12 @@
       <h2>8. Cookies et traceurs</h2>
       <p>Ce site utilise :</p>
       <ul>
-        <li><strong>Cookies strictement nécessaires :</strong> session d'authentification, préférences langue, consentement cookies (exemptés de consentement)</li>
-        <li><strong>Cookies de mesure d'audience :</strong> anonymisés, sans recoupement avec d'autres traitements (exemptés si configurés selon recommandations CNIL/autorité locale)</li>
+        <li><strong>Stockage strictement nécessaire :</strong> session d'authentification (localStorage), préférences de consentement (localStorage), identifiants de session de mesure d'audience (sessionStorage). Ces éléments sont exemptés de consentement car indispensables au fonctionnement ou à la sécurité du service.</li>
+        <li><strong>Mesure d'audience interne :</strong> pages consultées, identifiant visiteur pseudonyme et identifiant de session. <strong>Elle n'est activée qu'après votre accord explicite</strong> via le bandeau de consentement. En cas de refus, aucune requête de tracking n'est envoyée et aucun identifiant n'est créé.</li>
       </ul>
-      <p>Aucun cookie publicitaire, de réseaux sociaux ou de tracking tiers n'est déposé.</p>
-      <p>Vous pouvez gérer vos préférences via les paramètres de votre navigateur.</p>
+      <p>Aucun cookie publicitaire, de réseaux sociaux ou de tracking tiers n'est déposé. Les données de mesure d'audience ne sont pas recoupées avec d'autres traitements et ne sont pas revendues.</p>
+      <p>Vous pouvez modifier votre choix à tout moment :</p>
+      <button type="button" class="legal-consent-button" (click)="resetConsent()">Modifier mes préférences de cookies</button>
     </article>
 
     <article class="legal-section">

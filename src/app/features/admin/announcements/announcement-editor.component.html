@@ -56,13 +56,14 @@
           </div>
 
           <div class="form-field">
-            <label>Contenu HTML <span class="required">*</span></label>
+            <span class="form-label">Contenu HTML <span class="required">*</span></span>
             <ngx-editor-menu [editor]="editor" [toolbar]="toolbar"></ngx-editor-menu>
             <ngx-editor
               [editor]="editor"
               [formControl]="contentHtmlCtrl"
               placeholder="Rédigez votre e-mail ici…"
               class="editor-content"
+              aria-label="Contenu HTML de l'annonce"
             ></ngx-editor>
             @if (contentHtmlCtrl.invalid && contentHtmlCtrl.touched) {
               <small class="error-text">Le contenu est obligatoire.</small>

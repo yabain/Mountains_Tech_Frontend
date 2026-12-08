@@ -180,7 +180,7 @@
         </a>
       </div>
     </div>
-    <div class="membership-cta__logos" role="group" aria-label="Partenaires de Mountains Tech">
+    <div class="membership-cta__logos" *ngIf="partnerLogoColumns.length" role="group" aria-label="Partenaires de Mountains Tech">
       <div class="membership-cta__logo-column" *ngFor="let column of partnerLogoColumns">
         <div class="membership-cta__logo-track">
           <div
@@ -189,7 +189,7 @@
             [attr.aria-hidden]="copy === 1 ? 'true' : null"
           >
             <div class="membership-cta__logo-tile" *ngFor="let logo of column">
-              <img [src]="logo.src" [alt]="copy === 0 ? logo.name : ''" loading="lazy" />
+              <img [src]="mediaUrl(logo.logoUrl)" [alt]="copy === 0 ? 'Logo de ' + logo.name : ''" loading="lazy" />
             </div>
           </div>
         </div>
@@ -381,19 +381,45 @@
       </div>
     </div>
 
-    <div class="partners__marquee">
+    <p class="partners__state" *ngIf="isLoadingPartners" role="status">Chargement des partenaires…</p>
+    <p class="partners__state partners__state--error" *ngIf="hasPartnersError" role="alert">
+      Les partenaires sont momentanément indisponibles.
+    </p>
+    <p class="partners__state" *ngIf="!isLoadingPartners && !hasPartnersError && !partners.length">
+      Aucun partenaire à afficher pour le moment.
+    </p>
+
+    <div class="partners__marquee" *ngIf="!isLoadingPartners && !hasPartnersError && partners.length">
       <div class="partners__track">
-        <div class="partner-item" *ngFor="let partner of data.partners">
-          <a [href]="partner.website" target="_blank" rel="noreferrer">
-            <span class="partner-item__initial" aria-hidden="true">{{ partner.name.slice(0, 2).toUpperCase() }}</span>
-            <span class="partner-item__name">{{ partner.name }}</span>
-          </a>
-        </div>
-        <div class="partner-item" *ngFor="let partner of data.partners" aria-hidden="true">
-          <a [href]="partner.website" target="_blank" rel="noreferrer" tabindex="-1">
-            <span class="partner-item__initial">{{ partner.name.slice(0, 2).toUpperCase() }}</span>
-            <span class="partner-item__name">{{ partner.name }}</span>
-          </a>
+        <div
+          class="partners__group"
+          *ngFor="let copy of logoTrackCopies; let copyIndex = index"
+          [attr.aria-hidden]="copyIndex === 1 ? 'true' : null"
+        >
+          <div
+            class="partner-item"
+            *ngFor="let partner of partners; trackBy: trackByPartner"
+            [attr.aria-hidden]="copyIndex === 1 ? 'true' : null"
+          >
+            <a
+              *ngIf="partner.website; else partnerWithoutWebsite"
+              [href]="partner.website"
+              [attr.tabindex]="copyIndex === 1 ? -1 : null"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img *ngIf="partner.logoUrl" class="partner-item__logo" [src]="mediaUrl(partner.logoUrl)" alt="" loading="lazy" />
+              <span *ngIf="!partner.logoUrl" class="partner-item__initial" aria-hidden="true">{{ partnerInitial(partner.name) }}</span>
+              <span class="partner-item__name">{{ partner.name }}</span>
+            </a>
+            <ng-template #partnerWithoutWebsite>
+              <div class="partner-item__content">
+                <img *ngIf="partner.logoUrl" class="partner-item__logo" [src]="mediaUrl(partner.logoUrl)" alt="" loading="lazy" />
+                <span *ngIf="!partner.logoUrl" class="partner-item__initial" aria-hidden="true">{{ partnerInitial(partner.name) }}</span>
+                <span class="partner-item__name">{{ partner.name }}</span>
+              </div>
+            </ng-template>
+          </div>
         </div>
       </div>
     </div>

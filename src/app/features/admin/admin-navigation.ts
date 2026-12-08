@@ -76,8 +76,22 @@ export function normalizeRole(role: string): AdminRole | null {
   return normalized in ROLE_PERMISSIONS ? normalized : null;
 }
 
-/** Retourne la liste des permissions d'un utilisateur selon son rôle. */
+/** Liste de toutes les permissions connues. */
+const ALL_PERMISSIONS = new Set<AdminPermission>(
+  Object.values(ROLE_PERMISSIONS).flat() as AdminPermission[]
+);
+
+/** Vérifie qu'une chaîne est une permission admin connue. */
+export function isAdminPermission(value: string): value is AdminPermission {
+  return ALL_PERMISSIONS.has(value as AdminPermission);
+}
+
+/** Retourne la liste des permissions d'un utilisateur.
+ *  Les permissions explicites du backend priment sur la matrice de rôle. */
 export function permissionsForUser(user: AuthUser | null): readonly AdminPermission[] {
+  if (user && Array.isArray(user.permissions)) {
+    return user.permissions.filter(isAdminPermission);
+  }
   const role = user ? normalizeRole(user.role) : null;
   return role ? ROLE_PERMISSIONS[role] : [];
 }

@@ -30,9 +30,19 @@
 
     <p class="state-message" *ngIf="isLoading">Chargement des partenaires...</p>
     <p class="state-message state-message--error" *ngIf="hasError">Impossible de charger les partenaires pour le moment.</p>
-    <p class="state-message" *ngIf="!isLoading && !hasError && !filteredPartners.length">
-      Aucun partenaire ne correspond à votre recherche.
-    </p>
+    <ng-container *ngIf="!isLoading && !hasError && !filteredPartners.length">
+      <p class="state-message" *ngIf="searchTerm.trim(); else noPartners">
+        Aucun partenaire ne correspond à votre recherche.
+      </p>
+      <ng-template #noPartners>
+        <p class="state-message">
+          Les partenaires seront publiés prochainement. Vous souhaitez soutenir la communauté ?
+        </p>
+        <p class="state-message">
+          <a routerLink="/contact">Contactez-nous pour devenir partenaire.</a>
+        </p>
+      </ng-template>
+    </ng-container>
 
     <div class="partner-grid" *ngIf="!isLoading && !hasError && filteredPartners.length">
       <article
