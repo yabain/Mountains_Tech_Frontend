@@ -12,14 +12,14 @@
 | --- | --- |
 | ESLint TS + templates | ✅ Aucun problème |
 | Tests unitaires | ✅ 52/52 |
-| Couverture statements | 63,66 % (424/666) |
-| Couverture branches | 47,41 % |
-| Couverture fonctions | 48,18 % |
-| Couverture lignes | 63,95 % |
+| Couverture statements | 63,89 % (430/673) |
+| Couverture branches | 48,41 % |
+| Couverture fonctions | 48,45 % |
+| Couverture lignes | 64,19 % |
 | Build production + SSR | ✅ Réussi (avertissements de budget SCSS) |
 | Audit dépendances de production | ⚠️ 16 vulnérabilités (1 low, 8 moderate, 7 high), corrections majeures Angular 19 requises |
 
-La revendication initiale de 84 % de couverture n'est pas reproductible en l'état ; la couverture mesurée est de 63,66 % sur les statements. Les priorités de test restent `core/` (auth, consentement, erreurs, SEO, médias).
+La revendication initiale de 84 % de couverture n'est pas reproductible en l'état ; la couverture mesurée est de 63,89 % sur les statements. Les priorités de test restent `core/` (auth, consentement, erreurs, SEO, médias).
 
 ## Checklist fonctionnelle
 
@@ -77,6 +77,8 @@ La revendication initiale de 84 % de couverture n'est pas reproductible en l'ét
 - [ ] Contenu SSR présent dans la réponse HTML des pages publiques.
 - [ ] Préchargement sélectif : pas de téléchargement de l'admin pour un visiteur.
 - [ ] Images : `alt`, lazy loading, dimensions.
+- [x] Contraste footer vérifié : texte atténué `#a8bac9` sur `#0b1d2c` = 8,59:1 (WCAG AAA).
+- [x] Boutons icônes : audit automatique, aucun bouton sans `aria-label`.
 
 ### Sécurité
 
@@ -95,7 +97,7 @@ La revendication initiale de 84 % de couverture n'est pas reproductible en l'ét
 5. L'admin reste en CSR ; un SSR admin exige une migration des tokens vers des cookies `HttpOnly`.
 6. Les budgets SCSS sont temporairement relevés (24 kB warning / 40 kB error) en attendant un refactor.
 7. L'i18n couvre le header et le footer, pas encore les pages métier.
-8. La couverture de tests est de 63,66 %, pas 84 %.
+8. La couverture de tests est de 63,89 %, pas 84 %.
 9. Les vulnérabilités npm restantes doivent être traitées (voir `docs/DETTE-TECHNIQUE.md`). `npm audit fix` a réduit les vulnérabilités de production de 19 à 16 ; les restantes exigent une montée de version majeure Angular.
 
 ## Scénarios de non-régression prioritaires

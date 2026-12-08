@@ -42,7 +42,7 @@ Cette migration est un **prérequis** à un éventuel SSR de l'administration.
 | Budgets SCSS | Relevés à 24 kB/40 kB ; `home.component.scss` (34,5 kB) et 3 écrans admin dépassent 24 kB | Moyenne |
 | Bundle initial | ~855 kB (avertissement) ; analyser et scinder les dépendances lourdes (Highcharts, éditeur) | Haute |
 | i18n | Header/footer traduits ; pages métier à migrer | Moyenne |
-| Couverture tests | 63,66 % statements ; objectif 70 % sur `core/`, 84 % global à terme | Haute |
+| Couverture tests | 63,89 % statements ; objectif 70 % sur `core/`, 84 % global à terme | Haute |
 | `any` | Nombreux payloads API typés `any` ; règle ESLint désactivée | Moyenne |
 | Accessibilité templates | Règles `click-events-have-key-events` et `interactive-supports-focus` désactivées (backdrops de modales) ; labels corrigés sur les formulaires | Moyenne |
 | Modales | Backdrops cliquables à migrer vers des `<button>` ou gestion clavier complète | Moyenne |
