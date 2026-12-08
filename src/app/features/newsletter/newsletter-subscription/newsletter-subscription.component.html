@@ -1,31 +1,75 @@
 <section class="mv-newsletter" aria-label="Inscription newsletter">
-  <h2>Newsletter</h2>
-  <p>Recevez les dernières actualités et annonces de la communauté.</p>
+  <div class="mv-newsletter__card">
+    <div class="mv-newsletter__main">
+      @if (!submitted()) {
+        <div class="mv-newsletter__intro">
+          <h1>Les nouvelles de MountainsTech</h1>
+          <p>Recevez les actualités et les annonces de la communauté directement dans votre boîte mail.</p>
+        </div>
 
-  @if (!submitted()) {
-    <form (ngSubmit)="subscribe()" class="mv-newsletter__form">
-      <label for="nl-email">Adresse email *</label>
-      <input id="nl-email" type="email" [(ngModel)]="form.email" name="email" required placeholder="votre@email.com" />
+        <form (ngSubmit)="subscribe()" class="mv-newsletter__form">
+          <div class="mv-newsletter__field">
+            <label for="nl-email">Adresse e-mail *</label>
+            <input id="nl-email" type="email" [(ngModel)]="form.email" name="email" required placeholder="votre@email.com" />
+          </div>
 
-      <label for="nl-firstName">Prénom</label>
-      <input id="nl-firstName" type="text" [(ngModel)]="form.firstName" name="firstName" placeholder="Jean" />
+          <div class="mv-newsletter__field">
+            <label for="nl-firstName">Prénom</label>
+            <input id="nl-firstName" type="text" [(ngModel)]="form.firstName" name="firstName" placeholder="Jean" />
+          </div>
 
-      <label class="mv-newsletter__check">
-        <input type="checkbox" [(ngModel)]="form.consent" name="consent" required />
-        J'accepte de recevoir la newsletter
-      </label>
+          <label class="mv-newsletter__check">
+            <input type="checkbox" [(ngModel)]="form.consent" name="consent" required />
+            <span>J'accepte de recevoir la newsletter</span>
+          </label>
 
-      @if (error()) {
-        <p class="mv-newsletter__error" role="alert">{{ error() }}</p>
+          @if (error()) {
+            <p class="mv-newsletter__error" role="alert">{{ error() }}</p>
+          }
+          <button type="submit" class="mv-newsletter__submit" [disabled]="submitting()">
+            {{ submitting() ? 'Inscription…' : "S'inscrire" }}
+          </button>
+        </form>
+      } @else {
+        <div class="mv-newsletter__success" role="status" aria-live="polite">
+          <span class="mv-newsletter__success-icon" aria-hidden="true">
+            <i class="bi bi-check-lg"></i>
+          </span>
+          <div>
+            <h1>Merci pour votre inscription !</h1>
+            <p>Vous recevrez bientôt les actualités de MountainsTech.</p>
+          </div>
+        </div>
       }
-      <button type="submit" class="btn-primary" [disabled]="submitting()">
-        {{ submitting() ? 'Inscription…' : "S'inscrire" }}
-      </button>
-    </form>
-  } @else {
-    <div class="mv-newsletter__success" role="status">
-      <strong>Félicitations, vous êtes inscrit(e) !</strong>
-      <p>Vous recevrez bientôt nos actualités.</p>
+
+      <div class="mv-newsletter__more">
+        <button
+          type="button"
+          class="mv-newsletter__details-toggle"
+          [attr.aria-expanded]="detailsOpen()"
+          aria-controls="newsletter-details"
+          (click)="toggleDetails()"
+        >
+          {{ detailsOpen() ? 'Masquer les détails' : 'En savoir plus' }}
+          <span aria-hidden="true">{{ detailsOpen() ? '−' : '+' }}</span>
+        </button>
+
+        <div class="mv-newsletter__details" id="newsletter-details" [hidden]="!detailsOpen()">
+          <h2>Qu'est-ce que la newsletter ?</h2>
+          <p>
+            C'est un e-mail qui rassemble les actualités, les activités, les événements
+            et les annonces de la communauté MountainsTech. Elle vous permet de suivre
+            la vie de l'association et ses nouveautés.
+          </p>
+        </div>
+      </div>
     </div>
-  }
+
+    <img
+      class="mv-newsletter__image"
+      src="/newsletter.jpg"
+      alt="Des membres de MountainsTech échangent autour d’un ordinateur"
+      loading="lazy"
+    />
+  </div>
 </section>

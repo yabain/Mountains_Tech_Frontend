@@ -25,4 +25,27 @@ describe('NewsletterSubscriptionComponent', () => {
     expect(component.submitted()).toBeFalse();
     expect(component.error()).toBe('Service indisponible');
   });
+
+  it('reveals the newsletter explanation when the details button is clicked', () => {
+    TestBed.configureTestingModule({
+      imports: [NewsletterSubscriptionComponent],
+      providers: [{
+        provide: ApiService,
+        useValue: { post: jasmine.createSpy() }
+      }]
+    });
+
+    const fixture = TestBed.createComponent(NewsletterSubscriptionComponent);
+    fixture.detectChanges();
+
+    const details: HTMLDivElement = fixture.nativeElement.querySelector('#newsletter-details');
+    expect(details.hidden).toBeTrue();
+
+    const detailsButton: HTMLButtonElement = fixture.nativeElement.querySelector('.mv-newsletter__details-toggle');
+    detailsButton.click();
+    fixture.detectChanges();
+
+    expect(details.hidden).toBeFalse();
+    expect(detailsButton.getAttribute('aria-expanded')).toBe('true');
+  });
 });

@@ -23,7 +23,12 @@ export class NewsletterSubscriptionComponent {
   readonly submitted = signal(false);
   readonly submitting = signal(false);
   readonly error = signal('');
+  readonly detailsOpen = signal(false);
   readonly form = { email: '', firstName: '', consent: false };
+
+  toggleDetails(): void {
+    this.detailsOpen.update((open) => !open);
+  }
 
   subscribe(): void {
     if (this.submitting() || this.submitted()) return;
