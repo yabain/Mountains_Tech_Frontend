@@ -19,6 +19,7 @@ const config: AdminResourceConfig = {
   createRoute: '/dashboard/partners/new',
   editorRoute: '/dashboard/partners',
   columns: [
+    { key: 'logoUrl', label: 'Logo', type: 'image' },
     { key: 'name', label: 'Nom' },
     { key: 'type', label: 'Type' },
     { key: 'website', label: 'Site web' },

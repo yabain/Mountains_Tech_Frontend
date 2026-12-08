@@ -309,6 +309,11 @@
 
   .admin-compact-brand {
     display: flex;
+    overflow: visible;
+  }
+
+  .admin-compact-brand picture {
+    transform: scale(1.15);
   }
 
   .admin-utilities-right {

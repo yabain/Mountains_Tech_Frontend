@@ -59,6 +59,11 @@
 }
 .admin-brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
 .admin-brand-mark picture { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 768px) {
+  .admin-brand-mark { overflow: visible; }
+  .admin-brand-logo { transform: scale(1.15); }
+}
 /* ===== Bouton collapse — réduit la sidebar à icônes seules ===== */
 .admin-collapse {
   color: var(--adm-inverse);

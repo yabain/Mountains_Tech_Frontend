@@ -251,7 +251,9 @@ to { transform: translateY(-50%); }
 .activity-card p { margin: 0.6rem 0 0; color: var(--home-muted); font-size: 0.92rem; line-height: 1.65; }
 .activity-card__meta { display: flex; align-items: center; gap: 0.45rem; margin-top: auto; padding-top: 1.2rem; color: #7b8790; font-size: 0.78rem; }
 .activity-card__meta picture { display: block; width: 1.35rem; height: 1.35rem; flex: 0 0 1.35rem; overflow: hidden; border-radius: 50%; }
+.activity-card__meta-picture--brand { overflow: visible !important; }
 .activity-card__publisher-image { width: 1.35rem; height: 1.35rem; flex: 0 0 1.35rem; border-radius: 50%; background: #e8f1f8; object-fit: cover; }
+.activity-card__meta-picture--brand .activity-card__publisher-image { transform: scale(1.2); }
 .activity-card__publisher { color: var(--home-ink); font-weight: 700; }
 .activity-card__meta-separator { color: #aab3ba; }
 .activity-card__meta time,

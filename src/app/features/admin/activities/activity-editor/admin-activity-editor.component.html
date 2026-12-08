@@ -13,8 +13,8 @@
     <div class="editor-loading">Chargement de l’actualité…</div>
   } @else {
     @if (error()) { <div class="editor-error" role="alert">{{ error() }}</div> }
-    <form (ngSubmit)="submit()">
-      <section class="editor-card">
+    <form class="editor-form--activity" (ngSubmit)="submit()">
+      <section class="editor-card editor-card--activity-info">
         <h2>Informations générales</h2>
         <div class="editor-grid">
           <div class="editor-field editor-field--full">
@@ -32,7 +32,7 @@
         </div>
       </section>
 
-      <section class="editor-card">
+      <section class="editor-card editor-card--activity-cover">
         <h2>Visuel et adresse publique</h2>
         <div class="editor-grid">
           <div class="editor-field editor-field--full">

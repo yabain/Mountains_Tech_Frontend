@@ -28,6 +28,7 @@ const config: AdminResourceConfig = {
     { kind: 'delete', label: 'Supprimer', icon: 'bi-trash', tone: 'danger' }
   ],
   columns: [
+    { key: 'coverUrl', label: 'Aperçu', type: 'image' },
     { key: 'title', label: 'Titre' },
     { key: 'createdAt', label: 'Créé le', type: 'date' }
   ],

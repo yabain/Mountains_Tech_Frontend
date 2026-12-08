@@ -25,20 +25,26 @@
 }
 
 .media-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
   padding: 4px;
   border: 1px solid var(--adm-border, #e1e8ee);
   border-radius: 9px;
   background: #f5f8fb;
+  scrollbar-width: thin;
 
   button {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     min-height: 38px;
+    padding: 0 10px;
     border: 0;
     border-radius: 7px;
     background: transparent;
@@ -46,6 +52,7 @@
     font: inherit;
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     transition: background 150ms, color 150ms, box-shadow 150ms;
 

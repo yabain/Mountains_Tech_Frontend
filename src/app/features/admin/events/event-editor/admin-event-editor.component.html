@@ -13,8 +13,8 @@
     <div class="editor-loading">Chargement de l’événement…</div>
   } @else {
     @if (error()) { <div class="editor-error" role="alert">{{ error() }}</div> }
-    <form (ngSubmit)="submit()">
-      <section class="editor-card">
+    <form class="editor-form--event" (ngSubmit)="submit()">
+      <section class="editor-card editor-card--event-info">
         <h2>Informations de l’événement</h2>
         <div class="editor-grid">
           <div class="editor-field editor-field--full">
@@ -44,7 +44,7 @@
         </div>
       </section>
 
-      <section class="editor-card">
+      <section class="editor-card editor-card--event-cover">
         <h2>Image de couverture</h2>
         <div class="editor-field">
           <span class="editor-field-label">Choisissez la source de l’image</span>
@@ -77,7 +77,7 @@
         </div>
       </section>
 
-      <section class="editor-card">
+      <section class="editor-card editor-card--event-publication">
         <h2>Publication</h2>
         <div class="editor-grid">
           <div class="editor-field">
@@ -95,7 +95,7 @@
         </div>
       </section>
 
-      <section class="editor-card">
+      <section class="editor-card editor-card--event-panelists">
         <h2>Panélistes</h2>
         <p class="editor-help">Ajoutez les intervenants de l'événement. La photo est uploadée via multipart.</p>
         <div class="panelists-list">

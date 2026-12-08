@@ -56,7 +56,7 @@
         <i class="bi bi-search" aria-hidden="true"></i>
         <input type="search" [value]="search()" (input)="onSearchChange($any($event.target).value)" placeholder="Rechercher par titre..." aria-label="Rechercher une actualité par titre" />
       </label>
-      <button class="news-button news-button--outline" type="button" (click)="categoriesDialogOpen.set(true)">
+      <button class="res-btn res-btn--outline" type="button" (click)="categoriesDialogOpen.set(true)">
         <i class="bi bi-tags" aria-hidden="true"></i>Gérer les catégories
       </button>
       <button class="user-create-button" type="button" (click)="openCreate()">
@@ -80,7 +80,7 @@
                 <td class="news-title-cell">
                   <span class="news-thumbnail">
                     @if (row['coverUrl'] || row['imageUrl']) {
-                      <img [src]="row['coverUrl'] || row['imageUrl']" [alt]="''" />
+                      <img [src]="mediaUrl(row['coverUrl'] || row['imageUrl'])" [alt]="''" loading="lazy" />
                     } @else {
                       <i class="bi bi-image" aria-hidden="true"></i>
                     }
@@ -95,15 +95,27 @@
                 </td>
                 <td class="news-row-actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
                   @if (row['status'] === 'PUBLISHED') {
-                    <button class="news-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'DRAFT')">Désactiver</button>
+                    <button class="res-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'DRAFT')">
+                      <i class="bi bi-pause-circle" aria-hidden="true"></i><span class="res-action-label">Désactiver</span>
+                    </button>
                   } @else if (row['status'] === 'ARCHIVED') {
-                    <button class="news-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'DRAFT')">Restaurer</button>
+                    <button class="res-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'DRAFT')">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span class="res-action-label">Restaurer</span>
+                    </button>
                   } @else {
-                    <button class="news-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'PUBLISHED')">Publier</button>
+                    <button class="res-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'PUBLISHED')">
+                      <i class="bi bi-globe2" aria-hidden="true"></i><span class="res-action-label">Publier</span>
+                    </button>
                   }
-                  <button class="news-text-action" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'ARCHIVED')">Archiver</button>
-                  <button class="news-text-action" type="button" (click)="openEdit(row)">Modifier</button>
-                  <button class="news-delete-action" type="button" (click)="openDelete(row)">Supprimer</button>
+                  <button class="res-action-button" type="button" [disabled]="statusBusyId() === rowId(row)" (click)="changeStatus(row, 'ARCHIVED')">
+                    <i class="bi bi-archive" aria-hidden="true"></i><span class="res-action-label">Archiver</span>
+                  </button>
+                  <button class="res-action-button" type="button" (click)="openEdit(row)">
+                    <i class="bi bi-pencil" aria-hidden="true"></i><span class="res-action-label">Modifier</span>
+                  </button>
+                  <button class="res-action-button res-action-button--danger" type="button" (click)="openDelete(row)">
+                    <i class="bi bi-trash" aria-hidden="true"></i><span class="res-action-label">Supprimer</span>
+                  </button>
                 </td>
               </tr>
             } @empty {
@@ -120,9 +132,9 @@
         </select>
       </label>
       <div class="user-page-controls news-page-controls">
-        <button class="news-page-button" type="button" (click)="prevPage()" [disabled]="page() <= 1"><i class="bi bi-arrow-left" aria-hidden="true"></i> Précédent</button>
+        <button class="res-btn res-btn--outline" type="button" (click)="prevPage()" [disabled]="page() <= 1"><i class="bi bi-arrow-left" aria-hidden="true"></i> Précédent</button>
         <span>Page {{ page() }} / {{ pages() }} · {{ total() }} actualité(s)</span>
-        <button class="news-page-button" type="button" (click)="nextPage()" [disabled]="page() >= pages()">Suivant <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        <button class="res-btn res-btn--outline" type="button" (click)="nextPage()" [disabled]="page() >= pages()">Suivant <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
       </div>
       <span class="res-copyright">Copyright © 2026 Mountains Tech · Bangangté, Cameroun</span>
       <span class="res-credit">Développé par <em><a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></em></span>
@@ -146,7 +158,7 @@
           <p class="news-category-empty">Aucune catégorie sur cette page. Ajoutez-en une depuis le formulaire d’actualité.</p>
         }
         <p class="news-dialog-note">Les catégories sont définies dans chaque actualité. Cette liste reflète les éléments actuellement chargés.</p>
-        <footer><button class="news-button news-button--outline" type="button" (click)="categoriesDialogOpen.set(false)">Fermer</button></footer>
+        <footer><button class="res-btn res-btn--outline" type="button" (click)="categoriesDialogOpen.set(false)">Fermer</button></footer>
       </section>
     </div>
   }

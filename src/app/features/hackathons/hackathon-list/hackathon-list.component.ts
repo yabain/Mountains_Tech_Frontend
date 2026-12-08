@@ -28,7 +28,7 @@ export class HackathonListComponent implements OnInit {
   readonly pageSize = 8;
   hackathons: Hackathon[] = [];
   searchTerm = '';
-  selectedFilter = 'All Programs';
+  selectedFilter = 'Tout les programmes';
   visibleCount = this.pageSize;
   isLoading = true;
   hasError = false;
@@ -81,7 +81,7 @@ export class HackathonListComponent implements OnInit {
     return this.hackathons.filter((hackathon) => {
       const matchesSearch = [hackathon.title, hackathon.category, hackathon.location, hackathon.description]
         .some((value) => value?.toLowerCase().includes(term));
-      const matchesFilter = this.selectedFilter === 'All Programs'
+      const matchesFilter = this.selectedFilter === 'Tout les programmes'
         || this.selectedFilter.toLowerCase().includes(hackathon.category?.toLowerCase() ?? '')
         || hackathon.category?.toLowerCase().includes(this.selectedFilter.replace(' Challenges', '').toLowerCase()) === true;
       return matchesSearch && matchesFilter;

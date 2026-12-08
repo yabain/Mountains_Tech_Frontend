@@ -73,7 +73,7 @@ svg { width: 18px; height: 18px; }
     transition: opacity .2s ease, transform .2s ease;
 &:hover { transform: translateY(-1px); opacity: .8; }
   }
-.sr__logo { display: block; width: 240px; max-width: 100%; height: auto; object-fit: contain; }
+.sr__logo { display: block; width: 240px; max-width: 100%; height: auto; object-fit: contain; transform: scale(1.05); transform-origin: center; }
   .sr__intro {
     margin-bottom: .85rem;
     padding-bottom: .8rem;

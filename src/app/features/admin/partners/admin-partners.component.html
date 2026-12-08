@@ -69,7 +69,13 @@
               <tr>
                 @for (column of config.columns; track column.key) {
                   <td>
-                    @if (column.type === 'status') {
+                    @if (column.type === 'image') {
+                      @if (row[column.key]) {
+                        <img class="res-media-preview res-logo-preview" [src]="mediaUrl(row[column.key])" [alt]="'Logo de ' + (row['name'] || 'ce partenaire')" loading="lazy" />
+                      } @else {
+                        <span class="res-logo-placeholder" aria-hidden="true">{{ (row['name'] || '?').charAt(0).toUpperCase() }}</span>
+                      }
+                    } @else if (column.type === 'status') {
                       <span [class]="statusClass(row[column.key])">{{ cellValue(row, column) }}</span>
                     } @else {
                       {{ cellValue(row, column) }}

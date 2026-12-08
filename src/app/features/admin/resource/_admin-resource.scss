@@ -81,6 +81,7 @@ pre { max-width: min(70vw, 620px); max-height: 280px; overflow: auto; white-spac
 }
 .res-media-preview { display: block; width: 112px; height: 76px; border-radius: 6px; background: var(--adm-muted, #f1f3f5); object-fit: contain; }
 .res-logo-preview { width: 56px; height: 56px; }
+.res-media-placeholder { display: grid; width: 112px; height: 76px; place-items: center; border-radius: 6px; background: var(--adm-muted, #f1f3f5); color: var(--adm-muted-fg, #64748b); font-size: 20px; }
 video.res-media-preview { object-fit: contain; }
 .res-logo-placeholder { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid #cfe0ec; border-radius: 10px; background: linear-gradient(145deg, #edf6fc, #dceaf5); color: var(--adm-primary, #00447e); font-size: 20px; font-weight: 700; }
 .res-action-button {

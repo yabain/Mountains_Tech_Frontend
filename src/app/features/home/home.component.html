@@ -214,7 +214,7 @@
             <h3>{{ activity.title }}</h3>
             <p>{{ activity.description }}</p>
             <div class="activity-card__meta">
-              <picture>
+              <picture [class.activity-card__meta-picture--brand]="isNavbarLogo(activity.publisherImage || '/logoMountainsTech/logoNavBar.png')">
                 <source
                   *ngIf="isNavbarLogo(activity.publisherImage || '/logoMountainsTech/logoNavBar.png')"
                   media="(max-width: 768px)"

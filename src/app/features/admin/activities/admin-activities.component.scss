@@ -83,7 +83,7 @@
 
 .news-toggle__track.is-on { background: var(--news-primary); }
 .news-toggle__track.is-on > span { transform: translateX(11px); }
-.news-toggle:focus-visible, .news-landing-settings__toggle:focus-visible, .news-button:focus-visible { outline: 3px solid #00447e30; outline-offset: 2px; }
+.news-toggle:focus-visible, .news-landing-settings__toggle:focus-visible { outline: 3px solid #00447e30; outline-offset: 2px; }
 
 .news-landing-settings {
   overflow: hidden;
@@ -128,8 +128,6 @@
 .news-toolbar { gap: 12px; }
 .news-page .user-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .news-toolbar .user-search { max-width: 300px; }
-.news-toolbar .news-button { min-height: 36px; border-color: var(--news-border); border-radius: 6px; color: var(--news-primary); font-size: 13px; }
-.news-toolbar .news-button:hover { border-color: var(--news-primary); background: #f2f7fc; }
 .news-toolbar .user-create-button { margin-left: auto; }
 
 .news-table-card {
@@ -147,9 +145,9 @@
 
 .news-thumbnail {
   display: grid;
-  width: 42px;
-  height: 36px;
-  flex: 0 0 42px;
+  width: 80px;
+  height: 56px;
+  flex: 0 0 80px;
   place-items: center;
   overflow: hidden;
   border-radius: 5px;
@@ -165,22 +163,6 @@
 .news-toggle--row { min-height: 28px; padding: 4px; border: 0; background: transparent; }
 .news-row-actions { display: flex; max-width: none !important; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
 
-.news-action-button, .news-text-action, .news-delete-action {
-  min-height: 30px;
-  padding: 6px 10px;
-  border: 1px solid var(--news-border);
-  border-radius: 5px;
-  background: #fff;
-  color: var(--adm-fg, #34495d);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.news-action-button { border-color: var(--news-primary); color: var(--news-primary); font-weight: 600; }
-.news-action-button:hover, .news-text-action:hover { background: #f2f7fc; }
-.news-delete-action { border-color: #f2c7cc; background: #fff5f6; color: #a72d38; }
-.news-action-button:disabled, .news-text-action:disabled { opacity: .5; cursor: wait; }
 .news-empty { height: 100px; color: var(--news-muted); text-align: center; }
 .news-pagination { padding: 8px 0 16px; }
 .news-page-controls { margin-left: 0; }
@@ -209,5 +191,4 @@
 
 @media (max-width: 440px) {
   .news-global-toggles { align-items: flex-start; flex-direction: column; }
-  .news-toolbar .news-button { justify-content: center; }
 }

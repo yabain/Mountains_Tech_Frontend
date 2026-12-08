@@ -2,12 +2,12 @@
 
   <header class="program-hero">
     <div class="hero-copy">
-      <h1>Discover your next opportunity</h1>
-      <p>Explore curated innovation programs, hackathons, startup challenges and more. Find your next opportunity to build.</p>
+      <h1>Découvrez votre prochaine opportunité</h1>
+      <p>Explorez des programmes d'innovation sélectionnés, des hackathons, des concours de startups et bien plus encore. Trouvez votre prochaine opportunité pour créer. </p>
       <div class="hero-actions">
         <label class="search-box">
           <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Search startup challenges" aria-label="Search startup challenges"
+          <input type="search" placeholder="Rechercher les défis d'entreprises" aria-label="Rechercher les défis d'entreprises"
             [value]="searchTerm" (input)="searchTerm = $any($event.target).value">
         </label>
         <a class="my-programs-button" routerLink="/hackathons">My Programs <span aria-hidden="true">›</span></a>
@@ -32,9 +32,9 @@
 
   <div class="program-shell">
     <div class="filter-bar">
-      <button class="filter-pill" [class.filter-pill--active]="selectedFilter === 'All Programs'" type="button" (click)="selectFilter('All Programs')">All Programs</button>
+      <button class="filter-pill" [class.filter-pill--active]="selectedFilter === 'Tout les programmes'" type="button" (click)="selectFilter('Tout les programmes')">Tout les programmes</button>
       <button class="filter-pill" [class.filter-pill--active]="selectedFilter === 'Hackathons'" type="button" (click)="selectFilter('Hackathons')">Hackathons</button>
-      <button class="filter-pill" [class.filter-pill--active]="selectedFilter === 'Innovation Challenges'" type="button" (click)="selectFilter('Innovation Challenges')">Innovation Challenges</button>
+      <button class="filter-pill" [class.filter-pill--active]="selectedFilter === 'Innovation Challenges'" type="button" (click)="selectFilter('Innovation Challenges')">Défi d'innovation</button>
       <button class="filter-pill" [class.filter-pill--active]="selectedFilter === 'Startup Challenges'" type="button" (click)="selectFilter('Startup Challenges')">Startup Challenges</button>
       <span class="opportunity-count">{{ filteredHackathons.length }} opportunities</span>
     </div>

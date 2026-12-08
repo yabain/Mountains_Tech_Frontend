@@ -72,6 +72,13 @@
   width: 100%;
 }
 
+@media (max-width: 768px) {
+  .footer__logo {
+    transform: scale(1.1);
+    transform-origin: left center;
+  }
+}
+
 .footer__brand p {
   max-width: 280px;
   margin: 0 0 1.25rem;

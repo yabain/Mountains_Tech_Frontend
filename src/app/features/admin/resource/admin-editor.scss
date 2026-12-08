@@ -97,10 +97,201 @@
   font-size: 17px;
 }
 
+.editor-form--event,
+.editor-form--activity {
+  display: grid;
+  column-gap: 18px;
+}
+
+.editor-form--event {
+  grid-template-columns: minmax(210px, .85fr) minmax(0, 1.7fr);
+  grid-template-areas:
+    "cover info"
+    "publication publication"
+    "panelists panelists";
+}
+
+.editor-card--event-cover {
+  grid-area: cover;
+}
+
+.editor-card--event-info {
+  grid-area: info;
+}
+
+.editor-card--event-publication {
+  grid-area: publication;
+}
+
+.editor-card--event-panelists {
+  grid-area: panelists;
+}
+
+.editor-form--activity {
+  grid-template-columns: minmax(210px, 1fr) repeat(2, minmax(0, 1.5fr));
+  grid-template-areas: "cover info info";
+}
+
+.editor-card--activity-cover {
+  grid-area: cover;
+}
+
+.editor-card--activity-info {
+  grid-area: info;
+}
+
+.editor-card--event-cover .editor-image,
+.editor-card--activity-cover .editor-image {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.editor-card--event-cover .editor-image > div,
+.editor-card--activity-cover .editor-image > div {
+  width: 100%;
+}
+
+.editor-card--activity-cover .editor-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.editor-form--event > app-admin-resource-views,
+.editor-form--activity > app-admin-resource-views,
+.editor-form--event > .editor-actions,
+.editor-form--activity > .editor-actions {
+  grid-column: 1 / -1;
+}
+
 .editor-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 20px;
+}
+
+.editor-grid--partners {
+  grid-template-columns: minmax(210px, 1fr) repeat(2, minmax(0, 1.5fr));
+  grid-template-areas:
+    "logo name website"
+    "logo type status"
+    "logo order order"
+    "logo description description";
+}
+
+.editor-grid--partners .editor-field--logourl {
+  grid-area: logo;
+  align-content: start;
+}
+
+.editor-grid--partners .editor-field--name {
+  grid-area: name;
+}
+
+.editor-grid--partners .editor-field--website {
+  grid-area: website;
+}
+
+.editor-grid--partners .editor-field--type {
+  grid-area: type;
+}
+
+.editor-grid--partners .editor-field--status {
+  grid-area: status;
+}
+
+.editor-grid--partners .editor-field--order {
+  grid-area: order;
+}
+
+.editor-grid--partners .editor-field--description {
+  grid-area: description;
+}
+
+.editor-grid--projects,
+.editor-grid--hackathons {
+  grid-template-columns: minmax(210px, 1fr) repeat(2, minmax(0, 1.5fr));
+}
+
+.editor-grid--projects {
+  grid-template-areas:
+    "cover title slug"
+    "cover excerpt excerpt"
+    "cover startdate enddate"
+    "cover partners partners"
+    "cover tags tags";
+}
+
+.editor-grid--hackathons {
+  grid-template-areas:
+    "cover title slug"
+    "cover description description"
+    "cover startdate enddate"
+    "cover registrationdeadline maxteamsize"
+    "cover minteamsize ."
+    "cover themes themes"
+    "cover prizes prizes";
+}
+
+.editor-grid--projects .editor-field--coverurl,
+.editor-grid--hackathons .editor-field--coverurl {
+  grid-area: cover;
+  align-content: start;
+}
+
+.editor-grid--projects .editor-field--title,
+.editor-grid--hackathons .editor-field--title {
+  grid-area: title;
+}
+
+.editor-grid--projects .editor-field--slug,
+.editor-grid--hackathons .editor-field--slug {
+  grid-area: slug;
+}
+
+.editor-grid--projects .editor-field--excerpt {
+  grid-area: excerpt;
+}
+
+.editor-grid--projects .editor-field--startdate,
+.editor-grid--hackathons .editor-field--startdate {
+  grid-area: startdate;
+}
+
+.editor-grid--projects .editor-field--enddate,
+.editor-grid--hackathons .editor-field--enddate {
+  grid-area: enddate;
+}
+
+.editor-grid--projects .editor-field--partners {
+  grid-area: partners;
+}
+
+.editor-grid--projects .editor-field--tags {
+  grid-area: tags;
+}
+
+.editor-grid--hackathons .editor-field--description {
+  grid-area: description;
+}
+
+.editor-grid--hackathons .editor-field--registrationdeadline {
+  grid-area: registrationdeadline;
+}
+
+.editor-grid--hackathons .editor-field--maxteamsize {
+  grid-area: maxteamsize;
+}
+
+.editor-grid--hackathons .editor-field--minteamsize {
+  grid-area: minteamsize;
+}
+
+.editor-grid--hackathons .editor-field--themes {
+  grid-area: themes;
+}
+
+.editor-grid--hackathons .editor-field--prizes {
+  grid-area: prizes;
 }
 
 .editor-field {
@@ -366,9 +557,71 @@
   .editor-page { padding: 18px 0 20px; }
   .editor-heading,
   .editor-header { align-items: flex-start; flex-wrap: wrap; }
+  .editor-form--event,
+  .editor-form--activity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor-form--event {
+    grid-template-areas:
+      "info"
+      "cover"
+      "publication"
+      "panelists";
+  }
+  .editor-form--activity {
+    grid-template-areas:
+      "info"
+      "cover";
+  }
   .admin-page-footer { align-items: flex-start; flex-direction: column; gap: 8px; }
   .editor-grid { grid-template-columns: 1fr; }
+  .editor-grid--projects {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "slug"
+      "excerpt"
+      "cover"
+      "startdate"
+      "enddate"
+      "partners"
+      "tags";
+  }
+  .editor-grid--hackathons {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "slug"
+      "description"
+      "cover"
+      "startdate"
+      "enddate"
+      "registrationdeadline"
+      "maxteamsize"
+      "minteamsize"
+      "themes"
+      "prizes";
+  }
+  .editor-grid--projects .editor-field--coverurl,
+  .editor-grid--hackathons .editor-field--coverurl {
+    grid-column: auto;
+  }
+  .editor-grid--partners {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "logo"
+      "website"
+      "description"
+      "type"
+      "status"
+      "order";
+  }
   .editor-field--full { grid-column: auto; }
+  .editor-grid--projects .editor-field--full,
+  .editor-grid--hackathons .editor-field--full {
+    grid-column: auto;
+  }
   .editor-card { padding: 18px; }
   .editor-image { align-items: flex-start; flex-direction: column; }
 }

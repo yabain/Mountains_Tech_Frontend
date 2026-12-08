@@ -69,7 +69,13 @@
               <tr class="admin-row--clickable" tabindex="0" [attr.aria-label]="'Consulter ' + (row['title'] || 'cet événement')" (click)="openRow(row)" (keydown.enter)="openRow(row)">
                 @for (column of config.columns; track column.key) {
                   <td>
-                    @if (column.type === 'status') {
+                    @if (column.type === 'image') {
+                      @if (row[column.key]) {
+                        <img class="res-media-preview" [src]="mediaUrl(row[column.key])" [alt]="'Aperçu de ' + (row['title'] || 'cet événement')" loading="lazy" />
+                      } @else {
+                        <span class="res-media-placeholder" aria-hidden="true"><i class="bi bi-image"></i></span>
+                      }
+                    } @else if (column.type === 'status') {
                       <span [class]="statusClass(row[column.key])">{{ cellValue(row, column) }}</span>
                     } @else {
                       {{ cellValue(row, column) }}

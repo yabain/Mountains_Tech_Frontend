@@ -16,9 +16,14 @@
     <form (ngSubmit)="submit()">
       <section class="editor-card">
         <h2>{{ config()?.title }}</h2>
-        <div class="editor-grid">
+        <div
+          class="editor-grid"
+          [class.editor-grid--partners]="config()?.title === 'Partenaires'"
+          [class.editor-grid--projects]="config()?.title === 'Projets'"
+          [class.editor-grid--hackathons]="config()?.title === 'Hackathons'"
+        >
           @for (field of fields(); track field.key) {
-            <div class="editor-field" [class.editor-field--full]="field.type === 'textarea' || field.type === 'tags'">
+            <div [class]="'editor-field editor-field--' + field.key.toLowerCase()" [class.editor-field--full]="field.type === 'textarea' || field.type === 'tags'">
               <label [for]="'resource-' + field.key">{{ field.label }}{{ field.required ? ' *' : '' }}</label>
               @if (isImageField(field)) {
                 <div class="editor-image-source">
