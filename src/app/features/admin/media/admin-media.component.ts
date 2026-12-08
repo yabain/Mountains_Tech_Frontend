@@ -6,6 +6,7 @@ import { finalize, Observable } from 'rxjs';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { MediaUploadService } from '../../../core/services/media-upload.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
 const config: AdminResourceConfig = {
@@ -39,10 +40,11 @@ type MediaMode = 'file' | 'url' | 'pdf';
 })
 export class AdminMediaComponent extends AdminResourceBase {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly mediaUpload = inject(MediaUploadService);
 
   readonly mediaModalOpen = signal(false);
   readonly mediaMode = signal<MediaMode>('file');
-  readonly mediaFile = signal<File | null>(null);
+  readonly file = signal<File | null>(null);
   readonly mediaPreviewUrl = signal('');
   readonly mediaUrlValue = signal('');
   readonly mediaAlt = signal('');
@@ -64,7 +66,7 @@ export class AdminMediaComponent extends AdminResourceBase {
 
   openMediaCreate(): void {
     this.mediaMode.set('file');
-    this.mediaFile.set(null);
+    this.file.set(null);
     this.mediaUrlValue.set('');
     this.mediaAlt.set('');
     this.mediaError.set('');
@@ -74,7 +76,7 @@ export class AdminMediaComponent extends AdminResourceBase {
 
   closeMediaCreate(): void {
     this.mediaModalOpen.set(false);
-    this.mediaFile.set(null);
+    this.file.set(null);
     this.mediaUrlValue.set('');
     this.mediaAlt.set('');
     this.mediaError.set('');
@@ -87,7 +89,7 @@ export class AdminMediaComponent extends AdminResourceBase {
     }
     this.mediaMode.set(mode);
     this.mediaError.set('');
-    this.mediaFile.set(null);
+    this.file.set(null);
     this.revokePreview();
   }
 
@@ -136,15 +138,21 @@ export class AdminMediaComponent extends AdminResourceBase {
     this.mediaError.set('');
 
     if (this.mediaMode() === 'file' || this.mediaMode() === 'pdf') {
-      const file = this.mediaFile();
+      const file = this.file();
       if (!file) {
         this.mediaError.set('Sélectionnez un fichier à envoyer.');
         return;
       }
-      const formData = new FormData();
-      formData.append('file', file);
-      if (this.mediaAlt().trim()) formData.append('alt', this.mediaAlt().trim());
-      this.saveMedia(() => this.api.post<unknown>(API_ROUTES.admin.mediaUpload, formData), 'Média envoyé.');
+      const alt = this.mediaAlt().trim();
+      this.saveMedia(
+        () => this.mediaUpload.upload(
+          API_ROUTES.admin.mediaUpload,
+          file,
+          file.name,
+          alt ? { alt } : {}
+        ),
+        'Média envoyé.'
+      );
       return;
     }
 
@@ -189,7 +197,7 @@ export class AdminMediaComponent extends AdminResourceBase {
   }
 
   private selectMediaFile(file: File | null): void {
-    this.mediaFile.set(null);
+    this.file.set(null);
     this.mediaError.set('');
     this.revokePreview();
     if (!file) {
@@ -231,7 +239,7 @@ export class AdminMediaComponent extends AdminResourceBase {
     const safeFile = safeName === file.name
       ? file
       : new File([file], safeName, { type: file.type, lastModified: file.lastModified });
-    this.mediaFile.set(safeFile);
+    this.file.set(safeFile);
     if (isImage) {
       this.mediaPreviewUrl.set(URL.createObjectURL(safeFile));
     }

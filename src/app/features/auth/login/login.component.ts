@@ -45,6 +45,10 @@ export class LoginComponent {
   }
 
   onSubmit(): void {
+    if (this.isSubmitting) {
+      return;
+    }
+
     this.errorMessage = '';
 
     if (this.loginForm.invalid) {
@@ -57,8 +61,11 @@ export class LoginComponent {
     const { email, password } = this.loginForm.getRawValue();
 
     this.authService.login(email.trim(), password).subscribe({
-      next: () => {
-        this.notificationService.success('Connexion réussie.');
+      next: (user) => {
+        this.notificationService.success(
+          'Vous êtes connecté à Mountains Tech.',
+          `Bienvenue, ${user.name} !`
+        );
         void this.router.navigateByUrl(this.authService.hasDashboardAccess() ? '/dashboard' : '/');
       },
       error: (error: HttpErrorResponse) => {

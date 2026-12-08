@@ -31,7 +31,6 @@ export class TopBarComponent {
 
   readonly currentUser$ = this.authService.currentUser$;
   readonly accountMenuOpen = signal(false);
-  readonly welcomeShown = signal(false);
 
   userInitials(user: AuthUser | null): string {
     if (!user) {
@@ -79,9 +78,5 @@ export class TopBarComponent {
   @HostListener('document:keydown.escape')
   closeOnEscape(): void {
     this.closeAccountMenu();
-  }
-
-  onWelcomeAutoClosed(): void {
-    this.welcomeShown.set(true);
   }
 }

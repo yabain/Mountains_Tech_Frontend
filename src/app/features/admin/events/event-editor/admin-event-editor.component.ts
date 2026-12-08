@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
+import { MediaUploadService } from '../../../../core/services/media-upload.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
 import { AdminDateTimePickerComponent } from '../../resource/admin-date-time-picker.component';
@@ -36,6 +37,7 @@ interface EventForm {
 })
 export class AdminEventEditorComponent {
   private readonly api = inject(ApiService);
+  private readonly mediaUpload = inject(MediaUploadService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly notification = inject(NotificationService);
@@ -160,11 +162,15 @@ export class AdminEventEditorComponent {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    const body = new FormData();
-    body.append('file', file);
-    body.append('name', this.panelists()[index]?.name ?? '');
-    body.append('role', this.panelists()[index]?.role ?? '');
-    this.api.post<unknown>(`${API_ROUTES.admin.events}/${this.eventId}/panelists`, body)
+    this.mediaUpload.upload(
+      `${API_ROUTES.admin.events}/${this.eventId}/panelists`,
+      file,
+      file.name,
+      {
+        name: this.panelists()[index]?.name ?? '',
+        role: this.panelists()[index]?.role ?? ''
+      }
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => { input.value = ''; },
@@ -189,11 +195,9 @@ export class AdminEventEditorComponent {
     this.clearLocalCoverPreview();
     this.coverPreviewObjectUrl = URL.createObjectURL(file);
     this.localCoverPreview.set(this.coverPreviewObjectUrl);
-    const body = new FormData();
-    body.append('file', file);
     this.uploading.set(true);
     this.error.set('');
-    this.api.post<unknown>(API_ROUTES.admin.mediaUpload, body)
+    this.mediaUpload.upload(API_ROUTES.admin.mediaUpload, file, file.name)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

@@ -134,7 +134,7 @@
             <span class="count">{{ recipientCount ?? '—' }}</span>
             <span class="label">destinataire{{ recipientCount === 1 ? '' : 's' }}</span>
           </div>
-          <button type="button" class="btn-ghost btn-sm" (click)="countRecipients()" [disabled]="countingRecipients">
+          <button type="button" class="btn-ghost" (click)="countRecipients()" [disabled]="countingRecipients">
             <i class="bi bi-arrow-clockwise" [class.spinning]="countingRecipients" aria-hidden="true"></i>
             {{ countingRecipients ? 'Comptage…' : 'Recalculer' }}
           </button>
@@ -157,7 +157,7 @@
             @if (scheduleTypeCtrl.value === 'scheduled') {
               <button
                 type="button"
-                class="btn-outline btn-lg"
+                class="btn-outline"
                 (click)="schedule()"
                 [disabled]="saving || form.invalid || recipientCount === null || recipientCount === 0"
               >
@@ -167,7 +167,7 @@
             } @else {
               <button
                 type="button"
-                class="btn-primary btn-lg"
+                class="btn-primary"
                 (click)="sendNow()"
                 [disabled]="saving || form.invalid || recipientCount === null || recipientCount === 0"
               >

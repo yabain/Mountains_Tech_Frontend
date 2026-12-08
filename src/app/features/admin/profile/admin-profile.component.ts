@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { AuthService, AuthUser } from '../../../core/auth/services/auth.service';
 import { ApiService } from '../../../core/http/api.service';
+import { MediaUploadService } from '../../../core/services/media-upload.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { normalizeRole } from '../admin-navigation';
@@ -28,6 +29,7 @@ const ROLE_LABELS: Record<string, string> = {
 export class AdminProfileComponent {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
+  private readonly mediaUpload = inject(MediaUploadService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly user = this.auth.currentUser$.value;
@@ -134,9 +136,7 @@ export class AdminProfileComponent {
   private async convertAndUpload(file: File, input: HTMLInputElement): Promise<void> {
     try {
       const webp = await this.toWebp(file);
-      const body = new FormData();
-      body.append('file', webp);
-      this.api.post<unknown>(API_ROUTES.admin.mediaUpload, body)
+      this.mediaUpload.upload(API_ROUTES.admin.mediaUpload, webp, webp.name)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (response) => {

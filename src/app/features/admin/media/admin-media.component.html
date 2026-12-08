@@ -203,15 +203,15 @@
           </div>
 
           @if (mediaMode() === 'file') {
-            <div 
-              class="media-dropzone" 
-              (dragover)="onDragOver($event)" 
-              (dragleave)="onDragLeave($event)" 
+            <div
+              class="media-dropzone"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
               (drop)="onDrop($event)"
               [class.media-dropzone--dragover]="isDragOver()"
             >
               <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-              <strong>{{ mediaFile()?.name || 'Cliquez ou glissez-déposez un fichier' }}</strong>
+              <strong>{{ file()?.name || 'Cliquez ou glissez-déposez un fichier' }}</strong>
               <span>Images et PDF — 10 Mo maximum</span>
               <input #fileInput id="media-file" type="file" accept="image/*,application/pdf" (change)="onMediaFileSelected($event)" />
             </div>
@@ -224,7 +224,7 @@
               [class.media-dropzone--dragover]="isDragOver()"
             >
               <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
-              <strong>{{ mediaFile()?.name || 'Cliquez ou glissez-déposez un PDF' }}</strong>
+              <strong>{{ file()?.name || 'Cliquez ou glissez-déposez un PDF' }}</strong>
               <span>PDF uniquement — 10 Mo maximum</span>
               <input #fileInputPdf id="media-file-pdf" type="file" accept="application/pdf" (change)="onMediaFileSelected($event)" />
             </div>

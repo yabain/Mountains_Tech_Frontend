@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, map } from 'rxjs';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-routes';
@@ -15,7 +16,10 @@ const config: AdminResourceConfig = {
   icon: 'bi-megaphone-fill',
   endpoint: API_ROUTES.admin.announcements,
   shape: 'items',
-  searchable: false,
+  searchable: true,
+  statusParam: 'status',
+  statusField: 'status',
+  statusOptions: ['DRAFT', 'SCHEDULED', 'PROCESSING', 'SENT', 'FAILED', 'CANCELLED'],
   columns: [
     { key: 'subject', label: 'Objet' },
     { key: 'status', label: 'Statut', type: 'status' },
@@ -43,6 +47,72 @@ export class AdminAnnouncementsComponent extends AdminResourceBase {
   private readonly announcementsApi = inject(ApiService);
   private readonly announcementsNotification = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly statusCountsLoading = signal(true);
+  readonly statusCountsAvailable = signal(false);
+  readonly statusCounts = signal({ drafts: 0, scheduled: 0, sending: 0, sent: 0, failed: 0, cancelled: 0 });
+  readonly announcementStats = computed(() => {
+    const counts = this.statusCounts();
+    return { ...counts, total: Object.values(counts).reduce((sum, count) => sum + count, 0) };
+  });
+
+  constructor() {
+    super();
+    this.loadStatusCounts();
+  }
+
+  private loadStatusCounts(): void {
+    const statuses = ['DRAFT', 'SCHEDULED', 'PROCESSING', 'SENT', 'FAILED', 'CANCELLED'] as const;
+    this.statusCountsLoading.set(true);
+    forkJoin(statuses.map((status) =>
+      this.announcementsApi.get<unknown>(API_ROUTES.admin.announcements, { status, page: 1, limit: 1 })
+    )).pipe(
+      map((responses) => responses.map((response) => this.extractTotal(response))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (values) => {
+        this.statusCounts.set({
+          drafts: values[0],
+          scheduled: values[1],
+          sending: values[2],
+          sent: values[3],
+          failed: values[4],
+          cancelled: values[5]
+        });
+        this.statusCountsAvailable.set(true);
+        this.statusCountsLoading.set(false);
+      },
+      error: () => {
+        this.statusCountsLoading.set(false);
+        this.announcementsNotification.error('Impossible de charger les statistiques des annonces.');
+      }
+    });
+  }
+
+  setStatusFilter(status: string): void {
+    this.onStatusFilterChange(status);
+  }
+
+  private extractTotal(response: unknown): number {
+    if (typeof response !== 'object' || response === null) {
+      throw new Error('Réponse de pagination des annonces invalide.');
+    }
+
+    const outer = response as Record<string, unknown>;
+    const data = typeof outer['data'] === 'object' && outer['data'] !== null
+      ? outer['data'] as Record<string, unknown>
+      : outer;
+    const pagination = typeof data['pagination'] === 'object' && data['pagination'] !== null
+      ? data['pagination'] as Record<string, unknown>
+      : typeof outer['pagination'] === 'object' && outer['pagination'] !== null
+        ? outer['pagination'] as Record<string, unknown>
+        : null;
+    const total = pagination?.['total'] ?? data['total'] ?? outer['total'];
+    const parsedTotal = typeof total === 'number' || typeof total === 'string' ? Number(total) : Number.NaN;
+    if (!Number.isFinite(parsedTotal) || parsedTotal < 0) {
+      throw new Error('La réponse ne contient pas de total valide pour les annonces.');
+    }
+    return parsedTotal;
+  }
 
   goToEmailSettings(): void {
     void this.announcementsRouter.navigate(['/dashboard/email-settings']);
@@ -125,10 +195,12 @@ export class AdminAnnouncementsComponent extends AdminResourceBase {
           if (failure) {
             this.announcementsNotification.error(failure);
             this.load();
+            this.loadStatusCounts();
             return;
           }
           this.announcementsNotification.success('Campagne ajoutée à la file d’envoi.');
           this.load();
+          this.loadStatusCounts();
         },
         error: (error: unknown) => {
           this.announcementsNotification.error(apiErrorMessage(error, 'Impossible de lancer l’envoi.'));
@@ -145,6 +217,7 @@ export class AdminAnnouncementsComponent extends AdminResourceBase {
         next: () => {
           this.announcementsNotification.success('Envoi programmé annulé.');
           this.load();
+          this.loadStatusCounts();
         },
         error: (error: unknown) => {
           this.announcementsNotification.error(apiErrorMessage(error, 'Impossible d’annuler cet envoi.'));
