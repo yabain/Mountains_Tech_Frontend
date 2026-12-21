@@ -1,1 +1,43 @@
 @use '../resource/admin-resource';
+
+.event-lifecycle-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.event-lifecycle-card {
+  min-height: 58px;
+  border: 1px solid #dde5ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: default;
+  font: inherit;
+}
+
+.event-lifecycle-card strong {
+  color: #17324d;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.event-lifecycle-card[data-lifecycle="ONGOING"] strong {
+  color: #007a67;
+}
+
+.event-lifecycle-card[data-lifecycle="COMPLETED"] strong {
+  color: #64748b;
+}
+
+@media (max-width: 560px) {
+  .event-lifecycle-stats {
+    grid-template-columns: 1fr;
+  }
+}

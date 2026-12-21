@@ -16,6 +16,23 @@
   margin-bottom: 20px;
 }
 
+.news-page .admin-page-heading {
+  min-height: 68px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.news-page .content-resource-toolbar {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+}
+
 .news-heading h1 {
   display: flex;
   align-items: center;
@@ -132,8 +149,8 @@
 
 .news-table-card {
   padding: 14px 20px 20px;
+  border: 1px solid #e5eaf1;
   border-radius: 9px;
-  box-shadow: 0 3px 14px rgb(22 34 51 / 8%);
 }
 
 .news-table { min-width: 900px; }

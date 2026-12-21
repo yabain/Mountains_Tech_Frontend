@@ -6,6 +6,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { RESOURCE_CONFIG, ResourceField, ResourceListColumn, ResourceRowAction } from './admin-resource.config';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-timing';
 
 type Row = Record<string, any>;
 const MEDIA_URL_FIELDS = [
@@ -301,6 +302,9 @@ export abstract class AdminResourceBase {
   cellValue(row: Row, column: ResourceListColumn): string {
     if (!row) {
       return '-';
+    }
+    if (column.key === 'lifecycle' && this.config.endpoint.includes('/events')) {
+      return eventTimingLabel(eventTimingStatus(row));
     }
     if (column.type === 'read') {
       return this.isReadValue(row[column.key]) ? 'Lu' : 'Non lu';

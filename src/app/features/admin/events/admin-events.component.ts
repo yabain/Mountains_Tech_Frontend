@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-timing';
 
 const config: AdminResourceConfig = {
   title: 'Événements',
@@ -45,7 +46,8 @@ const config: AdminResourceConfig = {
     { key: 'title', label: 'Titre' },
     { key: 'category', label: 'Categorie' },
     { key: 'location', label: 'Lieu' },
-    { key: 'startAt', label: 'Debut', type: 'date' }
+    { key: 'startAt', label: 'Debut', type: 'date' },
+    { key: 'lifecycle', label: 'Période' }
   ],
   fields: [
     { key: 'title', label: 'Titre', type: 'text', required: true },
@@ -71,8 +73,22 @@ const config: AdminResourceConfig = {
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AdminEventsComponent extends AdminResourceBase {
+export class AdminEventsComponent extends AdminResourceBase implements OnDestroy {
   private readonly eventsRouter = inject(Router);
+  readonly now = signal(new Date());
+  private readonly lifecycleTimer = setInterval(() => this.now.set(new Date()), 60_000);
+
+  ngOnDestroy(): void {
+    clearInterval(this.lifecycleTimer);
+  }
+
+  lifecycleCount(status: 'UPCOMING' | 'ONGOING' | 'COMPLETED'): number {
+    return this.rows().filter((row) => eventTimingStatus(row, this.now()) === status).length;
+  }
+
+  lifecycleLabel(status: 'UPCOMING' | 'ONGOING' | 'COMPLETED'): string {
+    return eventTimingLabel(status);
+  }
 
   override openCreate(): void {
     void this.eventsRouter.navigate(['/dashboard/events/new']);

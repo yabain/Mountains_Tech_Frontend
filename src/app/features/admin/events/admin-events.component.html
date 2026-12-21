@@ -11,6 +11,14 @@
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {
+    <div class="event-lifecycle-stats" role="group" aria-label="États automatiques des événements">
+      @for (status of ['UPCOMING', 'ONGOING', 'COMPLETED']; track status) {
+        <button type="button" class="event-lifecycle-card" [attr.data-lifecycle]="status">
+          <strong>{{ lifecycleCount($any(status)) }}</strong>
+          <span>{{ lifecycleLabel($any(status)) }}</span>
+        </button>
+      }
+    </div>
     @if (statusOptions.length) {
       <div class="user-stats" role="group" aria-label="Filtrer par statut">
         <button type="button" class="user-stat-card" [class.user-stat-card--selected]="!resourceStatusFilter()" (click)="setResourceStatusFilter('')">

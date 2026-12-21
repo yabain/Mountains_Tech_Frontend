@@ -78,6 +78,18 @@
   line-height: 1.6;
 }
 
+.event-timing-status {
+  display: inline-flex;
+  margin: 0 0 1rem;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 4px;
+  background: rgba(0, 68, 126, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 // Actions hero — bouton + infos pratiques
 .hero-actions {
   display: flex;

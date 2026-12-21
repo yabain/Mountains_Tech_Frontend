@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../../../core/utils/api-error';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../../core/models/event.interface';
+import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-timing';
 
 /**
  * Page listant tous les événements publics.
@@ -88,7 +89,8 @@ export class EventListComponent implements OnInit {
     }).format(new Date(value));
   }
 
-  statusLabel(status: string): string {
+  statusLabel(status: string, event?: EventItem): string {
+    if (event) return eventTimingLabel(eventTimingStatus(event));
     return status === 'PUBLISHED' ? 'À venir' : status === 'ARCHIVED' ? 'Terminé' : 'Bientôt';
   }
 }

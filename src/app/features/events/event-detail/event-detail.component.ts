@@ -9,6 +9,7 @@ import { ApiService } from '../../../core/http/api.service';
 import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem } from '../../../core/models/event.interface';
+import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-timing';
 
 /**
  * Page de détail d'un événement identifié par son slug dans l'URL.
@@ -99,6 +100,10 @@ export class EventDetailComponent implements OnInit, OnDestroy {
   /** Retourne true si l'événement nécessite une inscription préalable. */
   needsRegistration(): boolean {
     return this.event?.registrationRequired ?? false;
+  }
+
+  timingLabel(): string {
+    return this.event ? eventTimingLabel(eventTimingStatus(this.event)) : 'À venir';
   }
 
   copyEventLink(): void {

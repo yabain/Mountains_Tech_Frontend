@@ -55,6 +55,43 @@
   margin-top: 20px;
 }
 
+.resource-views__metric-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: end;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.resource-views__metric-row .resource-views__metric {
+  margin-top: 0;
+}
+
+.resource-views__chart {
+  width: 100%;
+  height: 140px;
+  overflow: visible;
+}
+
+.resource-views__area {
+  fill: rgba(0, 92, 168, 0.08);
+}
+
+.resource-views__line {
+  fill: none;
+  stroke: #005ca8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.resource-views__history-label {
+  margin: 6px 0 0 174px;
+  color: #64748b;
+  font-size: 12px;
+}
+
 .resource-views__metric strong {
   color: #172c5b;
   font-size: 32px;
@@ -78,5 +115,13 @@
 
   .resource-views__heading {
     align-items: flex-start;
+  }
+
+  .resource-views__metric-row {
+    grid-template-columns: 1fr;
+  }
+
+  .resource-views__history-label {
+    margin-left: 0;
   }
 }
