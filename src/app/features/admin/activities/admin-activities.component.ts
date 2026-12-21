@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 const config: AdminResourceConfig = {
   title: 'Actualités',
@@ -37,7 +39,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-activities',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './admin-activities.component.html',
   styleUrl: './admin-activities.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

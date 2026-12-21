@@ -11,6 +11,8 @@ import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { EventItem, EventListData } from '../../../core/models/event.interface';
 import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-timing';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 /**
  * Page listant tous les événements publics.
@@ -20,7 +22,7 @@ import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-t
 @Component({
   selector: 'app-event-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './event-list.component.html',
   styleUrl: './event-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

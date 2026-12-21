@@ -8,6 +8,8 @@ import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { MediaUploadService } from '../../../core/services/media-upload.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 const config: AdminResourceConfig = {
   title: 'Médias',
@@ -32,7 +34,7 @@ type MediaMode = 'file' | 'url' | 'pdf';
 @Component({
   selector: 'app-admin-media',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './admin-media.component.html',
   styleUrl: './admin-media.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

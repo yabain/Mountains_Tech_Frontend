@@ -11,7 +11,7 @@
   </header>
 
   @if (loading()) {
-    <div class="editor-loading" role="status">Chargement du membre…</div>
+    <app-content-skeleton variant="form" [count]="4" />
   } @else if (error() && !member()) {
     <div class="editor-error" role="alert">{{ error() }}</div>
   } @else if (member()) {

@@ -22,6 +22,8 @@ import { SiteData } from '../../core/models/site.model';
 import { SiteDataService } from '../../core/services/site-data.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { scrollRevealAnimation } from '../../core/animations/scroll-reveal.animation';
+import { ContentSkeletonComponent } from '../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../shared/directives/lazy-image.directive';
 
 /**
  * Page d'accueil du site public.
@@ -33,7 +35,7 @@ import { scrollRevealAnimation } from '../../core/animations/scroll-reveal.anima
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonComponent],
+  imports: [CommonModule, FormsModule, ButtonComponent, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

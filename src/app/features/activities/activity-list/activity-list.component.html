@@ -28,14 +28,14 @@
         aria-label="Rechercher une activité">
     </label>
 
-    <p class="state-message" *ngIf="isLoading">Chargement des activités...</p>
+    <app-content-skeleton *ngIf="isLoading" variant="cards" [count]="6" />
     <p class="state-message state-message--error" *ngIf="hasError">Impossible de charger les activités pour le moment.</p>
     <p class="state-message" *ngIf="!isLoading && !hasError && !filteredActivities.length">Aucune activité ne correspond à votre recherche.</p>
 
     <div class="activity-grid" *ngIf="!isLoading && !hasError && filteredActivities.length">
       <article class="activity-card" *ngFor="let activity of filteredActivities">
         <div class="activity-cover">
-          <img *ngIf="activity.coverUrl" [src]="activity.coverUrl" [alt]="activity.title">
+          <img *ngIf="activity.coverUrl" [src]="activity.coverUrl" [alt]="activity.title" appLazyImage [dominantColor]="activity.dominantColor">
           <div class="activity-cover__fallback" *ngIf="!activity.coverUrl" aria-hidden="true">MT</div>
           <span class="date-badge">{{ activity.date ? formatDate(activity.date) : 'Date à confirmer' }}</span>
         </div>

@@ -9,6 +9,7 @@ import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 
 const config: AdminResourceConfig = {
   title: 'Prospects & Newsletter',
@@ -34,7 +35,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-newsletter',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent],
   templateUrl: './admin-newsletter.component.html',
   styleUrl: './admin-newsletter.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

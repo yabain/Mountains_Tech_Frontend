@@ -108,6 +108,8 @@ Recommandations backend : pseudonymiser les IP, ne pas stocker l'URL complète a
 
 `resolveMediaUrl` préfixe les chemins `/uploads/**` et `/media/**` avec `environment.mediaBaseUrl` si un CDN est configuré. Les assets applicatifs (`/logoMountainsTech/**`, etc.) restent servis par l'application.
 
+Les éléments illustrés peuvent fournir un champ optionnel `dominantColor` (chaîne hexadécimale, par exemple `#6f8fa8`) sur les réponses d'événements, membres, partenaires, projets, activités, hackathons et médias. Le frontend valide ce champ et l'utilise comme couleur de fond pendant le chargement de l'image, sans calcul côté navigateur. Ce champ n'est pas garanti par l'API actuelle ; en son absence ou si sa valeur est invalide, le fond bleu clair de marque `#e5f3fb` est utilisé.
+
 ## Contacts, newsletter, inscriptions
 
 Les routes existantes (`/public/contact`, `/public/newsletter/subscriptions`, `/public/events/:id/registrations`, etc.) sont inchangées. Le frontend envoie désormais `consent: true` pour les formulaires contact et inscription, et valide l'e-mail côté client.

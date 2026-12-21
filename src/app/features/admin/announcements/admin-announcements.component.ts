@@ -10,6 +10,7 @@ import { ApiService } from '../../../core/http/api.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { announcementQueueFailure, AnnouncementQueueResult } from './announcement-queue';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 
 const config: AdminResourceConfig = {
   title: 'Annonces',
@@ -36,7 +37,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-announcements',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ContentSkeletonComponent],
   templateUrl: './admin-announcements.component.html',
   styleUrl: './admin-announcements.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

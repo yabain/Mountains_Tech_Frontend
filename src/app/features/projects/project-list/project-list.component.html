@@ -24,14 +24,14 @@
         (input)="searchTerm = $any($event.target).value" aria-label="Rechercher un projet">
     </label>
 
-    <p class="state-message" *ngIf="isLoading">Chargement des projets...</p>
+    <app-content-skeleton *ngIf="isLoading" variant="cards" [count]="6" />
     <p class="state-message state-message--error" *ngIf="hasError">Impossible de charger les projets. Vérifiez votre accès administrateur.</p>
     <p class="state-message" *ngIf="!isLoading && !hasError && !filteredProjects.length">Aucun projet ne correspond à votre recherche.</p>
 
     <div class="card-grid" *ngIf="!isLoading && !hasError && filteredProjects.length">
       <article class="directory-card" *ngFor="let project of filteredProjects">
         <div class="card-cover">
-          <img *ngIf="project.coverUrl" [src]="project.coverUrl" [alt]="projectTitle(project)">
+          <img *ngIf="project.coverUrl" [src]="project.coverUrl" [alt]="projectTitle(project)" appLazyImage [dominantColor]="project.dominantColor">
           <span *ngIf="!project.coverUrl" aria-hidden="true">MT</span>
           <strong>{{ statusLabel(project.status) }}</strong>
         </div>

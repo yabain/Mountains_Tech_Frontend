@@ -28,7 +28,7 @@
         aria-label="Rechercher un partenaire">
     </label>
 
-    <p class="state-message" *ngIf="isLoading">Chargement des partenaires...</p>
+    <app-content-skeleton *ngIf="isLoading" variant="cards" [count]="6" />
     <p class="state-message state-message--error" *ngIf="hasError">Impossible de charger les partenaires pour le moment.</p>
     <ng-container *ngIf="!isLoading && !hasError && !filteredPartners.length">
       <p class="state-message" *ngIf="searchTerm.trim(); else noPartners">
@@ -54,7 +54,7 @@
         <div class="partner-card-surface">
           <div class="partner-card-front">
             <div class="partner-logo">
-              <img *ngIf="partner.logoUrl" [src]="mediaUrl(partner.logoUrl)" [alt]="'Logo de ' + partner.name" loading="lazy">
+              <img *ngIf="partner.logoUrl" [src]="mediaUrl(partner.logoUrl)" [alt]="'Logo de ' + partner.name" appLazyImage [dominantColor]="partner.dominantColor">
               <span *ngIf="!partner.logoUrl" aria-hidden="true">{{ partnerInitial(partner.name) }}</span>
             </div>
             <div class="partner-info">

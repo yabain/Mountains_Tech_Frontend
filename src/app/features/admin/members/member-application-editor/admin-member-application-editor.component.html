@@ -4,10 +4,11 @@
     <h1>Demande d'adhésion — {{ id() }}</h1>
   </header>
 
-  @if (loading()) { <div class="editor-state">Chargement des données…</div> }
-  @if (errorMsg()) { <div class="editor-error" role="alert">{{ errorMsg() }}</div> }
-
-  <form (ngSubmit)="submit()" class="editor-form">
+  @if (loading()) {
+    <app-content-skeleton variant="form" [count]="5" />
+  } @else {
+    @if (errorMsg()) { <div class="editor-error" role="alert">{{ errorMsg() }}</div> }
+    <form (ngSubmit)="submit()" class="editor-form">
     <section class="editor-card">
       <h2>Informations</h2>
       <div class="editor-grid">
@@ -42,7 +43,8 @@
       <button class="editor-btn" type="button" (click)="cancel()">Annuler</button>
       <button class="editor-btn editor-btn--primary" type="submit" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
     </footer>
-  </form>
+    </form>
+  }
   <footer class="admin-page-footer">
     <p>Copyright © 2026 Mountains Tech · Bangangté, Cameroun</p>
     <p>Développé par <a href="https://yaba-in.com" target="_blank" rel="noopener">Yaba-In</a></p>

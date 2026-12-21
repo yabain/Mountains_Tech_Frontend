@@ -8,6 +8,7 @@ import type Highcharts from 'highcharts/esm/highcharts';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { DashboardDataService } from './dashboard-data.service';
 import { cityFromGeocodingResult, isDaylightAtLocation } from './dashboard-location.utils';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 
 type ChartPeriod = '24h' | '7d' | '30d' | '12m';
 interface DashboardLocation { city: string | null; latitude: number; longitude: number }
@@ -15,7 +16,7 @@ interface DashboardLocation { city: string | null; latitude: number; longitude: 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [AsyncPipe, RouterLink, HighchartsChartComponent],
+  imports: [AsyncPipe, RouterLink, HighchartsChartComponent, ContentSkeletonComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

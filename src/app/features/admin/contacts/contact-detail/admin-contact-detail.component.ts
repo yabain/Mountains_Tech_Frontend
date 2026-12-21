@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ContentSkeletonComponent } from '../../../../shared/components/content-skeleton/content-skeleton.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -15,7 +16,7 @@ type ContactRecord = Record<string, unknown>;
 @Component({
   selector: 'app-admin-contact-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ContentSkeletonComponent],
   templateUrl: './admin-contact-detail.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

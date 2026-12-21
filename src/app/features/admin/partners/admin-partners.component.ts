@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 const config: AdminResourceConfig = {
   title: 'Partenaires',
@@ -40,7 +42,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-partners',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './admin-partners.component.html',
   styleUrl: './admin-partners.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

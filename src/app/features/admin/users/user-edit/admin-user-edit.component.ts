@@ -8,11 +8,12 @@ import { API_ROUTES } from '../../../../core/constants/api-routes';
 import { ApiService } from '../../../../core/http/api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { ADMIN_USER_ROLES, AdminUserForm, apiErrorMessage, asRecord } from '../admin-user-form.model';
+import { ContentSkeletonComponent } from '../../../../shared/components/content-skeleton/content-skeleton.component';
 
 @Component({
   selector: 'app-admin-user-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent],
   templateUrl: './admin-user-edit.component.html',
   styleUrl: '../admin-user-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -10,6 +10,7 @@ import { MediaUploadService } from '../../../core/services/media-upload.service'
 import { ADMIN_RESOURCE_CONFIG, AdminResourceConfig, ResourceField } from './admin-resource.config';
 import { AdminResourceViewsComponent } from './admin-resource-views.component';
 import { AdminDateTimePickerComponent } from './admin-date-time-picker.component';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
@@ -18,7 +19,7 @@ type FormValue = Record<string, unknown>;
 @Component({
   selector: 'app-admin-resource-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent, ContentSkeletonComponent],
   templateUrl: './admin-resource-editor.component.html',
   styleUrl: './admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

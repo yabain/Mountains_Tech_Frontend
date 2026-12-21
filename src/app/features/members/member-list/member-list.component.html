@@ -20,7 +20,7 @@
         (input)="searchTerm = $any($event.target).value" aria-label="Rechercher un membre">
     </label>
 
-    <p class="state-message" *ngIf="isLoading">Chargement des membres...</p>
+    <app-content-skeleton *ngIf="isLoading" variant="cards" [count]="6" />
     <p class="state-message state-message--error" *ngIf="hasError">Impossible de charger les membres. Vérifiez votre accès administrateur.</p>
     <p class="state-message" *ngIf="!isLoading && !hasError && !filteredMembers.length">Aucun membre ne correspond à votre recherche.</p>
 
@@ -31,7 +31,7 @@
         <div class="member-card-surface">
           <div class="member-card-front">
             <div class="member-avatar">
-              <img *ngIf="memberLogoUrl(member)" [src]="memberLogoUrl(member)" [alt]="'Logo de ' + memberName(member)" loading="lazy">
+              <img *ngIf="memberLogoUrl(member)" [src]="memberLogoUrl(member)" [alt]="'Logo de ' + memberName(member)" appLazyImage [dominantColor]="member.dominantColor">
               <span *ngIf="!memberLogoUrl(member)" aria-hidden="true">{{ memberName(member).charAt(0).toUpperCase() }}</span>
             </div>
             <div class="member-info">

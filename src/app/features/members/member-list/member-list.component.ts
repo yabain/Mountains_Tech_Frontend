@@ -9,6 +9,8 @@ import { resolveMediaUrl } from '../../../core/utils/media-url';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Member, MemberListData } from '../../../core/models/member.interface';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 /**
  * Page listant tous les membres publics de l'association.
@@ -18,7 +20,7 @@ import { ButtonComponent } from '../../../shared/components/button/button.compon
 @Component({
   selector: 'app-member-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ButtonComponent],
+  imports: [CommonModule, RouterLink, ButtonComponent, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './member-list.component.html',
   styleUrl: './member-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

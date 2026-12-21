@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../core/constants/api-routes';
@@ -13,7 +14,7 @@ type MemberRecord = Record<string, unknown>;
 @Component({
   selector: 'app-admin-member-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ContentSkeletonComponent],
   templateUrl: './admin-member-detail.component.html',
   styleUrl: './admin-member-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

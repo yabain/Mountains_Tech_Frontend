@@ -10,6 +10,7 @@ import { MediaUploadService } from '../../../../core/services/media-upload.servi
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
 import { AdminDateTimePickerComponent } from '../../resource/admin-date-time-picker.component';
+import { ContentSkeletonComponent } from '../../../../shared/components/content-skeleton/content-skeleton.component';
 import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 
@@ -30,7 +31,7 @@ interface EventForm {
 @Component({
   selector: 'app-admin-event-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, AdminDateTimePickerComponent, ContentSkeletonComponent],
   templateUrl: './admin-event-editor.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

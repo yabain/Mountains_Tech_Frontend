@@ -5,6 +5,7 @@ export interface Hackathon {
   description?: string;
   excerpt?: string;
   coverUrl?: string;
+  dominantColor?: string;
   category?: string;
   startDate?: string;
   endDate?: string;

@@ -8,6 +8,7 @@ import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 
 const config: AdminResourceConfig = {
   title: "Journaux d'audit",
@@ -29,7 +30,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent],
   templateUrl: './admin-audit-logs.component.html',
   styleUrl: './admin-audit-logs.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

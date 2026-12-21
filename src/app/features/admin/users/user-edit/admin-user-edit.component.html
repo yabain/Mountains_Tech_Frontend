@@ -15,9 +15,7 @@
   </header>
 
   @if (loading()) {
-    <div class="admin-user-form-card admin-user-loading" role="status">
-      <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement du compte…
-    </div>
+    <app-content-skeleton variant="form" [count]="5" />
   } @else if (error() && !form.email) {
     <div class="admin-user-form-card admin-user-load-error" role="alert">
       <i class="bi bi-exclamation-circle" aria-hidden="true"></i>

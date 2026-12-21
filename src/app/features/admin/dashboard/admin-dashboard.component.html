@@ -65,37 +65,37 @@
   </section>
 
   @if (loading() && sections().length === 0) {
-    <div class="charts-card"><div class="admin-state">Chargement des données...</div></div>
+    <app-content-skeleton variant="chart" [count]="10" />
   } @else if (error() && sections().length === 0) {
     <div class="charts-card"><div class="admin-state admin-state--error" role="alert">{{ error() }}</div></div>
-  }
-
-  <section class="charts-card" aria-label="Graphique de l’activité de la plateforme">
-    <div class="chart-head">
-      <div class="segmented" role="group" aria-label="Période du graphique">
-        @for (option of [
-          { value: '24h', label: '24 h' },
-          { value: '7d', label: '7 jours' },
-          { value: '30d', label: '30 jours' },
-          { value: '12m', label: '12 mois' }
-        ]; track option.value) {
-          <button type="button" [class.is-active]="period() === option.value" [attr.aria-pressed]="period() === option.value" (click)="setPeriod(option.value)">
-            {{ option.label }}
-          </button>
-        }
+  } @else {
+    <section class="charts-card" aria-label="Graphique de l’activité de la plateforme">
+      <div class="chart-head">
+        <div class="segmented" role="group" aria-label="Période du graphique">
+          @for (option of [
+            { value: '24h', label: '24 h' },
+            { value: '7d', label: '7 jours' },
+            { value: '30d', label: '30 jours' },
+            { value: '12m', label: '12 mois' }
+          ]; track option.value) {
+            <button type="button" [class.is-active]="period() === option.value" [attr.aria-pressed]="period() === option.value" (click)="setPeriod(option.value)">
+              {{ option.label }}
+            </button>
+          }
+        </div>
       </div>
-    </div>
-    <div class="chart-summary">
-      <strong>{{ chart().total.toLocaleString('fr-FR') }}</strong>
-      <span>éléments enregistrés sur la période</span>
-    </div>
-    <div class="chart-area">
-      <highcharts-chart class="activity-chart" [options]="chartOptions()" />
-    </div>
-    <div class="chart-footer">
-      <div class="chart-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Événements créés dans la plateforme, actualisés selon les données chargées.</div>
-    </div>
-  </section>
+      <div class="chart-summary">
+        <strong>{{ chart().total.toLocaleString('fr-FR') }}</strong>
+        <span>éléments enregistrés sur la période</span>
+      </div>
+      <div class="chart-area">
+        <highcharts-chart class="activity-chart" [options]="chartOptions()" />
+      </div>
+      <div class="chart-footer">
+        <div class="chart-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Événements créés dans la plateforme, actualisés selon les données chargées.</div>
+      </div>
+    </section>
+  }
 
   <footer class="admin-footer">
     <span>© 2026 Mountains Tech · Bangangté, Cameroun</span>

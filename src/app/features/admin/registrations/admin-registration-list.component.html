@@ -10,7 +10,7 @@
   </header>
 
   @if (loading()) {
-    <div class="editor-loading">Chargement des inscriptions…</div>
+    <app-content-skeleton variant="table" [count]="6" [columns]="6" />
   } @else if (error()) {
     <div class="editor-error" role="alert">{{ error() }}</div>
   } @else {

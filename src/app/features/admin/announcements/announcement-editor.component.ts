@@ -13,12 +13,13 @@ import { Announcement, AnnouncementPreviewData } from '../../../core/models/anno
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { AdminDateTimePickerComponent } from '../resource/admin-date-time-picker.component';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 import { announcementQueueFailure, AnnouncementQueueResult } from './announcement-queue';
 
 @Component({
   selector: 'app-announcement-editor',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, NgxEditorModule, AdminDateTimePickerComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, NgxEditorModule, AdminDateTimePickerComponent, ContentSkeletonComponent],
   templateUrl: './announcement-editor.component.html',
   styleUrl: './announcement-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

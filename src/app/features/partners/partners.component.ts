@@ -8,6 +8,8 @@ import { ApiService } from '../../core/http/api.service';
 import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ApiResponse } from '../../core/models/api-response.interface';
 import { Partner } from '../../core/models/partner.interface';
+import { ContentSkeletonComponent } from '../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../shared/directives/lazy-image.directive';
 
 interface PartnerListData {
   items: Partner[];
@@ -20,7 +22,7 @@ interface PartnerListData {
 @Component({
   selector: 'app-partners',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './partners.component.html',
   styleUrl: './partners.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

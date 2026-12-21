@@ -13,7 +13,7 @@
   </section>
 
   @if (loading()) {
-    <div class="admin-state">Chargement des données...</div>
+    <app-content-skeleton variant="table" [count]="8" [columns]="7" />
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {

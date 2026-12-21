@@ -10,7 +10,7 @@
   </header>
 
   @if (loading()) {
-    <div class="editor-loading">Chargement du message…</div>
+    <app-content-skeleton variant="form" [count]="4" />
   } @else if (error() && !contact()) {
     <div class="editor-error" role="alert">{{ error() }}</div>
   } @else {

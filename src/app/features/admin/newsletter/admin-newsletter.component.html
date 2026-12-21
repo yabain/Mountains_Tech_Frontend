@@ -22,7 +22,7 @@
   </header>
 
   @if (loading()) {
-    <div class="admin-state">Chargement des prospects...</div>
+    <app-content-skeleton variant="table" [count]="7" [columns]="5" />
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {

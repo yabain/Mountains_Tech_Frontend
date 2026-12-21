@@ -1,0 +1,235 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.content-skeleton {
+  width: 100%;
+  color: #172838;
+}
+
+.content-skeleton__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.content-skeleton__block {
+  display: block;
+  background: #e8edf2;
+  animation: content-skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.content-skeleton__card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.content-skeleton__card {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+  padding: 0 0 1rem;
+  overflow: hidden;
+  border: 1px solid #e1e8ec;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.content-skeleton__media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.15rem;
+  background: #e2e8ee;
+}
+
+.content-skeleton__line {
+  height: 0.75rem;
+  margin-inline: 0.9rem;
+  border-radius: 4px;
+}
+
+.content-skeleton__line--title {
+  width: 62%;
+  height: 1.1rem;
+  margin-top: 0.1rem;
+}
+
+.content-skeleton__line--short {
+  width: 28%;
+  height: 0.55rem;
+  margin-bottom: -0.25rem;
+}
+
+.content-skeleton__line--medium {
+  width: 76%;
+}
+
+.content-skeleton__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e1e8ec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.content-skeleton__table-wrap table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+}
+
+.content-skeleton__table-wrap th,
+.content-skeleton__table-wrap td {
+  height: 58px;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid #e8edf2;
+  text-align: left;
+}
+
+.content-skeleton__table-wrap th {
+  height: 42px;
+  background: #f7f9fb;
+}
+
+.content-skeleton__table-wrap th .content-skeleton__line {
+  width: 62%;
+  height: 0.55rem;
+  margin: 0;
+}
+
+.content-skeleton__table-cell {
+  width: min(100%, 8rem);
+  height: 0.7rem;
+  border-radius: 4px;
+}
+
+.content-skeleton__table-cell--media {
+  width: 3.2rem;
+  height: 2.4rem;
+  border-radius: 5px;
+}
+
+.content-skeleton__media-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.content-skeleton__media-tile {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+}
+
+.content-skeleton__chart,
+.content-skeleton__form {
+  padding: 1.25rem;
+  border: 1px solid #e1e8ec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.content-skeleton__chart-summary {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.content-skeleton__chart-value {
+  width: 6rem;
+  height: 2rem;
+  border-radius: 4px;
+}
+
+.content-skeleton__chart-caption {
+  width: 13rem;
+  max-width: 70%;
+  height: 0.75rem;
+  border-radius: 4px;
+}
+
+.content-skeleton__chart-plot {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 0.8rem;
+  height: 13rem;
+  padding: 1rem 0.5rem 0;
+  border-bottom: 1px solid #e1e8ec;
+  background: #fff;
+}
+
+.content-skeleton__chart-bar {
+  width: min(8%, 2.2rem);
+  height: 45%;
+  border-radius: 4px 4px 0 0;
+}
+
+.content-skeleton__chart-bar:nth-child(3n + 1) {
+  height: 68%;
+}
+
+.content-skeleton__chart-bar:nth-child(3n) {
+  height: 82%;
+}
+
+.content-skeleton__form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.content-skeleton__form-field {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.content-skeleton__form-label {
+  width: 10rem;
+  max-width: 50%;
+  height: 0.7rem;
+  border-radius: 4px;
+}
+
+.content-skeleton__form-control {
+  width: 100%;
+  height: 2.8rem;
+  border-radius: 5px;
+}
+
+@keyframes content-skeleton-pulse {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .content-skeleton__card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content-skeleton__media-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .content-skeleton__card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .content-skeleton__media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-skeleton__block {
+    animation: none;
+  }
+}

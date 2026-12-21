@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ContentSkeletonComponent } from '../../../../shared/components/content-skeleton/content-skeleton.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ROUTES } from '../../../../core/constants/api-routes';
@@ -19,7 +20,7 @@ interface AppForm {
 @Component({
   selector: 'app-admin-member-application-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent],
   templateUrl: './admin-member-application-editor.component.html',
   styleUrl: './admin-member-application-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

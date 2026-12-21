@@ -27,6 +27,11 @@
         class="article-cover"
         [src]="articleImage"
         [alt]="activity?.title || 'Illustration de l’actualité'"
+        width="1280"
+        height="720"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
       >
 
       <div class="article-body" *ngIf="activity?.contentHtml; else descriptionContent" [innerHTML]="activity!.contentHtml"></div>
@@ -74,6 +79,7 @@
             [src]="related.coverUrl || related.imageUrl"
             [alt]="related.title"
             loading="lazy"
+            decoding="async"
           >
           <span class="related-article__title">{{ related.title }}</span>
           <span class="read-more">Lire plus <span aria-hidden="true">→</span></span>

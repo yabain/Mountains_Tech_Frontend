@@ -9,6 +9,7 @@ import { ApiService } from '../../../../core/http/api.service';
 import { MediaUploadService } from '../../../../core/services/media-upload.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AdminResourceViewsComponent } from '../../resource/admin-resource-views.component';
+import { ContentSkeletonComponent } from '../../../../shared/components/content-skeleton/content-skeleton.component';
 import { extractUploadedMediaUrl, resolveMediaUrl } from '../../../../core/utils/media-url';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 
@@ -24,7 +25,7 @@ interface ActivityForm {
 @Component({
   selector: 'app-admin-activity-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminResourceViewsComponent],
+  imports: [CommonModule, FormsModule, AdminResourceViewsComponent, ContentSkeletonComponent],
   templateUrl: './admin-activity-editor.component.html',
   styleUrl: '../../resource/admin-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

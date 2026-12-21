@@ -16,7 +16,7 @@
     <article class="featured-program featured-program--hero" *ngIf="featuredProgram as featured">
       <span class="featured-ribbon">Featured</span>
       <div class="program-art program-art--blue">
-        <img *ngIf="featured.coverUrl" [src]="featured.coverUrl" [alt]="featured.title">
+        <img *ngIf="featured.coverUrl" [src]="featured.coverUrl" [alt]="featured.title" width="368" height="192" loading="eager" decoding="async" fetchpriority="high">
         <ng-container *ngIf="!featured.coverUrl">
           <span>{{ featured.category || 'MountainTech' }}</span>
           <strong>{{ featured.title }}</strong>
@@ -39,14 +39,14 @@
       <span class="opportunity-count">{{ filteredHackathons.length }} opportunities</span>
     </div>
 
-    <p class="state-message" *ngIf="isLoading">Loading programs...</p>
+    <app-content-skeleton *ngIf="isLoading" variant="cards" [count]="6" />
     <p class="state-message state-message--error" *ngIf="hasError">Unable to load programs right now.</p>
     <p class="state-message" *ngIf="!isLoading && !hasError && !filteredHackathons.length">No programs match your search.</p>
 
     <div class="program-grid" *ngIf="!isLoading && !hasError && filteredHackathons.length">
       <article class="program-card" *ngFor="let program of visiblePrograms">
         <div class="program-card__visual" [class]="'program-card__visual program-card__visual--' + program.tone">
-          <img *ngIf="program.coverUrl" [src]="program.coverUrl" [alt]="program.title">
+          <img *ngIf="program.coverUrl" [src]="program.coverUrl" [alt]="program.title" appLazyImage [dominantColor]="program.dominantColor">
           <span class="program-mark" *ngIf="!program.coverUrl">{{ program.title.substring(0, 2).toUpperCase() }}</span>
           <span class="date-chip"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ formatDates(program) }}</span>
           <span class="featured-chip" *ngIf="program.featured">À la une</span>

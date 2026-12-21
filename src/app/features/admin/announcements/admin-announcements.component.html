@@ -36,7 +36,7 @@
   </div>
 
   @if (loading()) {
-    <div class="admin-state">Chargement des annonces...</div>
+    <app-content-skeleton variant="table" [count]="6" [columns]="5" />
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {

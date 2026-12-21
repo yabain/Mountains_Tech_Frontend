@@ -7,7 +7,7 @@
   </section>
 
   @if (loading()) {
-    <div class="admin-state">Chargement des données...</div>
+    <app-content-skeleton variant="table" [count]="6" [columns]="7" [mediaColumn]="true" />
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {
@@ -71,7 +71,7 @@
                   <td>
                     @if (column.type === 'image') {
                       @if (row[column.key]) {
-                        <img class="res-media-preview" [src]="mediaUrl(row[column.key])" [alt]="'Aperçu de ' + (row['title'] || 'ce hackathon')" loading="lazy" />
+                        <img class="res-media-preview" [src]="mediaUrl(row[column.key])" [alt]="'Aperçu de ' + (row['title'] || 'ce hackathon')" appLazyImage [dominantColor]="row['dominantColor']" />
                       } @else {
                         <span class="res-media-placeholder" aria-hidden="true"><i class="bi bi-image"></i></span>
                       }

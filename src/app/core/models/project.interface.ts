@@ -6,6 +6,7 @@ export interface Project {
   description?: string;
   excerpt?: string;
   coverUrl?: string;
+  dominantColor?: string;
   category?: string;
   status: 'draft' | 'active' | 'completed' | 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | string;
   owner?: string;

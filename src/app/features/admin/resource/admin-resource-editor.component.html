@@ -10,7 +10,7 @@
   </header>
 
   @if (loading()) {
-    <div class="editor-loading">Chargement des informations…</div>
+    <app-content-skeleton variant="form" [count]="6" />
   } @else if (config()) {
     @if (error()) { <div class="editor-error" role="alert">{{ error() }}</div> }
     <form (ngSubmit)="submit()">

@@ -13,7 +13,7 @@
   </section>
 
   @if (loading()) {
-    <div class="admin-state">Chargement des données...</div>
+    <app-content-skeleton variant="table" [count]="6" [columns]="7" [mediaColumn]="true" />
   } @else if (error()) {
     <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
   } @else {
@@ -70,7 +70,7 @@
                   <td>
                     @if (column.type === 'image') {
                       @if (row[column.key]) {
-                        <img class="res-media-preview res-logo-preview" [src]="mediaUrl(row[column.key])" [alt]="'Logo de ' + (row['companyName'] ?? 'membre')" loading="lazy" />
+                        <img class="res-media-preview res-logo-preview" [src]="mediaUrl(row[column.key])" [alt]="'Logo de ' + (row['companyName'] ?? 'membre')" appLazyImage [dominantColor]="row['dominantColor']" />
                       } @else {
                         <span class="res-logo-placeholder" [attr.aria-label]="'Aucun logo pour ' + (row['companyName'] ?? 'ce membre')">
                           {{ (row['companyName'] || '?').charAt(0).toUpperCase() }}

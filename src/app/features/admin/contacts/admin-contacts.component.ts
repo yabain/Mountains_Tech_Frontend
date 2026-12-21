@@ -8,6 +8,7 @@ import { API_ROUTES, adminDynamicRoutes } from '../../../core/constants/api-rout
 import { DashboardDataService } from '../dashboard/dashboard-data.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { availableContactTransitions, ContactWorkflowStatus } from './contact-status';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 
 const config: AdminResourceConfig = {
   title: 'Contacts',
@@ -54,7 +55,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-contacts',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent],
   templateUrl: './admin-contacts.component.html',
   styleUrl: './admin-contacts.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

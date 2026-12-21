@@ -7,6 +7,7 @@ export interface EventItem {
   excerpt?: string;
   contentHtml?: string;
   coverUrl?: string;
+  dominantColor?: string;
   category?: string;
   location?: string;
   startAt: string;

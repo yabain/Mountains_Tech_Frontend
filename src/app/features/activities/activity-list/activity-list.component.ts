@@ -6,12 +6,15 @@ import { finalize } from 'rxjs';
 import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
 import { ApiResponse } from '../../../core/models/api-response.interface';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 interface ActivityItem {
   id: string;
   title: string;
   description?: string;
   coverUrl?: string;
+  dominantColor?: string;
   date?: string;
   category?: string;
 }
@@ -19,7 +22,7 @@ interface ActivityItem {
 @Component({
   selector: 'app-activity-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './activity-list.component.html',
   styleUrl: './activity-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

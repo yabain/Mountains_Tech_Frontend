@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/http/api.service';
 import { adminDynamicRoutes } from '../../../core/constants/api-routes';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
 
 type RegistrationKind = 'event' | 'hackathon';
 type RegistrationRow = Record<string, unknown>;
@@ -17,7 +18,7 @@ interface RegistrationPage {
 @Component({
   selector: 'app-admin-registration-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ContentSkeletonComponent],
   templateUrl: './admin-registration-list.component.html',
   styleUrls: ['../resource/admin-editor.scss', './admin-registration-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

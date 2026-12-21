@@ -10,7 +10,7 @@
     </section>
 
     @if (loading()) {
-      <div class="admin-state">Chargement des comptes...</div>
+      <app-content-skeleton variant="table" [count]="7" [columns]="7" [mediaColumn]="true" />
     } @else if (error()) {
       <div class="admin-state admin-state--error" role="alert">{{ error() }}</div>
     } @else {
@@ -80,7 +80,7 @@
                     <div class="user-identity">
                       <span class="user-avatar">
                         @if (userAvatar(row)) {
-                          <img [src]="userAvatar(row)" [alt]="userName(row)" />
+                          <img [src]="userAvatar(row)" [alt]="userName(row)" appLazyImage />
                         } @else {
                           {{ userInitials(row) }}
                         }

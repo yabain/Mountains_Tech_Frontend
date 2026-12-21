@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { RESOURCE_CONFIG, AdminResourceConfig } from '../resource/admin-resource.config';
 import { AdminResourceBase } from '../resource/admin-resource.base';
 import { API_ROUTES } from '../../../core/constants/api-routes';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 import { eventTimingLabel, eventTimingStatus } from '../../../core/utils/event-timing';
 
 const config: AdminResourceConfig = {
@@ -67,7 +69,7 @@ const config: AdminResourceConfig = {
 @Component({
   selector: 'app-admin-events',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './admin-events.component.html',
   styleUrl: './admin-events.component.scss',
   providers: [{ provide: RESOURCE_CONFIG, useValue: config }],

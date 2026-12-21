@@ -9,6 +9,7 @@ export interface Member {
   role?: string;
   status: 'active' | 'pending' | 'inactive' | 'ACTIVE' | 'PENDING' | 'INACTIVE' | string;
   avatarUrl?: string;
+  dominantColor?: string;
   phone?: string;
   joinedAt?: string;
   createdAt?: string;

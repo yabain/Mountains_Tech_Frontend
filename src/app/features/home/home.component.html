@@ -70,7 +70,7 @@
           rel="noreferrer"
           aria-label="Ouvrir la vidéo MountainsTech sur Facebook"
         >
-          <img src="/photobanganté.jpg" alt="Aperçu de la vidéo MountainsTech" loading="lazy" />
+          <img src="/photobanganté.jpg" alt="Aperçu de la vidéo MountainsTech" appLazyImage />
           <span class="about__video-overlay">
             <span class="about__video-play" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false">
@@ -189,7 +189,7 @@
             [attr.aria-hidden]="copy === 1 ? 'true' : null"
           >
             <div class="membership-cta__logo-tile" *ngFor="let logo of column">
-              <img [src]="mediaUrl(logo.logoUrl)" [alt]="copy === 0 ? 'Logo de ' + logo.name : ''" loading="lazy" />
+              <img [src]="mediaUrl(logo.logoUrl)" [alt]="copy === 0 ? 'Logo de ' + logo.name : ''" appLazyImage />
             </div>
           </div>
         </div>
@@ -208,7 +208,7 @@
         <article class="activity-card" *ngFor="let activity of data.activities; let i = index">
           <span class="activity-card__category">{{ activity.category || 'Communauté' }}</span>
           <picture class="activity-card__image">
-            <img [src]="activityImages[i % activityImages.length]" [alt]="activity.title" loading="lazy" width="640" height="400" />
+            <img [src]="activityImages[i % activityImages.length]" [alt]="activity.title" appLazyImage width="640" height="400" />
           </picture>
           <div class="activity-card__body">
             <h3>{{ activity.title }}</h3>
@@ -224,7 +224,7 @@
                   class="activity-card__publisher-image"
                   [src]="activity.publisherImage || '/logoMountainsTech/logoNavBar.png'"
                   [alt]="activity.publisherName || 'MountainsTech'"
-                  loading="lazy"
+                  appLazyImage
                 />
               </picture>
               <span class="activity-card__publisher">{{ activity.publisherName || 'MountainsTech' }}</span>
@@ -270,7 +270,7 @@
     <div class="project-grid">
       <article class="project-card" *ngFor="let project of data.projects; let i = index">
         <picture class="project-card__image">
-          <img [src]="projectImages[i % projectImages.length]" [alt]="project.title" loading="lazy" width="320" height="220" />
+          <img [src]="projectImages[i % projectImages.length]" [alt]="project.title" appLazyImage width="320" height="220" />
         </picture>
         <div class="project-card__content">
           <span class="project-tag">{{ project.tag }}</span>
@@ -301,7 +301,7 @@
     <div class="card-grid">
       <article class="info-card" *ngFor="let hackathon of data.hackathons; let i = index">
         <picture class="info-card__image">
-          <img [src]="hackathonImages[i % hackathonImages.length]" [alt]="hackathon.title" loading="lazy" width="320" height="220" />
+          <img [src]="hackathonImages[i % hackathonImages.length]" [alt]="hackathon.title" appLazyImage width="320" height="220" />
         </picture>
         <div class="info-card__body">
           <small>{{ hackathon.date }}</small>
@@ -333,7 +333,7 @@
       </a>
     </div>
 
-    <p class="events__state" *ngIf="isLoadingEvents">Chargement des événements…</p>
+    <app-content-skeleton *ngIf="isLoadingEvents" variant="cards" [count]="3" />
     <p class="events__state events__state--error" *ngIf="hasEventsError">
       Impossible de charger les événements pour le moment.
     </p>
@@ -354,7 +354,7 @@
         </time>
 
         <div class="event-card__image">
-          <img [src]="mediaUrl(event.coverUrl) || '/evenImage/event2.jpg'" [alt]="event.title" loading="lazy" />
+          <img [src]="mediaUrl(event.coverUrl) || '/evenImage/event2.jpg'" [alt]="event.title" appLazyImage [dominantColor]="event.dominantColor" />
         </div>
 
         <div class="event-card__body">
@@ -381,7 +381,7 @@
       </div>
     </div>
 
-    <p class="partners__state" *ngIf="isLoadingPartners" role="status">Chargement des partenaires…</p>
+    <app-content-skeleton *ngIf="isLoadingPartners" variant="media" [count]="5" />
     <p class="partners__state partners__state--error" *ngIf="hasPartnersError" role="alert">
       Les partenaires sont momentanément indisponibles.
     </p>
@@ -408,13 +408,13 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              <img *ngIf="partner.logoUrl" class="partner-item__logo" [src]="mediaUrl(partner.logoUrl)" alt="" loading="lazy" />
+              <img *ngIf="partner.logoUrl" class="partner-item__logo" [src]="mediaUrl(partner.logoUrl)" alt="" appLazyImage [dominantColor]="partner.dominantColor" />
               <span *ngIf="!partner.logoUrl" class="partner-item__initial" aria-hidden="true">{{ partnerInitial(partner.name) }}</span>
               <span class="partner-item__name">{{ partner.name }}</span>
             </a>
             <ng-template #partnerWithoutWebsite>
               <div class="partner-item__content">
-                <img *ngIf="partner.logoUrl" class="partner-item__logo" [src]="mediaUrl(partner.logoUrl)" alt="" loading="lazy" />
+                <img *ngIf="partner.logoUrl" class="partner-item__logo" [src]="mediaUrl(partner.logoUrl)" alt="" appLazyImage [dominantColor]="partner.dominantColor" />
                 <span *ngIf="!partner.logoUrl" class="partner-item__initial" aria-hidden="true">{{ partnerInitial(partner.name) }}</span>
                 <span class="partner-item__name">{{ partner.name }}</span>
               </div>
@@ -479,7 +479,7 @@
         class="newsletter__image"
         src="/newsletter.jpg"
         alt="Des membres de MountainsTech échangent autour d’un ordinateur"
-        loading="lazy"
+        appLazyImage
       />
     </div>
   </section>

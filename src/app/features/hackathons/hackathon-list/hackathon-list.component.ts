@@ -8,6 +8,8 @@ import { API_ROUTES } from '../../../core/constants/api-routes';
 import { ApiService } from '../../../core/http/api.service';
 import { ApiResponse } from '../../../core/models/api-response.interface';
 import { Hackathon, HackathonListData } from '../../../core/models/hackathon.interface';
+import { ContentSkeletonComponent } from '../../../shared/components/content-skeleton/content-skeleton.component';
+import { LazyImageDirective } from '../../../shared/directives/lazy-image.directive';
 
 /**
  * Page listant tous les hackathons publics.
@@ -18,7 +20,7 @@ import { Hackathon, HackathonListData } from '../../../core/models/hackathon.int
 @Component({
   selector: 'app-hackathon-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ContentSkeletonComponent, LazyImageDirective],
   templateUrl: './hackathon-list.component.html',
   styleUrl: './hackathon-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

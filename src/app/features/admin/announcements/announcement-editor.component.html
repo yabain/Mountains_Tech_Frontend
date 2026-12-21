@@ -186,7 +186,7 @@
     </footer>
   </div>
 } @else {
-  <div class="page-loading">Chargement de l’annonce…</div>
+  <app-content-skeleton variant="form" [count]="6" />
 }
 
 @if (previewMode) {
