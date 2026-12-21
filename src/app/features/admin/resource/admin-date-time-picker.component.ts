@@ -1,56 +1,39 @@
-import { booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, forwardRef, HostListener, Input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { DatePickerModule } from 'primeng/datepicker';
 
 @Component({
   selector: 'app-admin-date-time-picker',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, DatePickerModule],
   template: `
-    <div class="date-picker">
-      <div class="date-picker__trigger-row">
-        <input
-          class="date-picker__trigger"
-          type="text"
-          [id]="inputId"
-          [value]="displayValue"
-          [placeholder]="mode === 'date' ? 'Choisir une date' : 'Choisir une date et une heure'"
-          [disabled]="disabled"
-          [required]="required"
-          [attr.aria-expanded]="open"
-          [attr.aria-controls]="panelId"
-          readonly
-          (click)="toggle()"
-          (blur)="markTouched()"
-        />
-        <button
-          class="date-picker__button"
-          type="button"
-          [disabled]="disabled"
-          [attr.aria-label]="open ? 'Fermer le calendrier' : 'Ouvrir le calendrier'"
-          [attr.aria-expanded]="open"
-          [attr.aria-controls]="panelId"
-          (click)="toggle()"
-        >
-          <i class="bi bi-calendar3" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      @if (open) {
-        <div class="date-picker__panel" [id]="panelId">
-          <label>
-            Date
-            <input type="date" [value]="pendingDate" [min]="minDate" [disabled]="disabled" (change)="setDate($any($event.target).value)" />
-          </label>
-          @if (mode === 'datetime') {
-            <label>
-              Heure
-              <input type="time" [value]="pendingTime" [min]="minTime" [disabled]="disabled" (change)="setTime($any($event.target).value)" />
-            </label>
-          }
-        </div>
-      }
-    </div>
+    <p-datepicker
+      styleClass="date-picker__control"
+      inputStyleClass="date-picker__input"
+      panelStyleClass="date-picker__panel"
+      [inputId]="inputId"
+      [name]="name"
+      [placeholder]="mode === 'date' ? 'Choisir une date' : 'Choisir une date et une heure'"
+      [ariaLabel]="mode === 'date' ? 'Choisir une date' : 'Choisir une date et une heure'"
+      [ngModel]="selectedDate"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="onDateChange($event)"
+      (onBlur)="markTouched()"
+      [disabled]="disabled"
+      [required]="required"
+      [minDate]="minDate"
+      [dateFormat]="'dd/mm/yy'"
+      [showTime]="mode === 'datetime'"
+      [hourFormat]="'24'"
+      [showIcon]="true"
+      [iconDisplay]="'input'"
+      [icon]="'bi bi-calendar3'"
+      [showButtonBar]="true"
+      [readonlyInput]="true"
+      [appendTo]="'body'"
+      [touchUI]="false"
+    />
   `,
   styleUrl: './admin-date-time-picker.component.scss',
   providers: [
@@ -63,50 +46,27 @@ export class AdminDateTimePickerComponent implements ControlValueAccessor, Valid
   @Input() mode: 'date' | 'datetime' = 'datetime';
   @Input() inputId = '';
   @Input() panelId = '';
+  @Input() name = '';
   @Input({ transform: booleanAttribute }) required = false;
   @Input() min = '';
 
   value = '';
-  pendingDate = '';
-  pendingTime = '';
-  open = false;
+  selectedDate: Date | null = null;
   disabled = false;
 
-  private dateSelected = false;
-  private timeSelected = false;
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private onValidatorChange: () => void = () => undefined;
 
-  constructor(
-    private readonly element: ElementRef<HTMLElement>,
-    private readonly changeDetector: ChangeDetectorRef
-  ) {}
+  constructor(private readonly changeDetector: ChangeDetectorRef) {}
 
-  get displayValue(): string {
-    if (!this.value) return '';
-    const [date, time] = this.value.split('T');
-    const parsedDate = new Date(`${date}T12:00:00`);
-    if (Number.isNaN(parsedDate.getTime())) return this.value;
-    const dateLabel = parsedDate.toLocaleDateString('fr-FR', { dateStyle: 'long' });
-    return this.mode === 'datetime' && time
-      ? `${dateLabel} à ${time.slice(0, 5)}`
-      : dateLabel;
-  }
-
-  get minDate(): string {
-    return this.min.slice(0, 10);
-  }
-
-  get minTime(): string {
-    return this.pendingDate === this.minDate ? this.min.slice(11, 16) : '';
+  get minDate(): Date | null {
+    return this.parseDate(this.min);
   }
 
   writeValue(value: unknown): void {
     this.value = typeof value === 'string' ? value : '';
-    const [date = '', time = ''] = this.value.split('T');
-    this.pendingDate = date;
-    this.pendingTime = time.slice(0, 5);
+    this.selectedDate = this.parseDate(this.value);
     this.changeDetector.markForCheck();
   }
 
@@ -131,59 +91,50 @@ export class AdminDateTimePickerComponent implements ControlValueAccessor, Valid
     this.onValidatorChange = fn;
   }
 
-  toggle(): void {
-    if (this.disabled) return;
-    this.open = !this.open;
-    if (this.open) {
-      const [date = '', time = ''] = this.value.split('T');
-      this.pendingDate = date;
-      this.pendingTime = time.slice(0, 5);
-      this.dateSelected = false;
-      this.timeSelected = false;
-    }
-  }
-
-  setDate(date: string): void {
-    this.pendingDate = date;
-    if (this.mode === 'date') {
-      this.commit(date);
-      this.open = false;
-      return;
-    }
-    this.dateSelected = !!date;
-    this.commitDateTimeIfComplete();
-  }
-
-  setTime(time: string): void {
-    this.pendingTime = time;
-    this.timeSelected = !!time;
-    this.commitDateTimeIfComplete();
+  onDateChange(value: Date | null): void {
+    this.selectedDate = value instanceof Date && !Number.isNaN(value.getTime()) ? value : null;
+    this.value = this.selectedDate ? this.formatValue(this.selectedDate) : '';
+    this.onChange(this.value);
+    this.onValidatorChange();
+    this.markTouched();
+    this.changeDetector.markForCheck();
   }
 
   markTouched(): void {
     this.onTouched();
   }
 
-  @HostListener('document:click', ['$event'])
-  closeWhenClickingOutside(event: MouseEvent): void {
-    if (this.open && !this.element.nativeElement.contains(event.target as Node)) {
-      this.open = false;
-      this.markTouched();
+  private parseDate(value: string): Date | null {
+    if (!value) return null;
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (dateOnly) {
+      return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
     }
+
+    const localDateTime = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+    if (localDateTime) {
+      return new Date(
+        Number(localDateTime[1]),
+        Number(localDateTime[2]) - 1,
+        Number(localDateTime[3]),
+        Number(localDateTime[4]),
+        Number(localDateTime[5]),
+        Number(localDateTime[6] ?? 0)
+      );
+    }
+
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
-  private commitDateTimeIfComplete(): void {
-    if (this.pendingDate && this.pendingTime && this.dateSelected && this.timeSelected) {
-      this.commit(`${this.pendingDate}T${this.pendingTime}`);
-      this.open = false;
-    }
-  }
+  private formatValue(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    if (this.mode === 'date') return `${year}-${month}-${day}`;
 
-  private commit(value: string): void {
-    this.value = value;
-    this.onChange(value);
-    this.onValidatorChange();
-    this.markTouched();
-    this.changeDetector.markForCheck();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
 }

@@ -1,0 +1,157 @@
+.date-picker__control {
+  display: block;
+  width: 100%;
+}
+
+.date-picker__control .p-datepicker-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #d5dee8;
+  border-radius: 9px;
+  background: #fff;
+  color: #172838;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.date-picker__control .p-datepicker-input:hover {
+  border-color: #9aafc3;
+}
+
+.date-picker__control .p-datepicker-input:focus {
+  border-color: #00447e;
+  box-shadow: 0 0 0 3px rgb(0 68 126 / 12%);
+  outline: 0;
+}
+
+.date-picker__control .p-datepicker-input-icon-container {
+  right: 0.8rem;
+  color: #00447e;
+}
+
+.date-picker__panel.p-datepicker-panel {
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  border: 1px solid #e0e7ee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgb(19 42 63 / 18%);
+  color: #172838;
+}
+
+.date-picker__panel .p-datepicker-header {
+  padding: 0.4rem 0.3rem 0.8rem;
+  border: 0;
+}
+
+.date-picker__panel .p-datepicker-title {
+  gap: 0.35rem;
+  color: #172838;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.date-picker__panel .p-datepicker-prev-button,
+.date-picker__panel .p-datepicker-next-button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  color: #40586d;
+}
+
+.date-picker__panel .p-datepicker-prev-button:hover,
+.date-picker__panel .p-datepicker-next-button:hover {
+  background: #eef4f8;
+  color: #00447e;
+}
+
+.date-picker__panel .p-datepicker-weekday {
+  padding: 0.4rem 0;
+  color: #738597;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.date-picker__panel .p-datepicker-day {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9px;
+  color: #25394c;
+  font-size: 13px;
+}
+
+.date-picker__panel .p-datepicker-day:not(.p-disabled):hover {
+  background: #edf4f9;
+  color: #00447e;
+}
+
+.date-picker__panel .p-datepicker-day.p-datepicker-day-selected {
+  background: #00447e;
+  color: #fff;
+  font-weight: 700;
+}
+
+.date-picker__panel .p-datepicker-day-cell.p-datepicker-today .p-datepicker-day:not(.p-datepicker-day-selected) {
+  box-shadow: inset 0 0 0 1px #8aa8c1;
+  color: #00447e;
+  font-weight: 700;
+}
+
+.date-picker__panel .p-datepicker-time-picker {
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  padding: 0.85rem 0.4rem 0.25rem;
+  border-top: 1px solid #e8edf2;
+  color: #172838;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.date-picker__panel .p-datepicker-increment-button,
+.date-picker__panel .p-datepicker-decrement-button {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 8px;
+  color: #00447e;
+}
+
+.date-picker__panel .p-datepicker-increment-button:hover,
+.date-picker__panel .p-datepicker-decrement-button:hover {
+  background: #edf4f9;
+}
+
+.date-picker__panel .p-datepicker-buttonbar {
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.25rem 0.1rem;
+  border-top: 1px solid #e8edf2;
+}
+
+.date-picker__panel .p-datepicker-buttonbar .p-button {
+  min-height: 34px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.date-picker__panel .p-datepicker-today-button {
+  background: #00447e;
+  color: #fff;
+}
+
+.date-picker__panel .p-datepicker-today-button:hover {
+  background: #00345f;
+}
+
+.date-picker__panel .p-datepicker-clear-button {
+  color: #52677a;
+}
+
+@media (max-width: 560px) {
+  .date-picker__panel.p-datepicker-panel {
+    width: min(21rem, calc(100vw - 1.5rem));
+    padding: 0.6rem;
+  }
+}

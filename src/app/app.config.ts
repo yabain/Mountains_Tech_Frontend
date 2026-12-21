@@ -5,6 +5,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideServiceWorker } from '@angular/service-worker';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { provideHighcharts } from 'highcharts-angular';
+import { PrimeNG, providePrimeNG } from 'primeng/config';
 
 import { routes } from './app.routes';
 import { AuthInterceptor } from './core/auth/interceptors/auth.interceptor';
@@ -37,6 +38,63 @@ export const appConfig: ApplicationConfig = {
       translate.use(stored === 'en' ? 'en' : 'fr');
     }),
     provideAnimationsAsync(),
+    providePrimeNG(),
+    provideAppInitializer(async () => {
+      const primeNG = inject(PrimeNG);
+      const [{ default: Aura }, { definePreset }] = await Promise.all([
+        import('@primeuix/themes/aura'),
+        import('@primeuix/themes')
+      ]);
+      const MountainsPrimePreset = definePreset(Aura, {
+        semantic: {
+          primary: {
+            50: '#eaf4fb',
+            100: '#cfe5f4',
+            200: '#a7cfea',
+            300: '#78b5dc',
+            400: '#4898c9',
+            500: '#2378ac',
+            600: '#005b91',
+            700: '#00447e',
+            800: '#00345f',
+            900: '#002544',
+            950: '#00172c'
+          }
+        }
+      });
+      primeNG.setConfig({
+        theme: {
+          preset: MountainsPrimePreset,
+          options: { darkModeSelector: '.dark' }
+        },
+        translation: {
+          dayNames: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+          dayNamesShort: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
+          dayNamesMin: ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'],
+          monthNames: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+          monthNamesShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+          dateFormat: 'dd/mm/yy',
+          firstDayOfWeek: 1,
+          today: "Aujourd'hui",
+          clear: 'Effacer',
+          weekHeader: 'Sem.',
+          prevMonth: 'Mois précédent',
+          nextMonth: 'Mois suivant',
+          prevYear: 'Année précédente',
+          nextYear: 'Année suivante',
+          prevHour: 'Heure précédente',
+          nextHour: 'Heure suivante',
+          prevMinute: 'Minute précédente',
+          nextMinute: 'Minute suivante',
+          aria: {
+            close: 'Fermer',
+            previous: 'Précédent',
+            next: 'Suivant',
+            navigation: 'Navigation du calendrier'
+          }
+        }
+      });
+    }),
     provideHighcharts({
       instance: () => import('highcharts/esm/highcharts').then((module) => module.default),
       modules: () => [import('highcharts/esm/modules/accessibility')],
